@@ -4,33 +4,25 @@
     "dockerfile": "Dockerfile"
   },
   "features": {
-    "ghcr.io/devcontainers-contrib/features/protoc:1": {}
+    "ghcr.io/devcontainers/features/node:1": {}
   },
-  "runArgs": [
-    "--network=web_default",
-    "--network-alias=nyctraincal-dev"
-  ],
+  "forwardPorts": [3000],
   "containerEnv": {
-    "PORT": "3000",
-    "GTAG_ID": "G-DEVLOCAL",
-    "APP_ENV": "development",
-    "CARGO_HOME": "/home/vscode/.cargo"
+    "PORT": "3000"
   },
   "customizations": {
     "vscode": {
       "extensions": [
         "rust-lang.rust-analyzer",
         "tamasfe.even-better-toml",
-        "serayuzgur.crates",
         "vadimcn.vscode-lldb"
       ],
       "settings": {
-        "rust-analyzer.checkOnSave.command": "clippy",
-        "rust-analyzer.cargo.features": "all"
+        "rust-analyzer.check.command": "clippy"
       }
     }
   },
-  "postCreateCommand": "rustc --version && cargo --version && protoc --version",
+  "postCreateCommand": "rustup toolchain install && rustc --version",
   "postStartCommand": "sh .devcontainer/start-server.sh",
   "remoteUser": "vscode"
 }

@@ -1,55 +1,79 @@
 # NYC Train Cal
 
-http://nyctraincal.keenant.com
+Service alerts for each New York City subway line, as a calendar you can
+subscribe to. Planned work, reroutes and delays show up as events in Google
+Calendar, Apple Calendar or Outlook, next to the rest of your week.
 
-An HTTP server that provides real-time MTA subway alerts as iCalendar (.ics) files, filterable by train line.
+Live at https://nyctraincal.com.
 
-## Features
+It reads the MTA's public GTFS-Realtime subway alerts feed (no API key
+needed) and serves one iCalendar (`.ics`) feed per line, plus a small page
+to pick a line, subscribe and preview its upcoming alerts.
 
-- Fetches real-time MTA subway alerts from the official MTA API
-- Serves alerts as iCalendar (.ics) files that can be subscribed to in any calendar application
-- Filter alerts by specific train lines
-- Converts MTA alert data to calendar events with proper time ranges
+## Subscribe
 
-## Running the Server
+Open https://nyctraincal.com, pick your line and choose Google, Apple,
+Outlook or Copy link. Or add a calendar by URL in any calendar app:
+
+```
+https://nyctraincal.com/api/calendars/train/Q.ics
+```
+
+Calendar apps refresh subscriptions on their own schedule. Google can take
+hours to show a new alert. The server caches the MTA feed for 30 seconds.
+
+## Run it locally
+
+You need Rust via rustup; `rust-toolchain.toml` pins the version.
 
 ```bash
-cargo run
+cargo run -p nyctraincal-server --bin nyctraincal
 ```
 
-The server will start on `http://0.0.0.0:3000`
+Then open http://localhost:3000. Settings, all optional:
 
-## API Endpoints
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `PORT` | `3000` | Port to listen on. |
+| `GTAG_ID` | unset | Google Analytics id. Unset means no analytics. |
+| `TRUSTED_PROXIES` | loopback and private ranges | Comma-separated IPs or CIDRs of reverse proxies whose `CF-Connecting-IP`, `X-Real-IP` or `X-Forwarded-For` headers are believed for rate limiting. `none` trusts no one; use it when the server is exposed directly. |
 
-### Get Calendar for a Specific Train Line
+## API
 
-```
-GET /api/calendars/train/<train_name>.ics
-```
+| Route | Returns |
+| --- | --- |
+| `GET /api/calendars/train/{line}.ics` | The line's alerts as iCalendar. The `.ics` is optional. |
+| `GET /api/lines/{line}/alerts.json` | The line's upcoming alerts as JSON, for the page. |
+| `GET /trains/{line}` | The page, opened on that line. |
+| `GET /analytics.js` | The analytics loader, empty without `GTAG_ID`. |
+| `GET /healthz` | `200` when the server is up. |
 
-**Examples:**
-- `http://localhost:3000/api/calendars/train/1.ics` - Get alerts for the 1 train
-- `http://localhost:3000/api/calendars/train/A.ics` - Get alerts for the A train
-- `http://localhost:3000/api/calendars/train/Q.ics` - Get alerts for the Q train
+Everything else is the static site in `web/`.
 
-The `.ics` extension is optional - both `/train/A.ics` and `/train/A` work.
+## Deploy
 
-## Subscribing to Calendars
+Two targets serve the same routes. Pick one.
 
-You can subscribe to these calendars in any calendar application that supports iCalendar subscriptions:
+- **Docker** (default): run `ghcr.io/thekeenant/nyctraincal.com` behind any
+  reverse proxy. CI publishes the image on every push to `main` and every
+  release tag.
+- **Cloudflare Workers**: `crates/worker` builds the same service with
+  workers-rs and serves `web/` as static assets. Deploy with
+  `npx wrangler deploy` in `crates/worker`.
 
-### Google Calendar
-1. Copy the calendar URL (e.g., `http://your-domain.com/api/calendars/train/A.ics`)
-2. In Google Calendar, click the + next to "Other calendars"
-3. Select "From URL"
-4. Paste the URL and click "Add calendar"
+Step by step, with rollback: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-### Apple Calendar
-1. File → New Calendar Subscription
-2. Enter the calendar URL
-3. Click Subscribe
+## Docs
 
-### Outlook
-1. Add calendar → From internet
-2. Enter the calendar URL
-3. Click Import
+- [Architecture](docs/ARCHITECTURE.md): crates, data flow, caching.
+- [Decisions](docs/DECISIONS.md): why it is built this way.
+- [Deployment](docs/DEPLOYMENT.md): Docker on a server, or Cloudflare Workers.
+- [Testing](docs/TESTING.md): the checks and the golden calendars.
+- [Design](docs/DESIGN.md): how the page looks and reads.
+- [Contributing](CONTRIBUTING.md): setup, commit messages, releases.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+Alert data comes from the MTA. This project is not affiliated with the MTA.

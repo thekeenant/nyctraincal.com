@@ -1,1 +1,21 @@
-/target
+# Build output
+/target/
+**/target/
+crates/worker/build/
+node_modules/
+.wrangler/
+
+# Local secrets and settings: never committed.
+.env*
+.dev.vars
+*.pem
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/

@@ -1,0 +1,14 @@
+# Paths agents may not edit (read by .claude/hooks/guard-edit.sh).
+# Each line: <kind> <glob relative to the repo root>. ** and * match across
+# folders.
+#   generated  never edited by hand: change the source and regenerate.
+#   merged     edits blocked once the file exists on origin/main (migrations).
+#
+# The golden calendars are written by the test itself:
+# UPDATE_GOLDENS=1 cargo test -p nyctraincal-core, then review the diff.
+generated crates/core/tests/fixtures/expected/**
+# The saved feed is replaced only by the fetch-fixture binary.
+generated crates/core/tests/fixtures/*.pb
+# Build output: protobuf-codegen writes into target/, worker-build into build/.
+generated target/**
+generated crates/worker/build/**

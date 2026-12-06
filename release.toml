@@ -1,2 +1,11 @@
+# cargo-release settings. Every crate takes its version from
+# [workspace.package] in Cargo.toml, so one release bumps them all together,
+# makes one commit and one tag, and pushes. The tag starts the Docker image
+# build (.github/workflows/docker.yml). Steps: CONTRIBUTING.md.
+shared-version = true
+consolidate-commits = true
 tag-name = "v{{version}}"
+pre-release-commit-message = "Release v{{version}}"
+tag-message = "Release v{{version}}"
+allow-branch = ["main"]
 publish = false

@@ -2,48 +2,83 @@ name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main]
   pull_request:
-    branches: [ main, master ]
+
+# The token can read the code and nothing else. No job here needs more.
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run. Runs on main always
+# finish, so main's latest completed run says whether main is green.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  ci:
-    name: CI
+  rust:
+    name: Format, lint and test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          components: clippy
-        
-      - name: Cache cargo registry
-        uses: actions/cache@v4
+          persist-credentials: false
+
+      # Installs the version pinned in rust-toolchain.toml, with its
+      # components and the wasm32 target.
+      - name: Install the pinned toolchain
+        run: rustup toolchain install && rustup show active-toolchain
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          path: ~/.cargo/registry
-          key: ${{ runner.os }}-cargo-registry-${{ hashFiles('**/Cargo.lock') }}
-          
-      - name: Cache cargo index
-        uses: actions/cache@v4
+          shared-key: native
+
+      - name: Format
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+  worker:
+    name: Worker (wasm32)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          path: ~/.cargo/git
-          key: ${{ runner.os }}-cargo-git-${{ hashFiles('**/Cargo.lock') }}
-          
-      - name: Cache cargo build
-        uses: actions/cache@v4
+          persist-credentials: false
+
+      - name: Install the pinned toolchain
+        run: rustup toolchain install && rustup show active-toolchain
+
+      # Also caches ~/.cargo/bin, so worker-build is compiled once per cache key.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          path: target
-          key: ${{ runner.os }}-cargo-build-target-${{ hashFiles('**/Cargo.lock') }}
-      
-      - name: Run clippy
-        run: cargo clippy --all-targets --all-features -- -D warnings
-          
-      - name: Build
-        run: cargo build --verbose
-          
-      - name: Run tests
-        run: cargo test --verbose
+          shared-key: worker
+
+      - name: Clippy for wasm32
+        run: cargo clippy -p nyctraincal-worker --target wasm32-unknown-unknown -- -D warnings
+
+      # Keep in step with the `worker` crate version in Cargo.lock.
+      - name: Install worker-build
+        run: cargo install worker-build --version 0.9.0 --locked
+
+      - name: Build the Worker
+        working-directory: crates/worker
+        run: worker-build --release
+
+  conventions:
+    name: File length and em-dashes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check conventions
+        run: scripts/dev/check-conventions.sh
