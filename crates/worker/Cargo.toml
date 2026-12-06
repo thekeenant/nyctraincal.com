@@ -1,0 +1,21 @@
+[package]
+name = "nyctraincal-worker"
+description = "The Cloudflare Workers deploy target: the calendar API in front of the static site"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+nyctraincal-core.workspace = true
+chrono.workspace = true
+serde_json.workspace = true
+worker = "0.9"
+
+[lints]
+workspace = true

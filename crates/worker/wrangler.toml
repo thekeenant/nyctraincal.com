@@ -1,0 +1,27 @@
+name = "nyctraincal"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-11-01"
+# Serve only on the routes below; no *.workers.dev URL. The Cache API does
+# nothing on workers.dev anyway, so the feed cache needs a custom domain.
+workers_dev = false
+
+# Uncomment to serve the site. The zone must be on this Cloudflare account and
+# nyctraincal.com needs a proxied (orange cloud) DNS record, e.g. an AAAA
+# record to 100:: if nothing else serves it.
+# routes = [
+#   { pattern = "nyctraincal.com/*", zone_name = "nyctraincal.com" },
+# ]
+
+[build]
+command = "worker-build --release"
+
+[vars]
+# Google Analytics measurement id (G-XXXXXXX). Empty serves an empty /analytics.js.
+GTAG_ID = ""
+
+[assets]
+directory = "../../web"
+binding = "ASSETS"
+# Unknown paths such as /trains/A serve index.html; the page routes itself.
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/analytics.js", "/healthz"]
