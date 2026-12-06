@@ -1,0 +1,12 @@
+{
+  "name": "NYC Train Cal",
+  "short_name": "Train Cal",
+  "description": "MTA planned service changes for your subway line, in your calendar.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f6f3",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
