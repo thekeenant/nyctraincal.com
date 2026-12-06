@@ -1,5 +1,4 @@
-disallowed-macros = [
-  { path = "std::assert_ne", reason = "use `pretty_assertions::assert_ne` instead" },
-  { path = "std::assert_eq", reason = "use `pretty_assertions::assert_eq` instead" },
-  { path = "std::assert_matches::assert_matches", reason = "use `pretty_assertions::assert_matches` instead" },
-]
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-print-in-tests = true

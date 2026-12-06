@@ -1,0 +1,549 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA 4 Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA 4 train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29190@nyctraincal
+CREATED:20251209T164452Z
+LAST-MODIFIED:20251212T141342Z
+DTSTAMP:20251212T141342Z
+DTSTART:20260110T030000Z
+DTEND:20260112T100000Z
+SUMMARY:4: Planned - Extra Transfer
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 4 service operat
+ es in two sections\n1. Between Woodlawn and 125 St\n2. Between 125 St and 
+ New Lots Av\n\nTransfer at 125 St ♿ to continue your trip.\nNote: 🟢 4
+  operates to/from New Lots Av all weekend\, making all local stops in Broo
+ klyn.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Extra Transfer
+X-MTA-ALERT-ID:lmm:planned_work:29190
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29189@nyctraincal
+CREATED:20251209T164326Z
+LAST-MODIFIED:20251212T141334Z
+DTSTAMP:20251212T141334Z
+DTSTART:20260110T024500Z
+DTEND:20260112T100000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av\, days and evenings.\nWhat's happening?\nWe're replacing tracks\
+ n♿ This service change affects one or more ADA accessible stations and t
+ hese travel alternatives may not be fully accessible. Please contact 511 t
+ o plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29189
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29165-0@nyctraincal
+CREATED:20251205T172712Z
+LAST-MODIFIED:20251212T170225Z
+DTSTAMP:20251212T170225Z
+DTSTART:20260106T144500Z
+DTEND:20260106T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29165
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29165-1@nyctraincal
+CREATED:20251205T172712Z
+LAST-MODIFIED:20251212T170225Z
+DTSTAMP:20251212T170225Z
+DTSTART:20260107T144500Z
+DTEND:20260107T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29165
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29165-2@nyctraincal
+CREATED:20251205T172712Z
+LAST-MODIFIED:20251212T170225Z
+DTSTAMP:20251212T170225Z
+DTSTART:20260108T144500Z
+DTEND:20260108T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29165
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29165-3@nyctraincal
+CREATED:20251205T172712Z
+LAST-MODIFIED:20251212T170225Z
+DTSTAMP:20251212T170225Z
+DTSTART:20260109T144500Z
+DTEND:20260109T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29165
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29165-4@nyctraincal
+CREATED:20251205T172712Z
+LAST-MODIFIED:20251212T170225Z
+DTSTAMP:20251212T170225Z
+DTSTART:20260113T144500Z
+DTEND:20260113T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29165
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29165-5@nyctraincal
+CREATED:20251205T172712Z
+LAST-MODIFIED:20251212T170225Z
+DTSTAMP:20251212T170225Z
+DTSTART:20260114T144500Z
+DTEND:20260114T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29165
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29165-6@nyctraincal
+CREATED:20251205T172712Z
+LAST-MODIFIED:20251212T170225Z
+DTSTAMP:20251212T170225Z
+DTSTART:20260116T144500Z
+DTEND:20260116T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29165
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29092@nyctraincal
+CREATED:20251201T151829Z
+LAST-MODIFIED:20251209T163657Z
+DTSTAMP:20251209T163657Z
+DTSTART:20260103T090000Z
+DTEND:20260105T030000Z
+SUMMARY:4: Planned - Extra Transfer
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 4 service operat
+ es in two sections\n1. Between Woodlawn and 125 St\n2. Between 125 St and 
+ New Lots Av\n\nTransfer at 125 St ♿ to continue your trip.\nNote: 🟢 4
+  operates to/from New Lots Av all weekend\, making all local stops in Broo
+ klyn.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Extra Transfer
+X-MTA-ALERT-ID:lmm:planned_work:29092
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29091@nyctraincal
+CREATED:20251201T151451Z
+LAST-MODIFIED:20251209T163625Z
+DTSTAMP:20251209T163625Z
+DTSTART:20260103T084500Z
+DTEND:20260105T030000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av\, days and evenings.\nWhat's happening?\nWe're replacing tracks\
+ n♿ This service change affects one or more ADA accessible stations and t
+ hese travel alternatives may not be fully accessible. Please contact 511 t
+ o plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29091
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29089@nyctraincal
+CREATED:20251201T151140Z
+LAST-MODIFIED:20251205T141907Z
+DTSTAMP:20251205T141907Z
+DTSTART:20260102T144500Z
+DTEND:20260102T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29089
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28994-0@nyctraincal
+CREATED:20251121T174425Z
+LAST-MODIFIED:20251126T192737Z
+DTSTAMP:20251126T192737Z
+DTSTART:20251223T033000Z
+DTEND:20251223T100000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟢 4 local skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaz
+ a and Bergen St\n\nFor service to these stations\, take the 🟢 4 to Atla
+ ntic Av-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2 or New Lot
+ s Av-bound 🟢 4 local.\nFor service from these stations\, take the 🔴 
+ 2 or 🟢 4 to Franklin Av-Medgar Evers College and transfer to a Manhatta
+ n-bound 🟢 4.\nSchedule reminder: 🟢 4 does not serve these stations d
+ ays and evenings.\nWhat's happening?\nWe're replacing tracks\n♿ This ser
+ vice change affects one or more ADA accessible stations and these travel a
+ lternatives may not be fully accessible. Please contact 511 to plan your t
+ rip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28994
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28994-1@nyctraincal
+CREATED:20251121T174425Z
+LAST-MODIFIED:20251126T192737Z
+DTSTAMP:20251126T192737Z
+DTSTART:20251224T033000Z
+DTEND:20251224T100000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟢 4 local skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaz
+ a and Bergen St\n\nFor service to these stations\, take the 🟢 4 to Atla
+ ntic Av-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2 or New Lot
+ s Av-bound 🟢 4 local.\nFor service from these stations\, take the 🔴 
+ 2 or 🟢 4 to Franklin Av-Medgar Evers College and transfer to a Manhatta
+ n-bound 🟢 4.\nSchedule reminder: 🟢 4 does not serve these stations d
+ ays and evenings.\nWhat's happening?\nWe're replacing tracks\n♿ This ser
+ vice change affects one or more ADA accessible stations and these travel a
+ lternatives may not be fully accessible. Please contact 511 to plan your t
+ rip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28994
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28992@nyctraincal
+CREATED:20251121T173742Z
+LAST-MODIFIED:20251126T192919Z
+DTSTAMP:20251126T192919Z
+DTSTART:20251223T144500Z
+DTEND:20251223T190000Z
+SUMMARY:4: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, no 
+ 🟢 4 between Kingsbridge Rd and Woodlawn\n\n🟢 4 runs between Crown Ht
+ s-Utica Av and Kingsbridge Rd\, the last stop.\n🚌 Free shuttle buses ru
+ n between Kingsbridge Rd and Woodlawn\, stopping at Mosholu Pkwy and Bedfo
+ rd Park Blvd.\nTransfer between 🟢 4 and 🚌 buses at Kingsbridge Rd.\n
+ What's happening?\nSignal maintenance
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28992
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28985@nyctraincal
+CREATED:20251121T172501Z
+LAST-MODIFIED:20251126T193130Z
+DTSTAMP:20251126T193130Z
+DTSTART:20251227T114500Z
+DTEND:20251228T220000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips Mosholu Pkwy and Bedford Park Blvd-Lehman College\n
+ \nFor service to these stations\, take the 🟢 4 to Kingsbridge Rd and tr
+ ansfer to a Woodlawn-bound 🟢 4.\nFor service from these stations\, take
+  the 🟢 4 to Woodlawn and transfer to a Manhattan-bound 🟢 4.\nWhat's 
+ happening?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28985
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28979-0@nyctraincal
+CREATED:20251121T171810Z
+LAST-MODIFIED:20251126T193219Z
+DTSTAMP:20251126T193219Z
+DTSTART:20251227T044500Z
+DTEND:20251227T063000Z
+SUMMARY:4: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🟢 4 runs local from Grand Central-42 St to 125 St\n\nSchedule reminder
+ : Late night local trains also serve these stations.\nWhat's happening?\nW
+ e're making electrical improvements
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28979
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28979-1@nyctraincal
+CREATED:20251121T171810Z
+LAST-MODIFIED:20251126T193219Z
+DTSTAMP:20251126T193219Z
+DTSTART:20251227T110000Z
+DTEND:20251228T063000Z
+SUMMARY:4: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🟢 4 runs local from Grand Central-42 St to 125 St\n\nSchedule reminder
+ : Late night local trains also serve these stations.\nWhat's happening?\nW
+ e're making electrical improvements
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28979
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28979-2@nyctraincal
+CREATED:20251121T171810Z
+LAST-MODIFIED:20251126T193219Z
+DTSTAMP:20251126T193219Z
+DTSTART:20251228T114500Z
+DTEND:20251229T063000Z
+SUMMARY:4: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🟢 4 runs local from Grand Central-42 St to 125 St\n\nSchedule reminder
+ : Late night local trains also serve these stations.\nWhat's happening?\nW
+ e're making electrical improvements
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28979
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28971-0@nyctraincal
+CREATED:20251121T164613Z
+LAST-MODIFIED:20251126T193353Z
+DTSTAMP:20251126T193353Z
+DTSTART:20251230T144500Z
+DTEND:20251230T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28971
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28971-1@nyctraincal
+CREATED:20251121T164613Z
+LAST-MODIFIED:20251126T193353Z
+DTSTAMP:20251126T193353Z
+DTSTART:20251231T144500Z
+DTEND:20251231T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips 176 St\, Mt Eden Av\, 170 St\, 167 St and 161 St-Ya
+ nkee Stadium\n\nFor service to these stations\, take the 🟢 4 to 149 St-
+ Grand Concourse and transfer to a Woodlawn-bound 🟢 4.\nFor service from
+  these stations\, take the 🟢 4 to Burnside Av and transfer to a Manhatt
+ an-bound 🟢 4.\nTravel tip:\nFor service to 176 St\, take the Bx32 at Bu
+ rnside Av.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28971
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28859-0@nyctraincal
+CREATED:20251114T173020Z
+LAST-MODIFIED:20251120T194112Z
+DTSTAMP:20251120T194112Z
+DTSTART:20251216T154500Z
+DTEND:20251216T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips Kingsbridge Rd\, Fordham Rd and 183 St\n\nFor servi
+ ce to these stations\, take the 🟢 4 to Burnside Av and transfer to a Wo
+ odlawn-bound 🟢 4.\nFor service from these stations\, take the 🟢 4 to
+  Bedford Park Blvd-Lehman College and transfer to a Manhattan-bound 🟢 4
+ .\nTravel tip:\nFor service to/from Kingsbridge Rd\, Fordham Rd and 183 St
+ \, take the Bx32 bus and transfer to the 🟢 4 at Burnside Av.\nWhat's ha
+ ppening?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28859
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28859-1@nyctraincal
+CREATED:20251114T173020Z
+LAST-MODIFIED:20251120T194112Z
+DTSTAMP:20251120T194112Z
+DTSTART:20251217T154500Z
+DTEND:20251217T200000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 4 skips Kingsbridge Rd\, Fordham Rd and 183 St\n\nFor servi
+ ce to these stations\, take the 🟢 4 to Burnside Av and transfer to a Wo
+ odlawn-bound 🟢 4.\nFor service from these stations\, take the 🟢 4 to
+  Bedford Park Blvd-Lehman College and transfer to a Manhattan-bound 🟢 4
+ .\nTravel tip:\nFor service to/from Kingsbridge Rd\, Fordham Rd and 183 St
+ \, take the Bx32 bus and transfer to the 🟢 4 at Burnside Av.\nWhat's ha
+ ppening?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28859
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28858@nyctraincal
+CREATED:20251114T172342Z
+LAST-MODIFIED:20251120T194143Z
+DTSTAMP:20251120T194143Z
+DTSTART:20251218T144500Z
+DTEND:20251218T190000Z
+SUMMARY:4: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 4 service operat
+ es less frequently in the Bronx\nThe last stop for alternate Bronx-bound t
+ rains is 167 St\n\nTransfer at 167 St to a Woodlawn-bound 🟢 4 to contin
+ ue your trip.\nWhat's happening?\nSignal maintenance\n♿ This service cha
+ nge affects one or more ADA accessible stations and these travel alternati
+ ves may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28858
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28782-0@nyctraincal
+CREATED:20251110T203331Z
+LAST-MODIFIED:20251212T140327Z
+DTSTAMP:20251212T140327Z
+DTSTART:20251216T033000Z
+DTEND:20251216T100000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟢 4 local skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaz
+ a and Bergen St\n\nFor service to these stations\, take the 🟢 4 to Atla
+ ntic Av-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2 or New Lot
+ s Av-bound 🟢 4 local.\nFor service from these stations\, take the 🔴 
+ 2 or 🟢 4 to Franklin Av-Medgar Evers College and transfer to a Manhatta
+ n-bound 🟢 4.\nSchedule reminder: 🟢 4 does not serve these stations d
+ ays and evenings.\nWhat's happening?\nWe're replacing tracks\n♿ This ser
+ vice change affects one or more ADA accessible stations and these travel a
+ lternatives may not be fully accessible. Please contact 511 to plan your t
+ rip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28782
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28782-1@nyctraincal
+CREATED:20251110T203331Z
+LAST-MODIFIED:20251212T140327Z
+DTSTAMP:20251212T140327Z
+DTSTART:20251217T033000Z
+DTEND:20251217T100000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟢 4 local skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaz
+ a and Bergen St\n\nFor service to these stations\, take the 🟢 4 to Atla
+ ntic Av-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2 or New Lot
+ s Av-bound 🟢 4 local.\nFor service from these stations\, take the 🔴 
+ 2 or 🟢 4 to Franklin Av-Medgar Evers College and transfer to a Manhatta
+ n-bound 🟢 4.\nSchedule reminder: 🟢 4 does not serve these stations d
+ ays and evenings.\nWhat's happening?\nWe're replacing tracks\n♿ This ser
+ vice change affects one or more ADA accessible stations and these travel a
+ lternatives may not be fully accessible. Please contact 511 to plan your t
+ rip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28782
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28782-2@nyctraincal
+CREATED:20251110T203331Z
+LAST-MODIFIED:20251212T140327Z
+DTSTAMP:20251212T140327Z
+DTSTART:20251218T033000Z
+DTEND:20251218T100000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟢 4 local skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaz
+ a and Bergen St\n\nFor service to these stations\, take the 🟢 4 to Atla
+ ntic Av-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2 or New Lot
+ s Av-bound 🟢 4 local.\nFor service from these stations\, take the 🔴 
+ 2 or 🟢 4 to Franklin Av-Medgar Evers College and transfer to a Manhatta
+ n-bound 🟢 4.\nSchedule reminder: 🟢 4 does not serve these stations d
+ ays and evenings.\nWhat's happening?\nWe're replacing tracks\n♿ This ser
+ vice change affects one or more ADA accessible stations and these travel a
+ lternatives may not be fully accessible. Please contact 511 to plan your t
+ rip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28782
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28782-3@nyctraincal
+CREATED:20251110T203331Z
+LAST-MODIFIED:20251212T140327Z
+DTSTAMP:20251212T140327Z
+DTSTART:20251219T033000Z
+DTEND:20251219T100000Z
+SUMMARY:4: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟢 4 local skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaz
+ a and Bergen St\n\nFor service to these stations\, take the 🟢 4 to Atla
+ ntic Av-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2 or New Lot
+ s Av-bound 🟢 4 local.\nFor service from these stations\, take the 🔴 
+ 2 or 🟢 4 to Franklin Av-Medgar Evers College and transfer to a Manhatta
+ n-bound 🟢 4.\nSchedule reminder: 🟢 4 does not serve these stations d
+ ays and evenings.\nWhat's happening?\nWe're replacing tracks\n♿ This ser
+ vice change affects one or more ADA accessible stations and these travel a
+ lternatives may not be fully accessible. Please contact 511 to plan your t
+ rip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28782
+END:VEVENT
+END:VCALENDAR

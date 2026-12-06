@@ -1,0 +1,585 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA N Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA N train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29152-0@nyctraincal
+CREATED:20251205T153359Z
+LAST-MODIFIED:20251212T143259Z
+DTSTAMP:20251212T143259Z
+DTSTART:20260110T104500Z
+DTEND:20260111T043000Z
+SUMMARY:N: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, 🟡 N 
+ runs local in both directions between DeKalb Av and 59 St\n\nSchedule remi
+ nder: Late night 🟡 N also runs local between these stations.\nWhat's ha
+ ppening?\nStreet construction
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29152
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29152-1@nyctraincal
+CREATED:20251205T153359Z
+LAST-MODIFIED:20251212T143259Z
+DTSTAMP:20251212T143259Z
+DTSTART:20260111T104500Z
+DTEND:20260112T043000Z
+SUMMARY:N: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, 🟡 N 
+ runs local in both directions between DeKalb Av and 59 St\n\nSchedule remi
+ nder: Late night 🟡 N also runs local between these stations.\nWhat's ha
+ ppening?\nStreet construction
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29152
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29149@nyctraincal
+CREATED:20251205T151737Z
+LAST-MODIFIED:20251212T143426Z
+DTSTAMP:20251212T143426Z
+DTSTART:20260110T084500Z
+DTEND:20260112T030000Z
+SUMMARY:N: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Manhattan
+ -bound 🟡 N skips 30 Av\, Broadway\, 36 Av and 39 Av-Dutch Kills\n\nFor 
+ service to these stations\, take the 🟡 N to Queensboro Plaza and transf
+ er to an Astoria-bound 🟡 N.\nFor service from these stations\, take the
+  🟡 N to Astoria Blvd and transfer to a Manhattan-bound 🟡 N.\nWhat's 
+ happening?\nWe're making station improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29149
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29147-0@nyctraincal
+CREATED:20251205T150823Z
+LAST-MODIFIED:20251212T142948Z
+DTSTAMP:20251212T142948Z
+DTSTART:20260106T044500Z
+DTEND:20260106T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn and Lower
+  Manhattan\, Astoria-bound 🟡 N local runs via the 🟡 Q from DeKalb Av
+  to Canal St\n\nIn Brooklyn\, use nearby Borough Hall 🟢 4 for Jay St-Me
+ troTech and Court St.\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations
+  for Whitehall St-South Ferry\, Rector St\, Cortlandt St and City Hall.\nT
+ ransfer at:\nAtlantic Av-Barclays Ctr 🟡 N🟢 4\nCanal St 🟡 N🟤 J 
+ (🟢 4 after 1:30 AM)\n14 St-Union Sq 🟡 N🟢 4\nTravel tip:\nFor serv
+ ice from Court St and Jay St-MetroTech\, take a Coney Island-bound 🟡 N 
+ to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Canal St\
+ , uptown 🟡 N trains stop at the 🟡 Q platform during this time.\nWhat
+ 's happening?\nStructural maintenance\n♿ This service change affects one
+  or more ADA accessible stations and these travel alternatives may not be 
+ fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:29147
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29147-1@nyctraincal
+CREATED:20251205T150823Z
+LAST-MODIFIED:20251212T142948Z
+DTSTAMP:20251212T142948Z
+DTSTART:20260107T044500Z
+DTEND:20260107T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn and Lower
+  Manhattan\, Astoria-bound 🟡 N local runs via the 🟡 Q from DeKalb Av
+  to Canal St\n\nIn Brooklyn\, use nearby Borough Hall 🟢 4 for Jay St-Me
+ troTech and Court St.\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations
+  for Whitehall St-South Ferry\, Rector St\, Cortlandt St and City Hall.\nT
+ ransfer at:\nAtlantic Av-Barclays Ctr 🟡 N🟢 4\nCanal St 🟡 N🟤 J 
+ (🟢 4 after 1:30 AM)\n14 St-Union Sq 🟡 N🟢 4\nTravel tip:\nFor serv
+ ice from Court St and Jay St-MetroTech\, take a Coney Island-bound 🟡 N 
+ to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Canal St\
+ , uptown 🟡 N trains stop at the 🟡 Q platform during this time.\nWhat
+ 's happening?\nStructural maintenance\n♿ This service change affects one
+  or more ADA accessible stations and these travel alternatives may not be 
+ fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:29147
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29147-2@nyctraincal
+CREATED:20251205T150823Z
+LAST-MODIFIED:20251212T142948Z
+DTSTAMP:20251212T142948Z
+DTSTART:20260108T044500Z
+DTEND:20260108T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn and Lower
+  Manhattan\, Astoria-bound 🟡 N local runs via the 🟡 Q from DeKalb Av
+  to Canal St\n\nIn Brooklyn\, use nearby Borough Hall 🟢 4 for Jay St-Me
+ troTech and Court St.\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations
+  for Whitehall St-South Ferry\, Rector St\, Cortlandt St and City Hall.\nT
+ ransfer at:\nAtlantic Av-Barclays Ctr 🟡 N🟢 4\nCanal St 🟡 N🟤 J 
+ (🟢 4 after 1:30 AM)\n14 St-Union Sq 🟡 N🟢 4\nTravel tip:\nFor serv
+ ice from Court St and Jay St-MetroTech\, take a Coney Island-bound 🟡 N 
+ to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Canal St\
+ , uptown 🟡 N trains stop at the 🟡 Q platform during this time.\nWhat
+ 's happening?\nStructural maintenance\n♿ This service change affects one
+  or more ADA accessible stations and these travel alternatives may not be 
+ fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:29147
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29147-3@nyctraincal
+CREATED:20251205T150823Z
+LAST-MODIFIED:20251212T142948Z
+DTSTAMP:20251212T142948Z
+DTSTART:20260109T044500Z
+DTEND:20260109T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn and Lower
+  Manhattan\, Astoria-bound 🟡 N local runs via the 🟡 Q from DeKalb Av
+  to Canal St\n\nIn Brooklyn\, use nearby Borough Hall 🟢 4 for Jay St-Me
+ troTech and Court St.\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations
+  for Whitehall St-South Ferry\, Rector St\, Cortlandt St and City Hall.\nT
+ ransfer at:\nAtlantic Av-Barclays Ctr 🟡 N🟢 4\nCanal St 🟡 N🟤 J 
+ (🟢 4 after 1:30 AM)\n14 St-Union Sq 🟡 N🟢 4\nTravel tip:\nFor serv
+ ice from Court St and Jay St-MetroTech\, take a Coney Island-bound 🟡 N 
+ to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Canal St\
+ , uptown 🟡 N trains stop at the 🟡 Q platform during this time.\nWhat
+ 's happening?\nStructural maintenance\n♿ This service change affects one
+  or more ADA accessible stations and these travel alternatives may not be 
+ fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:29147
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29145@nyctraincal
+CREATED:20251205T145939Z
+LAST-MODIFIED:20251212T142405Z
+DTSTAMP:20251212T142405Z
+DTSTART:20260106T144500Z
+DTEND:20260106T200000Z
+SUMMARY:N: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, no 🟡
+  N at Coney Island-Stillwell Av\n\n🟡 N runs between Astoria-Ditmars Blv
+ d and 86 St\, the last stop.\n🚌 Free shuttle buses run between 86 St an
+ d Coney Island-Stillwell Av.\nFor service between Manhattan and Coney Isla
+ nd-Stillwell Av\, take the 🟠 D🟠 F or 🟡 Q instead.\nTransfer stati
+ ons:\n34 St-Herald Sq ♿ | 🟠 D🟠 F🟡 N🟡 Q\nAtlantic Av-Barclays
+  Ctr ♿ | 🟠 D🟡 N🟡 Q\n62 St/New Utrecht Av ♿ | 🟠 D🟡 N\nWh
+ en exiting at 86 St or Coney Island-Stillwell Av\, get a GO ticket to re-e
+ nter the subway.\nWhat's happening?\nTrack maintenance\n♿ ADA Note: 86 S
+ t is not accessible. For accessible travel\, transfer to a Coney Island-bo
+ und train at one of the above accessible stations.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29145
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28957-0@nyctraincal
+CREATED:20251121T154700Z
+LAST-MODIFIED:20251126T192521Z
+DTSTAMP:20251126T192521Z
+DTSTART:20251223T044500Z
+DTEND:20251223T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Court St and Jay St-Me
+ troTech.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N 🟤 
+ J ( 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ (N) | 🟡 N🟢 4
+ \nTravel tip:\nFor service to Court St and Jay St-MetroTech\, take the 
+ 🟡 N to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Ca
+ nal St\, downtown 🟡 N stops at the 🟡 Q platform during this time.\nW
+ hat's happening?\nWe're replacing tracks\n♿ This service change affects 
+ one or more ADA accessible stations and these travel alternatives may not 
+ be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28957
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28957-1@nyctraincal
+CREATED:20251121T154700Z
+LAST-MODIFIED:20251126T192521Z
+DTSTAMP:20251126T192521Z
+DTSTART:20251224T044500Z
+DTEND:20251224T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Court St and Jay St-Me
+ troTech.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N 🟤 
+ J ( 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ (N) | 🟡 N🟢 4
+ \nTravel tip:\nFor service to Court St and Jay St-MetroTech\, take the 
+ 🟡 N to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Ca
+ nal St\, downtown 🟡 N stops at the 🟡 Q platform during this time.\nW
+ hat's happening?\nWe're replacing tracks\n♿ This service change affects 
+ one or more ADA accessible stations and these travel alternatives may not 
+ be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28957
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28957-2@nyctraincal
+CREATED:20251121T154700Z
+LAST-MODIFIED:20251126T192521Z
+DTSTAMP:20251126T192521Z
+DTSTART:20251230T044500Z
+DTEND:20251230T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Court St and Jay St-Me
+ troTech.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N 🟤 
+ J ( 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ (N) | 🟡 N🟢 4
+ \nTravel tip:\nFor service to Court St and Jay St-MetroTech\, take the 
+ 🟡 N to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Ca
+ nal St\, downtown 🟡 N stops at the 🟡 Q platform during this time.\nW
+ hat's happening?\nWe're replacing tracks\n♿ This service change affects 
+ one or more ADA accessible stations and these travel alternatives may not 
+ be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28957
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28957-3@nyctraincal
+CREATED:20251121T154700Z
+LAST-MODIFIED:20251126T192521Z
+DTSTAMP:20251126T192521Z
+DTSTART:20251231T044500Z
+DTEND:20251231T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Court St and Jay St-Me
+ troTech.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N 🟤 
+ J ( 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ (N) | 🟡 N🟢 4
+ \nTravel tip:\nFor service to Court St and Jay St-MetroTech\, take the 
+ 🟡 N to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Ca
+ nal St\, downtown 🟡 N stops at the 🟡 Q platform during this time.\nW
+ hat's happening?\nWe're replacing tracks\n♿ This service change affects 
+ one or more ADA accessible stations and these travel alternatives may not 
+ be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28957
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28846-0@nyctraincal
+CREATED:20251114T162936Z
+LAST-MODIFIED:20251215T200003Z
+DTSTAMP:20251215T200003Z
+DTSTART:20251220T044500Z
+DTEND:20251220T104500Z
+SUMMARY:N: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nManhattan-bound 🟡 
+ N local runs express from 59 St to Atlantic Av-Barclays Ctr and runs via t
+ he 🟡 Q to Canal St\, skipping DeKalb Av\n\nFor 45 St and 53 St\, take a
+  Coney Island-bound 🟡 N instead.\nFor service to 25 St\, Prospect Av\, 
+ 4 Av-9 St and Union St\, take the 🟡 N to Atlantic Av-Barclays Ctr and t
+ ransfer to a local Coney Island-bound 🟠 D or 🟡 N.\nFor service from 
+ these stations\, take the 🟠 D or 🟡 N to 36 St and transfer to a Manh
+ attan-bound 🟡 N.\nFor DeKalb Av\, Court St\, Jay St-MetroTech\, Whiteha
+ ll St-South Ferry\, Rector St\, Cortlandt St and City Hall\, take the 🟡
+  Q * instead. Transfer at Atlantic Av-Barclays Ctr ♿ or Canal St.\nTrans
+ fer stations:\n36 St 🟠 D🟡 N\nAtlantic Av-Barclays Ctr ♿ | 🟠 D
+ 🟡 N🟡 Q\n14 St-Union Sq 🟡 N🟡 Q\n*96 St-bound 🟡 Q runs via th
+ e 🟡 R from DeKalb Av to Canal St.\nNotes: At Canal St\, uptown 🟡 N s
+ tops at the 🟡 Q platform during this time.\nThere is no in-system trans
+ fer to/from the uptown 🟡 R🟡 W platform at Canal St due to stairway r
+ eplacement.\nSchedule reminder: Manhattan-bound 🟡 N skips these station
+ s in Brooklyn days and evenings.\nWhat's happening?\nWe're making electric
+ al improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28846
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28846-1@nyctraincal
+CREATED:20251114T162936Z
+LAST-MODIFIED:20251215T200003Z
+DTSTAMP:20251215T200003Z
+DTSTART:20251221T031500Z
+DTEND:20251221T104500Z
+SUMMARY:N: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nManhattan-bound 🟡 
+ N local runs express from 59 St to Atlantic Av-Barclays Ctr and runs via t
+ he 🟡 Q to Canal St\, skipping DeKalb Av\n\nFor 45 St and 53 St\, take a
+  Coney Island-bound 🟡 N instead.\nFor service to 25 St\, Prospect Av\, 
+ 4 Av-9 St and Union St\, take the 🟡 N to Atlantic Av-Barclays Ctr and t
+ ransfer to a local Coney Island-bound 🟠 D or 🟡 N.\nFor service from 
+ these stations\, take the 🟠 D or 🟡 N to 36 St and transfer to a Manh
+ attan-bound 🟡 N.\nFor DeKalb Av\, Court St\, Jay St-MetroTech\, Whiteha
+ ll St-South Ferry\, Rector St\, Cortlandt St and City Hall\, take the 🟡
+  Q * instead. Transfer at Atlantic Av-Barclays Ctr ♿ or Canal St.\nTrans
+ fer stations:\n36 St 🟠 D🟡 N\nAtlantic Av-Barclays Ctr ♿ | 🟠 D
+ 🟡 N🟡 Q\n14 St-Union Sq 🟡 N🟡 Q\n*96 St-bound 🟡 Q runs via th
+ e 🟡 R from DeKalb Av to Canal St.\nNotes: At Canal St\, uptown 🟡 N s
+ tops at the 🟡 Q platform during this time.\nThere is no in-system trans
+ fer to/from the uptown 🟡 R🟡 W platform at Canal St due to stairway r
+ eplacement.\nSchedule reminder: Manhattan-bound 🟡 N skips these station
+ s in Brooklyn days and evenings.\nWhat's happening?\nWe're making electric
+ al improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28846
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28846-2@nyctraincal
+CREATED:20251114T162936Z
+LAST-MODIFIED:20251215T200003Z
+DTSTAMP:20251215T200003Z
+DTSTART:20251222T031500Z
+DTEND:20251222T100000Z
+SUMMARY:N: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nManhattan-bound 🟡 
+ N local runs express from 59 St to Atlantic Av-Barclays Ctr and runs via t
+ he 🟡 Q to Canal St\, skipping DeKalb Av\n\nFor 45 St and 53 St\, take a
+  Coney Island-bound 🟡 N instead.\nFor service to 25 St\, Prospect Av\, 
+ 4 Av-9 St and Union St\, take the 🟡 N to Atlantic Av-Barclays Ctr and t
+ ransfer to a local Coney Island-bound 🟠 D or 🟡 N.\nFor service from 
+ these stations\, take the 🟠 D or 🟡 N to 36 St and transfer to a Manh
+ attan-bound 🟡 N.\nFor DeKalb Av\, Court St\, Jay St-MetroTech\, Whiteha
+ ll St-South Ferry\, Rector St\, Cortlandt St and City Hall\, take the 🟡
+  Q * instead. Transfer at Atlantic Av-Barclays Ctr ♿ or Canal St.\nTrans
+ fer stations:\n36 St 🟠 D🟡 N\nAtlantic Av-Barclays Ctr ♿ | 🟠 D
+ 🟡 N🟡 Q\n14 St-Union Sq 🟡 N🟡 Q\n*96 St-bound 🟡 Q runs via th
+ e 🟡 R from DeKalb Av to Canal St.\nNotes: At Canal St\, uptown 🟡 N s
+ tops at the 🟡 Q platform during this time.\nThere is no in-system trans
+ fer to/from the uptown 🟡 R🟡 W platform at Canal St due to stairway r
+ eplacement.\nSchedule reminder: Manhattan-bound 🟡 N skips these station
+ s in Brooklyn days and evenings.\nWhat's happening?\nWe're making electric
+ al improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28846
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28841-0@nyctraincal
+CREATED:20251114T161337Z
+LAST-MODIFIED:20251125T194046Z
+DTSTAMP:20251125T194046Z
+DTSTART:20251220T044500Z
+DTEND:20251220T110000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Court St and Jay St-Me
+ troTech.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N🟤 J
+   ( 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ | 🟡 N🔴 2🟢
+  4\nNote: At Canal St\, downtown 🟡 N stops at the 🟡 Q platform durin
+ g this time.\nWhat's happening?\nWe're replacing tracks\n♿ This service 
+ change affects one or more ADA accessible stations and these travel altern
+ atives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28841
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28841-1@nyctraincal
+CREATED:20251114T161337Z
+LAST-MODIFIED:20251125T194046Z
+DTSTAMP:20251125T194046Z
+DTSTART:20251221T044500Z
+DTEND:20251221T110000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Court St and Jay St-Me
+ troTech.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N🟤 J
+   ( 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ | 🟡 N🔴 2🟢
+  4\nNote: At Canal St\, downtown 🟡 N stops at the 🟡 Q platform durin
+ g this time.\nWhat's happening?\nWe're replacing tracks\n♿ This service 
+ change affects one or more ADA accessible stations and these travel altern
+ atives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28841
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28841-2@nyctraincal
+CREATED:20251114T161337Z
+LAST-MODIFIED:20251125T194046Z
+DTSTAMP:20251125T194046Z
+DTSTART:20251222T044500Z
+DTEND:20251222T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Court St and Jay St-Me
+ troTech.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N🟤 J
+   ( 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ | 🟡 N🔴 2🟢
+  4\nNote: At Canal St\, downtown 🟡 N stops at the 🟡 Q platform durin
+ g this time.\nWhat's happening?\nWe're replacing tracks\n♿ This service 
+ change affects one or more ADA accessible stations and these travel altern
+ atives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28841
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28841-3@nyctraincal
+CREATED:20251114T161337Z
+LAST-MODIFIED:20251125T194046Z
+DTSTAMP:20251125T194046Z
+DTSTART:20251227T044500Z
+DTEND:20251227T110000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Court St and Jay St-Me
+ troTech.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N🟤 J
+   ( 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ | 🟡 N🔴 2🟢
+  4\nNote: At Canal St\, downtown 🟡 N stops at the 🟡 Q platform durin
+ g this time.\nWhat's happening?\nWe're replacing tracks\n♿ This service 
+ change affects one or more ADA accessible stations and these travel altern
+ atives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28841
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28841-4@nyctraincal
+CREATED:20251114T161337Z
+LAST-MODIFIED:20251125T194046Z
+DTSTAMP:20251125T194046Z
+DTSTART:20251228T044500Z
+DTEND:20251228T110000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Court St and Jay St-Me
+ troTech.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N🟤 J
+   ( 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ | 🟡 N🔴 2🟢
+  4\nNote: At Canal St\, downtown 🟡 N stops at the 🟡 Q platform durin
+ g this time.\nWhat's happening?\nWe're replacing tracks\n♿ This service 
+ change affects one or more ADA accessible stations and these travel altern
+ atives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28841
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28841-5@nyctraincal
+CREATED:20251114T161337Z
+LAST-MODIFIED:20251125T194046Z
+DTSTAMP:20251125T194046Z
+DTSTART:20251229T044500Z
+DTEND:20251229T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Court St and Jay St-Me
+ troTech.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N🟤 J
+   ( 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ | 🟡 N🔴 2🟢
+  4\nNote: At Canal St\, downtown 🟡 N stops at the 🟡 Q platform durin
+ g this time.\nWhat's happening?\nWe're replacing tracks\n♿ This service 
+ change affects one or more ADA accessible stations and these travel altern
+ atives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28841
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28839@nyctraincal
+CREATED:20251114T160517Z
+LAST-MODIFIED:20251120T202946Z
+DTSTAMP:20251120T202946Z
+DTSTART:20251219T044500Z
+DTEND:20251219T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn and Lower
+  Manhattan\, Astoria-bound 🟡 N local runs via the 🟡 Q from DeKalb Av
+  to Canal St\n\nIn Brooklyn\, use nearby Borough Hall 🔴 2🟢 4 for Jay
+  St-MetroTech and Court St.\nIn Manhattan\, use nearby 🟢 4 or 🟤 J st
+ ations for Whitehall St-South Ferry\, Rector St\, Cortlandt St and City Ha
+ ll.\nTransfer at:\nAtlantic Av-Barclays Ctr 🟡 N🔴 2🟢 4\nCanal St 
+ 🟡 N🟤 J (🟢 4 after 1:30 AM)\n14 St-Union Sq 🟡 N🟢 4\nTravel t
+ ip:\nFor service from Court St and Jay St-MetroTech\, take a Coney Island-
+ bound 🟡 N to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote:
+  At Canal St\, uptown 🟡 N trains stop at the 🟡 Q platform during thi
+ s time.\nWhat's happening?\nTrack maintenance\n♿ This service change aff
+ ects one or more ADA accessible stations and these travel alternatives may
+  not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28839
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28837-0@nyctraincal
+CREATED:20251114T160050Z
+LAST-MODIFIED:20251120T202113Z
+DTSTAMP:20251120T202113Z
+DTSTART:20251216T044500Z
+DTEND:20251216T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🟢 4 for Court St and Jay St-MetroTec
+ h.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N 🟤 J ( 
+ 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ (N) | 🟡 N🟢 4\nTr
+ avel tip:\nFor service to Court St and Jay St-MetroTech\, take the 🟡 N 
+ to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Canal St\
+ , downtown 🟡 N stops at the 🟡 Q platform during this time.\nWhat's h
+ appening?\nWe're replacing tracks\n♿ This service change affects one or 
+ more ADA accessible stations and these travel alternatives may not be full
+ y accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28837
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28837-1@nyctraincal
+CREATED:20251114T160050Z
+LAST-MODIFIED:20251120T202113Z
+DTSTAMP:20251120T202113Z
+DTSTART:20251217T044500Z
+DTEND:20251217T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🟢 4 for Court St and Jay St-MetroTec
+ h.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N 🟤 J ( 
+ 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ (N) | 🟡 N🟢 4\nTr
+ avel tip:\nFor service to Court St and Jay St-MetroTech\, take the 🟡 N 
+ to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Canal St\
+ , downtown 🟡 N stops at the 🟡 Q platform during this time.\nWhat's h
+ appening?\nWe're replacing tracks\n♿ This service change affects one or 
+ more ADA accessible stations and these travel alternatives may not be full
+ y accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28837
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28837-2@nyctraincal
+CREATED:20251114T160050Z
+LAST-MODIFIED:20251120T202113Z
+DTSTAMP:20251120T202113Z
+DTSTART:20251218T044500Z
+DTEND:20251218T100000Z
+SUMMARY:N: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Coney Island-bound 🟡 N local runs via the 🟡 Q from Cana
+ l St to DeKalb Av\n\nIn Manhattan\, use nearby 🟢 4 or 🟤 J stations f
+ or City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn 
+ Brooklyn\, use nearby Borough Hall 🟢 4 for Court St and Jay St-MetroTec
+ h.\nTransfer at:\n14 St-Union Sq 🟡 N🟢 4\nCanal St 🟡 N 🟤 J ( 
+ 🟢 4 after 1:30 AM)\nAtlantic Av-Barclays Ctr ♿ (N) | 🟡 N🟢 4\nTr
+ avel tip:\nFor service to Court St and Jay St-MetroTech\, take the 🟡 N 
+ to DeKalb Av and transfer to a Manhattan-bound 🟡 N.\nNote: At Canal St\
+ , downtown 🟡 N stops at the 🟡 Q platform during this time.\nWhat's h
+ appening?\nWe're replacing tracks\n♿ This service change affects one or 
+ more ADA accessible stations and these travel alternatives may not be full
+ y accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28837
+END:VEVENT
+END:VCALENDAR

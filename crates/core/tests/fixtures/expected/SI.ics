@@ -1,0 +1,146 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA SI Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA SI train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29264@nyctraincal
+CREATED:20251212T135328Z
+LAST-MODIFIED:20251212T135349Z
+DTSTAMP:20251212T135349Z
+DTSTART:20251220T061500Z
+DTEND:20251222T090000Z
+SUMMARY:SI: Special Schedule
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n[SIR] runs every 45 m
+ inutes between St George and Tottenville\n\nTottenville-bound trains depar
+ t St George  at 1:21 AM\, 2:06 AM\, 2:51 AM\, 3:36 AM\, 4:21 AM\, 5:06 AM\
+ , 5:51 AM\, 6:36 AM\, and every 45 minutes thereafter.\nSt George-bound tr
+ ains depart Tottenville at 2:29 AM\, 3:14 AM\, 3:59 AM\, 4:44 AM\, 5:29 AM
+ \, 6:14 AM\, 6:59 AM\, 7:44 AM\, and every 45 minutes thereafter.\nWhat's 
+ happening?\nScheduled maintenance
+CATEGORIES:Special Schedule
+X-MTA-ALERT-ID:lmm:planned_work:29264
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29263@nyctraincal
+CREATED:20251212T135108Z
+LAST-MODIFIED:20251212T135117Z
+DTSTAMP:20251212T135117Z
+DTSTART:20251217T150000Z
+DTEND:20251217T200000Z
+SUMMARY:SI: Special Schedule
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n[SIR] runs on an adju
+ sted schedule\n\nTottenville-bound trains depart 1 minute later than regul
+ arly scheduled.\nWhat's happening?\nScheduled maintenance
+CATEGORIES:Special Schedule
+X-MTA-ALERT-ID:lmm:planned_work:29263
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29261@nyctraincal
+CREATED:20251212T134649Z
+LAST-MODIFIED:20251212T134656Z
+DTSTAMP:20251212T134656Z
+DTSTART:20251220T061500Z
+DTEND:20251222T090000Z
+SUMMARY:SI: Boarding Change
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nAll [SIR] trains from
+  Grant City to Huguenot board from the Saint George-bound platform\n\nBoar
+ ding change includes Grant City\, New Dorp\, Oakwood Heights\, Bay Terrace
+ \, Great Kills\, Eltingville\, Annadale and Huguenot stations.\nWhat's hap
+ pening?\nScheduled maintenance
+CATEGORIES:Boarding Change
+X-MTA-ALERT-ID:lmm:planned_work:29261
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29255@nyctraincal
+CREATED:20251212T134400Z
+LAST-MODIFIED:20251212T134419Z
+DTSTAMP:20251212T134419Z
+DTSTART:20251216T020000Z
+DTEND:20251216T090000Z
+SUMMARY:SI: Boarding Change
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nAll [SIR] trains from
+  Arthur Kill to Prince's Bay board from the Tottenville-bound platform\n\n
+ Boarding change includes Arthur Kill\, Richmond Valley\, Pleasant Plains a
+ nd Prince's Bay stations.\nWhat's happening?\nScheduled maintenance
+CATEGORIES:Boarding Change
+X-MTA-ALERT-ID:lmm:planned_work:29255
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29248@nyctraincal
+CREATED:20251212T133011Z
+LAST-MODIFIED:20251212T133027Z
+DTSTAMP:20251212T133027Z
+DTSTART:20251217T150000Z
+DTEND:20251217T200000Z
+SUMMARY:SI: Boarding Change
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nAll [SIR] trains from
+  Stapleton to Grasmere board from the St George-bound platform\n\nBoarding
+  change includes Stapleton\, Clifton and Grasmere stations.\nWhat's happen
+ ing?\nScheduled maintenance
+CATEGORIES:Boarding Change
+X-MTA-ALERT-ID:lmm:planned_work:29248
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29247@nyctraincal
+CREATED:20251212T132858Z
+LAST-MODIFIED:20251212T132919Z
+DTSTAMP:20251212T132919Z
+DTSTART:20251219T144500Z
+DTEND:20251219T200000Z
+SUMMARY:SI: Boarding Change
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nAll [SIR] trains from
+  Tompkinsville to Stapleton board from the St George-bound platform\n\nBoa
+ rding change affects Tompkinsville and Stapleton stations.\nWhat's happeni
+ ng?\nScheduled maintenance
+CATEGORIES:Boarding Change
+X-MTA-ALERT-ID:lmm:planned_work:29247
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29246-0@nyctraincal
+CREATED:20251212T132638Z
+LAST-MODIFIED:20251215T133600Z
+DTSTAMP:20251215T133600Z
+DTSTART:20251216T150000Z
+DTEND:20251216T200000Z
+SUMMARY:SI: Boarding Change
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nAll [SIR] trains from
+  Grasmere and Clifton board from the Tottenville-bound platform\n\nWhat's 
+ happening?\nScheduled maintenance
+CATEGORIES:Boarding Change
+X-MTA-ALERT-ID:lmm:planned_work:29246
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29246-1@nyctraincal
+CREATED:20251212T132638Z
+LAST-MODIFIED:20251215T133600Z
+DTSTAMP:20251215T133600Z
+DTSTART:20251218T150000Z
+DTEND:20251218T200000Z
+SUMMARY:SI: Boarding Change
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nAll [SIR] trains from
+  Grasmere and Clifton board from the Tottenville-bound platform\n\nWhat's 
+ happening?\nScheduled maintenance
+CATEGORIES:Boarding Change
+X-MTA-ALERT-ID:lmm:planned_work:29246
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:27700@nyctraincal
+CREATED:20250925T193600Z
+LAST-MODIFIED:20250925T193621Z
+DTSTAMP:20250925T193621Z
+DTSTART:20250925T040000Z
+DTEND:20251216T045900Z
+SUMMARY:SI: Expect Delays
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nFallen leaves may slo
+ w [SIR] service\n\nWhen crushed by train wheels\, fallen leaves leave a sl
+ ippery residue on the rails. To ensure a safe operation\, trains may run a
+ t a reduced speed or run slower than usual while entering or leaving stati
+ ons\, resulting in a longer ride\; please allow additional travel time.
+CATEGORIES:Expect Delays
+X-MTA-ALERT-ID:lmm:planned_work:27700
+END:VEVENT
+END:VCALENDAR

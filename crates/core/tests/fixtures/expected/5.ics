@@ -1,0 +1,195 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA 5 Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA 5 train
+BEGIN:VEVENT
+UID:mta-alert-lmm:alert:491472@nyctraincal
+CREATED:20251216T034744Z
+LAST-MODIFIED:20251216T035143Z
+DTSTAMP:20251216T035143Z
+DTSTART:20251216T035143Z
+DTEND:20251216T042043Z
+SUMMARY:5: Delays
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 5 trains are run
+ ning with delays in both directions after we removed debris on the track n
+ ear Eastchester-Dyre Av.\n\nE 180 St-bound 🟢 5 trains have resumed runn
+ ing on the local track from Eastchester-Dyre Av
+CATEGORIES:Delays
+X-MTA-ALERT-ID:lmm:alert:491472
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29193@nyctraincal
+CREATED:20251209T182653Z
+LAST-MODIFIED:20251212T141108Z
+DTSTAMP:20251212T141108Z
+DTSTART:20260107T154500Z
+DTEND:20260107T203000Z
+SUMMARY:2\, 5: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, uptown
+  🔴 2🟢 5 skips Jackson Av\, Prospect Av\, Intervale Av\, Simpson St\,
+  Freeman St\, 174 St and West Farms Sq-E Tremont Av\n\nFor service to thes
+ e stations\, take the 🔴 2 or 🟢 5 to E 180 St ♿ and transfer to a M
+ anhattan-bound 🔴 2 or 🟢 5.\nFor service from these stations\, take t
+ he 🔴 2 or 🟢 5 to 3 Av-149 St and transfer to an uptown 🔴 2 or 
+ 🟢 5.\nTravel tip:\nFor service to Jackson Av\, Prospect Av\, Intervale 
+ Av and Simpson St\, transfer to the Bx4 bus at 3 Av-149 St ♿.\nWhat's ha
+ ppening?\nSignal maintenance\n♿ This service change affects one or more 
+ ADA accessible stations and these travel alternatives may not be fully acc
+ essible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29193
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29034@nyctraincal
+CREATED:20251124T180741Z
+LAST-MODIFIED:20251126T192856Z
+DTSTAMP:20251126T192856Z
+DTSTART:20251224T154500Z
+DTEND:20251224T203000Z
+SUMMARY:2\, 5: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🔴 2🟢 5 runs express from E 180 St to 3 Av-149 St\nAll trai
+ ns at E 180 St board from the uptown platform\n\nFor service to West Farms
+  Sq-E Tremont Av\, 174 St\, Freeman St\, Simpson St\, Intervale Av\, Prosp
+ ect Av and Jackson Av\, take the 🔴 2 or 🟢 5 to 149 St-Grand Concours
+ e and transfer to a Wakefield-bound 🔴 2 or Dyre Av-bound 🟢 5.\nFor s
+ ervice from these stations\, take the 🔴 2 or 🟢 5 to E 180 St ♿ and
+  transfer to a Manhattan-bound 🔴 2 or 🟢 5.\nTravel tip:\nFrom Simpso
+ n St\, Intervale Av\, Prospect Av and Jackson Av\, take the Bx4 bus instea
+ d. Transfer to the 🔴 2 or 🟢 5 at 3 Av-149 St ♿.\nWhat's happening?
+ \nSignal maintenance\n♿ This service change affects one or more ADA acce
+ ssible stations and these travel alternatives may not be fully accessible.
+  Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29034
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28987@nyctraincal
+CREATED:20251121T172935Z
+LAST-MODIFIED:20251126T193055Z
+DTSTAMP:20251126T193055Z
+DTSTART:20251228T124500Z
+DTEND:20251228T150000Z
+SUMMARY:5: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo 🟢 5 between E 1
+ 80 St\, Bronx and Bowling Green\, Manhattan\n\n🟢 5 service runs between
+  Eastchester-Dyre Av and E 180 St.\nFor service between E 180 St and 149 S
+ t-Grand Concourse\, take the 🔴 2.\nFor service between 149 St-Grand Con
+ course and Bowling Green\, take the 🟢 4.\nTransfer between trains at E 
+ 180 St ♿ | 🔴 2🟢 5 and/or 149 St-Grand Concourse 🔴 2🟢 4.\nNot
+ e: Bronx-bound 🟢 5 service from Bowling Green begins at approximately 1
+ 1 AM.\nWhat's happening?\nTrack maintenance\n♿ This service change affec
+ ts one or more ADA accessible stations and these travel alternatives may n
+ ot be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28987
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28982-0@nyctraincal
+CREATED:20251121T172104Z
+LAST-MODIFIED:20251126T193215Z
+DTSTAMP:20251126T193215Z
+DTSTART:20251227T120000Z
+DTEND:20251228T040000Z
+SUMMARY:5: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🟢 5 runs local from Grand Central-42 St to 125 St\n\nSchedule reminder
+ : Overnight 🟢 5 service runs only in the Bronx between E 180 St and Eas
+ tchester-Dyre Av.\nWhat's happening?\nWe're making electrical improvements
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28982
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28982-1@nyctraincal
+CREATED:20251121T172104Z
+LAST-MODIFIED:20251126T193215Z
+DTSTAMP:20251126T193215Z
+DTSTART:20251228T124500Z
+DTEND:20251229T040000Z
+SUMMARY:5: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🟢 5 runs local from Grand Central-42 St to 125 St\n\nSchedule reminder
+ : Overnight 🟢 5 service runs only in the Bronx between E 180 St and Eas
+ tchester-Dyre Av.\nWhat's happening?\nWe're making electrical improvements
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28982
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28980-0@nyctraincal
+CREATED:20251121T171949Z
+LAST-MODIFIED:20251126T193210Z
+DTSTAMP:20251126T193210Z
+DTSTART:20251227T104500Z
+DTEND:20251228T034500Z
+SUMMARY:5: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 5 runs every 20 
+ minutes\n\n🟢 5 service operates on a modified schedule because 🟢 4
+ 🟢 5 and 🟢 6 trains are sharing a track in Manhattan.\nWhat's happeni
+ ng?\nWe're making electrical improvements
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28980
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28980-1@nyctraincal
+CREATED:20251121T171949Z
+LAST-MODIFIED:20251126T193210Z
+DTSTAMP:20251126T193210Z
+DTSTART:20251228T123000Z
+DTEND:20251229T034500Z
+SUMMARY:5: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 5 runs every 20 
+ minutes\n\n🟢 5 service operates on a modified schedule because 🟢 4
+ 🟢 5 and 🟢 6 trains are sharing a track in Manhattan.\nWhat's happeni
+ ng?\nWe're making electrical improvements
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28980
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28857-0@nyctraincal
+CREATED:20251114T170714Z
+LAST-MODIFIED:20251120T200404Z
+DTSTAMP:20251120T200404Z
+DTSTART:20251220T121500Z
+DTEND:20251221T041500Z
+SUMMARY:5: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Dyre A
+ v-bound 🟢 5 skips Jackson Av\, Prospect Av\, Intervale Av\, Simpson St\
+ , Freeman St\, 174 St and West Farms Sq-E Tremont Av\n\nFor service to the
+ se stations\, take the 🟢 5 to E 180 St ♿ and transfer to a Manhattan-
+ bound train.\nFor service from these stations\, take the 🔴 2 or 🟢 5 
+ to 149 St-Grand Concourse and transfer to a Dyre Av-bound 🟢 5.\nTravel 
+ tip:\nFrom Simpson St\, Intervale Av\, Prospect Av and Jackson Av\, take t
+ he Bx4 bus instead. Transfer to the 🟢 5 at 3 Av-149 St ♿.\nWhat's hap
+ pening?\nStructural maintenance\n♿ This service change affects one or mo
+ re ADA accessible stations and these travel alternatives may not be fully 
+ accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28857
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28857-1@nyctraincal
+CREATED:20251114T170714Z
+LAST-MODIFIED:20251120T200404Z
+DTSTAMP:20251120T200404Z
+DTSTART:20251221T141500Z
+DTEND:20251222T030000Z
+SUMMARY:5: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Dyre A
+ v-bound 🟢 5 skips Jackson Av\, Prospect Av\, Intervale Av\, Simpson St\
+ , Freeman St\, 174 St and West Farms Sq-E Tremont Av\n\nFor service to the
+ se stations\, take the 🟢 5 to E 180 St ♿ and transfer to a Manhattan-
+ bound train.\nFor service from these stations\, take the 🔴 2 or 🟢 5 
+ to 149 St-Grand Concourse and transfer to a Dyre Av-bound 🟢 5.\nTravel 
+ tip:\nFrom Simpson St\, Intervale Av\, Prospect Av and Jackson Av\, take t
+ he Bx4 bus instead. Transfer to the 🟢 5 at 3 Av-149 St ♿.\nWhat's hap
+ pening?\nStructural maintenance\n♿ This service change affects one or mo
+ re ADA accessible stations and these travel alternatives may not be fully 
+ accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28857
+END:VEVENT
+END:VCALENDAR

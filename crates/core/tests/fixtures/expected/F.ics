@@ -1,0 +1,390 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA F Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA F train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29342@nyctraincal
+CREATED:20251215T155127Z
+LAST-MODIFIED:20251215T155804Z
+DTSTAMP:20251215T155804Z
+DTSTART:20251219T044500Z
+DTEND:20251219T100000Z
+SUMMARY:F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Manhattan
+ -bound 🟠 F skips Sutphin Blvd and Briarwood\n\nFor service to Sutphin B
+ lvd\, take the 🟠 F to Kew Gardens-Union Tpke and transfer to a Jamaica-
+ bound 🟠 F.\nFor service to Briarwood\, take the 🟠 F to Kew Gardens-U
+ nion Tpke and transfer to a Jamaica Center-bound 🔵 E or Jamaica-bound 
+ 🟠 F.\nFor service from these stations\, take the 🟠 F to Parsons Blvd
+  and transfer to a Manhattan-bound 🟠 F.\nWhat's happening?\nUrgent main
+ tenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29342
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29340@nyctraincal
+CREATED:20251215T154306Z
+LAST-MODIFIED:20251215T155641Z
+DTSTAMP:20251215T155641Z
+DTSTART:20251218T044500Z
+DTEND:20251218T100000Z
+SUMMARY:E\, F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Manhattan
+ -bound 🔵 E🟠 F local skips 67 Av\, 63 Dr\, Woodhaven Blvd\, Grand Av\
+ , Elmhurst Av\, 65 St\, Northern Blvd\, 46 St\, Steinway St and 36 St\n\nF
+ or service to these stations\, take the 🔵 E or 🟠 F to Jackson Hts-Ro
+ osevelt Av\, the 🔵 E to Queens Plaza\, or the 🟠 F to 21 St-Queensbri
+ dge and transfer to a Jamaica-bound local train.\nFor service from these s
+ tations\, take a train to Roosevelt Av or Forest Hills-71 Av and transfer 
+ to a Manhattan-bound 🔵 E🟠 F.\nWhat's happening?\nUrgent maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29340
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29339@nyctraincal
+CREATED:20251215T154119Z
+LAST-MODIFIED:20251215T155503Z
+DTSTAMP:20251215T155503Z
+DTSTART:20251217T024500Z
+DTEND:20251217T100000Z
+SUMMARY:F\, G: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟠 F and Court Sq-bound 🍏 G skip Fort Hamilton Pkwy\, 15 St-
+ Prospect Park and 4 Av-9 St\n\nFor service to these stations\, take the 
+ 🟠 F or 🍏 G to 7 Av or Smith-9 Sts and transfer to a Coney Island-bou
+ nd 🟠 F or Church Av-bound 🍏 G.\nFor service from these stations\, ta
+ ke the 🟠 F or 🍏 G to 7 Av or Church Av and transfer to a Manhattan-b
+ ound 🟠 F or Court Sq-bound 🍏 G.\nTravel tip:\nFrom 15 St-Prospect Pa
+ rk or Fort Hamilton Pkwy\, consider the B68 bus on Prospect Park Southwest
+ .\nWhat's happening?\nUrgent maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29339
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29159-0@nyctraincal
+CREATED:20251205T161156Z
+LAST-MODIFIED:20251212T232000Z
+DTSTAMP:20251212T232000Z
+DTSTART:20260107T044500Z
+DTEND:20260107T100000Z
+SUMMARY:F: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo Brooklyn-bound 
+ 🟠 F service at 21 St-Queensbridge\, Roosevelt Island\, Lexington Av/63 
+ St and 57 St\n\nBrooklyn-bound 🟠 F trains are rerouted via Court Sq 
+ 🔵 E from 36 St to 5 Av/53 St and resumes service at 47-50 Sts-Rockefell
+ er Ctr.\nTravel alternatives:\nFor service to these stations\, take the 
+ 🟠 F to 47-50 Sts-Rockefeller Ctr ♿ and transfer to a Jamaica-bound 
+ 🟠 F.\nFor service from 21 St-Queensbridge and Roosevelt Island\, take t
+ he 🟠 F to Steinway St and transfer to a Brooklyn-bound 🟠 F.\nFrom Le
+ xington Av/63 St\, take the 🟡 Q to 34 St-Herald Sq ♿ and transfer to 
+ a Brooklyn-bound 🟠 F.\nFrom 57 St\, use the nearby 57 St-7 Av 🟡 N
+ 🟡 Q station for downtown service to 34 St-Herald Sq where Brooklyn-boun
+ d 🟠 F service is available.\nTravel tips:\nFor service from 21 St-Queen
+ sbridge\, take a 🚌 shuttle bus to Queens Plaza for Brooklyn-bound 🟠 
+ F service.\nConsider nearby bus service at 21 St-Queensbridge and Roosevel
+ t Island (until 12 AM) connecting with the 🔵 E🟠 F at Queens Plaza.\n
+ Roosevelt Island - Q102\n21 St-Queensbridge - Q66\, Q69 and Q100\nWhat's h
+ appening?\nEscalator replacement
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:29159
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29159-1@nyctraincal
+CREATED:20251205T161156Z
+LAST-MODIFIED:20251212T232000Z
+DTSTAMP:20251212T232000Z
+DTSTART:20260109T044500Z
+DTEND:20260109T100000Z
+SUMMARY:F: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo Brooklyn-bound 
+ 🟠 F service at 21 St-Queensbridge\, Roosevelt Island\, Lexington Av/63 
+ St and 57 St\n\nBrooklyn-bound 🟠 F trains are rerouted via Court Sq 
+ 🔵 E from 36 St to 5 Av/53 St and resumes service at 47-50 Sts-Rockefell
+ er Ctr.\nTravel alternatives:\nFor service to these stations\, take the 
+ 🟠 F to 47-50 Sts-Rockefeller Ctr ♿ and transfer to a Jamaica-bound 
+ 🟠 F.\nFor service from 21 St-Queensbridge and Roosevelt Island\, take t
+ he 🟠 F to Steinway St and transfer to a Brooklyn-bound 🟠 F.\nFrom Le
+ xington Av/63 St\, take the 🟡 Q to 34 St-Herald Sq ♿ and transfer to 
+ a Brooklyn-bound 🟠 F.\nFrom 57 St\, use the nearby 57 St-7 Av 🟡 N
+ 🟡 Q station for downtown service to 34 St-Herald Sq where Brooklyn-boun
+ d 🟠 F service is available.\nTravel tips:\nFor service from 21 St-Queen
+ sbridge\, take a 🚌 shuttle bus to Queens Plaza for Brooklyn-bound 🟠 
+ F service.\nConsider nearby bus service at 21 St-Queensbridge and Roosevel
+ t Island (until 12 AM) connecting with the 🔵 E🟠 F at Queens Plaza.\n
+ Roosevelt Island - Q102\n21 St-Queensbridge - Q66\, Q69 and Q100\nWhat's h
+ appening?\nEscalator replacement
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:29159
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29137@nyctraincal
+CREATED:20251205T143922Z
+LAST-MODIFIED:20251212T141415Z
+DTSTAMP:20251212T141415Z
+DTSTART:20260108T144500Z
+DTEND:20260108T200000Z
+SUMMARY:F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Jamaica-b
+ ound 🟠 F skips 75 Av\, Briarwood and Sutphin Blvd\n\nFor service to the
+ se stations\, take the 🟠 F to Kew Gardens-Union Tpke or Parsons Blvd an
+ d transfer to a Manhattan-bound 🟠 F.\nFor service from these stations\,
+  take the 🟠 F to Kew Gardens-Union Tpke or Forest Hills-71 Av and trans
+ fer to a Jamaica-bound 🟠 F.\nWhat's happening?\nSignal maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29137
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29100@nyctraincal
+CREATED:20251202T174834Z
+LAST-MODIFIED:20251215T222122Z
+DTSTAMP:20251215T222122Z
+DTSTART:20251216T020000Z
+DTEND:20251222T050000Z
+SUMMARY:E\, F: Station Notice
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n5 Av/53 St 🔵 E🟠
+  F Station - Enter at Fifth Av only. Madison Av entrance will be "exit onl
+ y" due to escalator replacement.\n\nPlease visit our Elevator & Escalator 
+ Status page for travel alternatives.\nWhat's happening?\nWe're replacing e
+ scalators.
+CATEGORIES:Station Notice
+X-MTA-ALERT-ID:lmm:planned_work:29100
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28963-0@nyctraincal
+CREATED:20251121T162348Z
+LAST-MODIFIED:20251126T193708Z
+DTSTAMP:20251126T193708Z
+DTSTART:20251227T044500Z
+DTEND:20251227T123000Z
+SUMMARY:E\, F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Jamaica-b
+ ound 🔵 E🟠 F local skips Elmhurst Av\, Grand Av-Newtown\, Woodhaven B
+ lvd\, 63 Dr-Rego Park and 67 Av\n\nFor service to these stations\, take a 
+ train to Forest Hills-71 Av and transfer to a Manhattan-bound 🔵 E🟠 F
+ .\nFor service from these stations\, take the 🔵 E or 🟠 F to Jackson 
+ Hts-Roosevelt Av and transfer to a Jamaica-bound local train.\nSchedule re
+ minder: 🔵 E🟠 F skip these local stations days and evenings.\nWhat's 
+ happening?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28963
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28963-1@nyctraincal
+CREATED:20251121T162348Z
+LAST-MODIFIED:20251126T193708Z
+DTSTAMP:20251126T193708Z
+DTSTART:20251228T030000Z
+DTEND:20251228T131500Z
+SUMMARY:E\, F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Jamaica-b
+ ound 🔵 E🟠 F local skips Elmhurst Av\, Grand Av-Newtown\, Woodhaven B
+ lvd\, 63 Dr-Rego Park and 67 Av\n\nFor service to these stations\, take a 
+ train to Forest Hills-71 Av and transfer to a Manhattan-bound 🔵 E🟠 F
+ .\nFor service from these stations\, take the 🔵 E or 🟠 F to Jackson 
+ Hts-Roosevelt Av and transfer to a Jamaica-bound local train.\nSchedule re
+ minder: 🔵 E🟠 F skip these local stations days and evenings.\nWhat's 
+ happening?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28963
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28963-2@nyctraincal
+CREATED:20251121T162348Z
+LAST-MODIFIED:20251126T193708Z
+DTSTAMP:20251126T193708Z
+DTSTART:20251229T030000Z
+DTEND:20251229T100000Z
+SUMMARY:E\, F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Jamaica-b
+ ound 🔵 E🟠 F local skips Elmhurst Av\, Grand Av-Newtown\, Woodhaven B
+ lvd\, 63 Dr-Rego Park and 67 Av\n\nFor service to these stations\, take a 
+ train to Forest Hills-71 Av and transfer to a Manhattan-bound 🔵 E🟠 F
+ .\nFor service from these stations\, take the 🔵 E or 🟠 F to Jackson 
+ Hts-Roosevelt Av and transfer to a Jamaica-bound local train.\nSchedule re
+ minder: 🔵 E🟠 F skip these local stations days and evenings.\nWhat's 
+ happening?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28963
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28826-0@nyctraincal
+CREATED:20251114T150835Z
+LAST-MODIFIED:20251202T155814Z
+DTSTAMP:20251202T155814Z
+DTSTART:20251216T044500Z
+DTEND:20251216T100000Z
+SUMMARY:F: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo Jamaica-bound 🟠
+  F service at 57 St\, Lexington Av/63 St\, Roosevelt Island\, and 21 St-Qu
+ eensbridge\n\nJamaica-bound 🟠 F trains are rerouted via Court Sq 🔵 E
+  from 47-50 Sts-Rockefeller Ctr to 36 St.\nTravel alternatives:\nFor servi
+ ce to 57 St\, take the Jamaica-bound 🟠 F to the nearby 5 Av/53 St 🔵 
+ E station. Or\, transfer at 34 St-Herald Sq ♿ to an uptown 🟡 N or 
+ 🟡 Q for service to nearby 57 St-7 Av.\nFor service to Lexington Av/63 S
+ t ♿\, take the 🟡 Q via transfer at 34 St-Herald Sq ♿.\nFor service 
+ to Roosevelt Island ♿ and 21 St-Queensbridge ♿\, take the 🟠 F to Ja
+ ckson Hts-Roosevelt Av ♿ (or Steinway St after 11 PM\, nightly) and tran
+ sfer to a Manhattan-bound 🟠 F.\nFor service from these stations\, take 
+ the 🟠 F to 47-50 Sts-Rockefeller Ctr ♿ and transfer to a Jamaica-boun
+ d 🟠 F.\nTravel tip:\nFor 21 St-Queensbridge\, consider nearby Queens Pl
+ aza ♿.\nWhat's happening?\nEscalator replacement
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28826
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28826-1@nyctraincal
+CREATED:20251114T150835Z
+LAST-MODIFIED:20251202T155814Z
+DTSTAMP:20251202T155814Z
+DTSTART:20251223T044500Z
+DTEND:20251223T100000Z
+SUMMARY:F: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo Jamaica-bound 🟠
+  F service at 57 St\, Lexington Av/63 St\, Roosevelt Island\, and 21 St-Qu
+ eensbridge\n\nJamaica-bound 🟠 F trains are rerouted via Court Sq 🔵 E
+  from 47-50 Sts-Rockefeller Ctr to 36 St.\nTravel alternatives:\nFor servi
+ ce to 57 St\, take the Jamaica-bound 🟠 F to the nearby 5 Av/53 St 🔵 
+ E station. Or\, transfer at 34 St-Herald Sq ♿ to an uptown 🟡 N or 
+ 🟡 Q for service to nearby 57 St-7 Av.\nFor service to Lexington Av/63 S
+ t ♿\, take the 🟡 Q via transfer at 34 St-Herald Sq ♿.\nFor service 
+ to Roosevelt Island ♿ and 21 St-Queensbridge ♿\, take the 🟠 F to Ja
+ ckson Hts-Roosevelt Av ♿ (or Steinway St after 11 PM\, nightly) and tran
+ sfer to a Manhattan-bound 🟠 F.\nFor service from these stations\, take 
+ the 🟠 F to 47-50 Sts-Rockefeller Ctr ♿ and transfer to a Jamaica-boun
+ d 🟠 F.\nTravel tip:\nFor 21 St-Queensbridge\, consider nearby Queens Pl
+ aza ♿.\nWhat's happening?\nEscalator replacement
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28826
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28826-2@nyctraincal
+CREATED:20251114T150835Z
+LAST-MODIFIED:20251202T155814Z
+DTSTAMP:20251202T155814Z
+DTSTART:20251230T044500Z
+DTEND:20251230T100000Z
+SUMMARY:F: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo Jamaica-bound 🟠
+  F service at 57 St\, Lexington Av/63 St\, Roosevelt Island\, and 21 St-Qu
+ eensbridge\n\nJamaica-bound 🟠 F trains are rerouted via Court Sq 🔵 E
+  from 47-50 Sts-Rockefeller Ctr to 36 St.\nTravel alternatives:\nFor servi
+ ce to 57 St\, take the Jamaica-bound 🟠 F to the nearby 5 Av/53 St 🔵 
+ E station. Or\, transfer at 34 St-Herald Sq ♿ to an uptown 🟡 N or 
+ 🟡 Q for service to nearby 57 St-7 Av.\nFor service to Lexington Av/63 S
+ t ♿\, take the 🟡 Q via transfer at 34 St-Herald Sq ♿.\nFor service 
+ to Roosevelt Island ♿ and 21 St-Queensbridge ♿\, take the 🟠 F to Ja
+ ckson Hts-Roosevelt Av ♿ (or Steinway St after 11 PM\, nightly) and tran
+ sfer to a Manhattan-bound 🟠 F.\nFor service from these stations\, take 
+ the 🟠 F to 47-50 Sts-Rockefeller Ctr ♿ and transfer to a Jamaica-boun
+ d 🟠 F.\nTravel tip:\nFor 21 St-Queensbridge\, consider nearby Queens Pl
+ aza ♿.\nWhat's happening?\nEscalator replacement
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28826
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28825-0@nyctraincal
+CREATED:20251114T150402Z
+LAST-MODIFIED:20251120T193532Z
+DTSTAMP:20251120T193532Z
+DTSTART:20251216T141500Z
+DTEND:20251216T203000Z
+SUMMARY:F: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nThe last stop for som
+ e 🟠 F trains headed toward Coney Island is Church Av\n\nTransfer at Chu
+ rch Av ♿ to continue your trip.\n🟠 F service between Church Av and Co
+ ney Island-Stillwell Av runs less frequently.\nWhat's happening?\nWe're re
+ placing tracks
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28825
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28825-1@nyctraincal
+CREATED:20251114T150402Z
+LAST-MODIFIED:20251120T193532Z
+DTSTAMP:20251120T193532Z
+DTSTART:20251217T141500Z
+DTEND:20251217T203000Z
+SUMMARY:F: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nThe last stop for som
+ e 🟠 F trains headed toward Coney Island is Church Av\n\nTransfer at Chu
+ rch Av ♿ to continue your trip.\n🟠 F service between Church Av and Co
+ ney Island-Stillwell Av runs less frequently.\nWhat's happening?\nWe're re
+ placing tracks
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28825
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28825-2@nyctraincal
+CREATED:20251114T150402Z
+LAST-MODIFIED:20251120T193532Z
+DTSTAMP:20251120T193532Z
+DTSTART:20251218T141500Z
+DTEND:20251218T203000Z
+SUMMARY:F: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nThe last stop for som
+ e 🟠 F trains headed toward Coney Island is Church Av\n\nTransfer at Chu
+ rch Av ♿ to continue your trip.\n🟠 F service between Church Av and Co
+ ney Island-Stillwell Av runs less frequently.\nWhat's happening?\nWe're re
+ placing tracks
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28825
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28824-0@nyctraincal
+CREATED:20251114T150252Z
+LAST-MODIFIED:20251120T193509Z
+DTSTAMP:20251120T193509Z
+DTSTART:20251216T141500Z
+DTEND:20251216T203000Z
+SUMMARY:F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟠 F skips Avenue P\, Avenue N\, Bay Pkwy and Avenue I\nAll tra
+ ins at 18 Av board from the Coney Island-bound platform\n\nFor service to 
+ these stations\, take the 🟠 F to 18 Av and transfer to a Coney Island-b
+ ound train.\nFor service from these stations\, take the 🟠 F to Kings Hw
+ y and transfer to a Manhattan-bound train.\nWhat's happening?\nWe're repla
+ cing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28824
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28824-1@nyctraincal
+CREATED:20251114T150252Z
+LAST-MODIFIED:20251120T193509Z
+DTSTAMP:20251120T193509Z
+DTSTART:20251217T141500Z
+DTEND:20251217T203000Z
+SUMMARY:F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟠 F skips Avenue P\, Avenue N\, Bay Pkwy and Avenue I\nAll tra
+ ins at 18 Av board from the Coney Island-bound platform\n\nFor service to 
+ these stations\, take the 🟠 F to 18 Av and transfer to a Coney Island-b
+ ound train.\nFor service from these stations\, take the 🟠 F to Kings Hw
+ y and transfer to a Manhattan-bound train.\nWhat's happening?\nWe're repla
+ cing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28824
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28824-2@nyctraincal
+CREATED:20251114T150252Z
+LAST-MODIFIED:20251120T193509Z
+DTSTAMP:20251120T193509Z
+DTSTART:20251218T141500Z
+DTEND:20251218T203000Z
+SUMMARY:F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟠 F skips Avenue P\, Avenue N\, Bay Pkwy and Avenue I\nAll tra
+ ins at 18 Av board from the Coney Island-bound platform\n\nFor service to 
+ these stations\, take the 🟠 F to 18 Av and transfer to a Coney Island-b
+ ound train.\nFor service from these stations\, take the 🟠 F to Kings Hw
+ y and transfer to a Manhattan-bound train.\nWhat's happening?\nWe're repla
+ cing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28824
+END:VEVENT
+END:VCALENDAR

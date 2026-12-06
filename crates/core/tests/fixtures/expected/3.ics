@@ -1,0 +1,311 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA 3 Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA 3 train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29168-0@nyctraincal
+CREATED:20251205T180724Z
+LAST-MODIFIED:20251212T140843Z
+DTSTAMP:20251212T140843Z
+DTSTART:20260106T044500Z
+DTEND:20260106T100000Z
+SUMMARY:3: Planned - Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nOvernight 🔴 3 is s
+ uspended\n\n🔴 2 makes 🔴 3 stops between 34 St-Penn Station and 135 S
+ t.\n🚌 Free shuttle buses make stops between 135 St and Harlem-148 St.\n
+ Transfer between trains and 🚌 buses at 135 St ♿.\nWhat's happening?\n
+ Track maintenance
+CATEGORIES:Planned - Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29168
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29168-1@nyctraincal
+CREATED:20251205T180724Z
+LAST-MODIFIED:20251212T140843Z
+DTSTAMP:20251212T140843Z
+DTSTART:20260107T044500Z
+DTEND:20260107T100000Z
+SUMMARY:3: Planned - Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nOvernight 🔴 3 is s
+ uspended\n\n🔴 2 makes 🔴 3 stops between 34 St-Penn Station and 135 S
+ t.\n🚌 Free shuttle buses make stops between 135 St and Harlem-148 St.\n
+ Transfer between trains and 🚌 buses at 135 St ♿.\nWhat's happening?\n
+ Track maintenance
+CATEGORIES:Planned - Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29168
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29168-2@nyctraincal
+CREATED:20251205T180724Z
+LAST-MODIFIED:20251212T140843Z
+DTSTAMP:20251212T140843Z
+DTSTART:20260108T044500Z
+DTEND:20260108T100000Z
+SUMMARY:3: Planned - Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nOvernight 🔴 3 is s
+ uspended\n\n🔴 2 makes 🔴 3 stops between 34 St-Penn Station and 135 S
+ t.\n🚌 Free shuttle buses make stops between 135 St and Harlem-148 St.\n
+ Transfer between trains and 🚌 buses at 135 St ♿.\nWhat's happening?\n
+ Track maintenance
+CATEGORIES:Planned - Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29168
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29168-3@nyctraincal
+CREATED:20251205T180724Z
+LAST-MODIFIED:20251212T140843Z
+DTSTAMP:20251212T140843Z
+DTSTART:20260109T044500Z
+DTEND:20260109T100000Z
+SUMMARY:3: Planned - Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nOvernight 🔴 3 is s
+ uspended\n\n🔴 2 makes 🔴 3 stops between 34 St-Penn Station and 135 S
+ t.\n🚌 Free shuttle buses make stops between 135 St and Harlem-148 St.\n
+ Transfer between trains and 🚌 buses at 135 St ♿.\nWhat's happening?\n
+ Track maintenance
+CATEGORIES:Planned - Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29168
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29095-0@nyctraincal
+CREATED:20251201T155915Z
+LAST-MODIFIED:20251212T150421Z
+DTSTAMP:20251212T150421Z
+DTSTART:20260103T044500Z
+DTEND:20260105T100000Z
+SUMMARY:3: Planned - Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🔴 3 is suspended\n
+ \n🔴 2 makes 🔴 3 stops between 135 St and Chambers St.\n🟢 4 makes 
+ 🔴 3 stops between Atlantic Av-Barclays Ctr and New Lots Av.\n🚌 Free 
+ shuttle buses make stops between 135 St and Harlem-148 St.\nTransfer betwe
+ en trains and 🚌 buses at 135 St ♿.\nTravel Alternatives:\nFor service
+  between Manhattan and Brooklyn\, take the 🟢 4🟢 5🟡 N🟡 Q or 
+ 🟡 R.\nFor Park Place\, Fulton St\, Wall St\, Clark St\, Borough Hall an
+ d Hoyt St\, use nearby 🟢 4🟢 5 or 🟡 R stations instead.\nWhat's ha
+ ppening?\nTrack maintenance
+CATEGORIES:Planned - Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29095
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29095-1@nyctraincal
+CREATED:20251201T155915Z
+LAST-MODIFIED:20251212T150421Z
+DTSTAMP:20251212T150421Z
+DTSTART:20260110T044500Z
+DTEND:20260112T100000Z
+SUMMARY:3: Planned - Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🔴 3 is suspended\n
+ \n🔴 2 makes 🔴 3 stops between 135 St and Chambers St.\n🟢 4 makes 
+ 🔴 3 stops between Atlantic Av-Barclays Ctr and New Lots Av.\n🚌 Free 
+ shuttle buses make stops between 135 St and Harlem-148 St.\nTransfer betwe
+ en trains and 🚌 buses at 135 St ♿.\nTravel Alternatives:\nFor service
+  between Manhattan and Brooklyn\, take the 🟢 4🟢 5🟡 N🟡 Q or 
+ 🟡 R.\nFor Park Place\, Fulton St\, Wall St\, Clark St\, Borough Hall an
+ d Hoyt St\, use nearby 🟢 4🟢 5 or 🟡 R stations instead.\nWhat's ha
+ ppening?\nTrack maintenance
+CATEGORIES:Planned - Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29095
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28997-0@nyctraincal
+CREATED:20251121T174903Z
+LAST-MODIFIED:20251126T192654Z
+DTSTAMP:20251126T192654Z
+DTSTART:20251223T053000Z
+DTEND:20251223T100000Z
+SUMMARY:3: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔴 3 stops at 79 St and 86 St\n\nWhat's happening?\nWe're making access
+ ibility improvements
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28997
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28997-1@nyctraincal
+CREATED:20251121T174903Z
+LAST-MODIFIED:20251126T192654Z
+DTSTAMP:20251126T192654Z
+DTSTART:20251224T053000Z
+DTEND:20251224T100000Z
+SUMMARY:3: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔴 3 stops at 79 St and 86 St\n\nWhat's happening?\nWe're making access
+ ibility improvements
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28997
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28993-0@nyctraincal
+CREATED:20251121T174345Z
+LAST-MODIFIED:20251126T192728Z
+DTSTAMP:20251126T192728Z
+DTSTART:20251223T024500Z
+DTEND:20251223T034500Z
+SUMMARY:3: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🔴 3 skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaza and 
+ Bergen St\n\nFor service to these stations\, take the 🔴 3 to Atlantic A
+ v-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2\, New Lots Av-bo
+ und 🔴 3 or Utica Av/New Lots Av-bound 🟢 4 local.\nFor service from t
+ hese stations\, take the 🔴 2🔴 3 or 🟢 4 to Franklin Av-Medgar Ever
+ s College and transfer to a Manhattan-bound 🔴 3.\nSchedule reminder: La
+ te night 🔴 3  service runs in Manhattan between Harlem-148 St  and 34 S
+ t-Penn Station.\nWhat's happening?\nWe're replacing tracks\n♿ This servi
+ ce change affects one or more ADA accessible stations and these travel alt
+ ernatives may not be fully accessible. Please contact 511 to plan your tri
+ p.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28993
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28993-1@nyctraincal
+CREATED:20251121T174345Z
+LAST-MODIFIED:20251126T192728Z
+DTSTAMP:20251126T192728Z
+DTSTART:20251224T024500Z
+DTEND:20251224T034500Z
+SUMMARY:3: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🔴 3 skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaza and 
+ Bergen St\n\nFor service to these stations\, take the 🔴 3 to Atlantic A
+ v-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2\, New Lots Av-bo
+ und 🔴 3 or Utica Av/New Lots Av-bound 🟢 4 local.\nFor service from t
+ hese stations\, take the 🔴 2🔴 3 or 🟢 4 to Franklin Av-Medgar Ever
+ s College and transfer to a Manhattan-bound 🔴 3.\nSchedule reminder: La
+ te night 🔴 3  service runs in Manhattan between Harlem-148 St  and 34 S
+ t-Penn Station.\nWhat's happening?\nWe're replacing tracks\n♿ This servi
+ ce change affects one or more ADA accessible stations and these travel alt
+ ernatives may not be fully accessible. Please contact 511 to plan your tri
+ p.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28993
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28902-0@nyctraincal
+CREATED:20251119T152410Z
+LAST-MODIFIED:20251126T153731Z
+DTSTAMP:20251126T153731Z
+DTSTART:20251218T044500Z
+DTEND:20251218T100000Z
+SUMMARY:3: Planned - Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nOvernight 🔴 3 is s
+ uspended\n\n🔴 2 makes 🔴 3 stops between 34 St-Penn Station and 135 S
+ t.\n🚌 Free shuttle buses make stops between 135 St and Harlem-148 St.\n
+ Transfer between trains and 🚌 buses at 135 St ♿.\nWhat's happening?\n
+ Track maintenance
+CATEGORIES:Planned - Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28902
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28902-1@nyctraincal
+CREATED:20251119T152410Z
+LAST-MODIFIED:20251126T153731Z
+DTSTAMP:20251126T153731Z
+DTSTART:20251219T044500Z
+DTEND:20251219T100000Z
+SUMMARY:3: Planned - Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nOvernight 🔴 3 is s
+ uspended\n\n🔴 2 makes 🔴 3 stops between 34 St-Penn Station and 135 S
+ t.\n🚌 Free shuttle buses make stops between 135 St and Harlem-148 St.\n
+ Transfer between trains and 🚌 buses at 135 St ♿.\nWhat's happening?\n
+ Track maintenance
+CATEGORIES:Planned - Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28902
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28780-0@nyctraincal
+CREATED:20251110T195848Z
+LAST-MODIFIED:20251212T140302Z
+DTSTAMP:20251212T140302Z
+DTSTART:20251216T024500Z
+DTEND:20251216T034500Z
+SUMMARY:3: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🔴 3 skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaza and 
+ Bergen St\n\nFor service to these stations\, take the 🔴 3 to Atlantic A
+ v-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2\, New Lots Av-bo
+ und 🔴 3 or Utica Av/New Lots Av-bound 🟢 4 local.\nFor service from t
+ hese stations\, take the 🔴 2🔴 3 or 🟢 4 to Franklin Av-Medgar Ever
+ s College and transfer to a Manhattan-bound 🔴 3.\nSchedule reminder: La
+ te night 🔴 3  service runs in Manhattan between Harlem-148 St  and 34 S
+ t-Penn Station.\nWhat's happening?\nWe're replacing tracks\n♿ This servi
+ ce change affects one or more ADA accessible stations and these travel alt
+ ernatives may not be fully accessible. Please contact 511 to plan your tri
+ p.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28780
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28780-1@nyctraincal
+CREATED:20251110T195848Z
+LAST-MODIFIED:20251212T140302Z
+DTSTAMP:20251212T140302Z
+DTSTART:20251217T024500Z
+DTEND:20251217T034500Z
+SUMMARY:3: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🔴 3 skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaza and 
+ Bergen St\n\nFor service to these stations\, take the 🔴 3 to Atlantic A
+ v-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2\, New Lots Av-bo
+ und 🔴 3 or Utica Av/New Lots Av-bound 🟢 4 local.\nFor service from t
+ hese stations\, take the 🔴 2🔴 3 or 🟢 4 to Franklin Av-Medgar Ever
+ s College and transfer to a Manhattan-bound 🔴 3.\nSchedule reminder: La
+ te night 🔴 3  service runs in Manhattan between Harlem-148 St  and 34 S
+ t-Penn Station.\nWhat's happening?\nWe're replacing tracks\n♿ This servi
+ ce change affects one or more ADA accessible stations and these travel alt
+ ernatives may not be fully accessible. Please contact 511 to plan your tri
+ p.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28780
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28780-2@nyctraincal
+CREATED:20251110T195848Z
+LAST-MODIFIED:20251212T140302Z
+DTSTAMP:20251212T140302Z
+DTSTART:20251218T024500Z
+DTEND:20251218T034500Z
+SUMMARY:3: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🔴 3 skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaza and 
+ Bergen St\n\nFor service to these stations\, take the 🔴 3 to Atlantic A
+ v-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2\, New Lots Av-bo
+ und 🔴 3 or Utica Av/New Lots Av-bound 🟢 4 local.\nFor service from t
+ hese stations\, take the 🔴 2🔴 3 or 🟢 4 to Franklin Av-Medgar Ever
+ s College and transfer to a Manhattan-bound 🔴 3.\nSchedule reminder: La
+ te night 🔴 3  service runs in Manhattan between Harlem-148 St  and 34 S
+ t-Penn Station.\nWhat's happening?\nWe're replacing tracks\n♿ This servi
+ ce change affects one or more ADA accessible stations and these travel alt
+ ernatives may not be fully accessible. Please contact 511 to plan your tri
+ p.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28780
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28780-3@nyctraincal
+CREATED:20251110T195848Z
+LAST-MODIFIED:20251212T140302Z
+DTSTAMP:20251212T140302Z
+DTSTART:20251219T024500Z
+DTEND:20251219T034500Z
+SUMMARY:3: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🔴 3 skips Eastern Pkwy-Brooklyn Museum\, Grand Army Plaza and 
+ Bergen St\n\nFor service to these stations\, take the 🔴 3 to Atlantic A
+ v-Barclays Ctr and transfer to a Flatbush Av-bound 🔴 2\, New Lots Av-bo
+ und 🔴 3 or Utica Av/New Lots Av-bound 🟢 4 local.\nFor service from t
+ hese stations\, take the 🔴 2🔴 3 or 🟢 4 to Franklin Av-Medgar Ever
+ s College and transfer to a Manhattan-bound 🔴 3.\nSchedule reminder: La
+ te night 🔴 3  service runs in Manhattan between Harlem-148 St  and 34 S
+ t-Penn Station.\nWhat's happening?\nWe're replacing tracks\n♿ This servi
+ ce change affects one or more ADA accessible stations and these travel alt
+ ernatives may not be fully accessible. Please contact 511 to plan your tri
+ p.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28780
+END:VEVENT
+END:VCALENDAR

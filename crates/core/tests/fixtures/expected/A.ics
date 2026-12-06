@@ -1,0 +1,893 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA A Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA A train
+BEGIN:VEVENT
+UID:mta-alert-lmm:alert:491470@nyctraincal
+CREATED:20251216T025551Z
+LAST-MODIFIED:20251216T033533Z
+DTSTAMP:20251216T033533Z
+DTSTART:20251216T033533Z
+DTEND:20251216T043533Z
+SUMMARY:A\, C: Delays
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nDowntown 🔵 A🔵 C
+  trains are running with delays after emergency teams responded to a perso
+ n who was struck by a train at 163 St-Amsterdam Av.\n\nDowntown 🔵 A🔵
+  C trains have resumed running on the local track rom 168 St to 145 St.
+CATEGORIES:Delays
+X-MTA-ALERT-ID:lmm:alert:491470
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29158-0@nyctraincal
+CREATED:20251205T160507Z
+LAST-MODIFIED:20251212T142218Z
+DTSTAMP:20251212T142218Z
+DTSTART:20260110T104500Z
+DTEND:20260111T033000Z
+SUMMARY:A: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, 🔵 A 
+ stops in both directions at Shepherd Av\, Van Siclen Av\, Liberty Av\, Roc
+ kaway Av and Ralph Av\n\nSchedule reminder: Late night 🔵 A also stops a
+ t these stations.\nWhat's happening?\nWe're making structural improvements
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29158
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29158-1@nyctraincal
+CREATED:20251205T160507Z
+LAST-MODIFIED:20251212T142218Z
+DTSTAMP:20251212T142218Z
+DTSTART:20260111T120000Z
+DTEND:20260112T033000Z
+SUMMARY:A: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, 🔵 A 
+ stops in both directions at Shepherd Av\, Van Siclen Av\, Liberty Av\, Roc
+ kaway Av and Ralph Av\n\nSchedule reminder: Late night 🔵 A also stops a
+ t these stations.\nWhat's happening?\nWe're making structural improvements
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29158
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29157-0@nyctraincal
+CREATED:20251205T155731Z
+LAST-MODIFIED:20251212T145237Z
+DTSTAMP:20251212T145237Z
+DTSTART:20260110T044500Z
+DTEND:20260110T110000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t\, take the 🔵 A to W 4 St-Wash Sq and transfer to a downtown 🔵 E.\n
+ For service from Spring St\, take the 🔵 E to Canal St and transfer to a
+ n uptown 🔵 A.\nFor service to 23 St\, take the 🔵 A to 34 St-Penn Sta
+ tion and transfer to a downtown 🔵 A or 🔵 E.\nFor service from 23 St\
+ , take the 🔵 A or 🔵 E to 14 St and transfer to an uptown 🔵 A.\nFo
+ r service to 50 St\, take the 🔵 E via transfer at 42 St-Port Authority.
+ \nFor service from 50 St\, take the 🔵 A or 🔵 E to 42 St-Port Authori
+ ty and transfer to an uptown 🔵 A.\nSchedule reminder: 🔵 A does not s
+ erve these local stations days and evenings.\nNote: Queens-bound 🔵 A ru
+ ns via the 🟠 F from W 4 St-Wash Sq to Jay St-MetroTech\, Jan 9 - 12\, F
+ ri 11:45 PM to Mon 5:00 AM\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29157
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29157-1@nyctraincal
+CREATED:20251205T155731Z
+LAST-MODIFIED:20251212T145237Z
+DTSTAMP:20251212T145237Z
+DTSTART:20260111T044500Z
+DTEND:20260111T123000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t\, take the 🔵 A to W 4 St-Wash Sq and transfer to a downtown 🔵 E.\n
+ For service from Spring St\, take the 🔵 E to Canal St and transfer to a
+ n uptown 🔵 A.\nFor service to 23 St\, take the 🔵 A to 34 St-Penn Sta
+ tion and transfer to a downtown 🔵 A or 🔵 E.\nFor service from 23 St\
+ , take the 🔵 A or 🔵 E to 14 St and transfer to an uptown 🔵 A.\nFo
+ r service to 50 St\, take the 🔵 E via transfer at 42 St-Port Authority.
+ \nFor service from 50 St\, take the 🔵 A or 🔵 E to 42 St-Port Authori
+ ty and transfer to an uptown 🔵 A.\nSchedule reminder: 🔵 A does not s
+ erve these local stations days and evenings.\nNote: Queens-bound 🔵 A ru
+ ns via the 🟠 F from W 4 St-Wash Sq to Jay St-MetroTech\, Jan 9 - 12\, F
+ ri 11:45 PM to Mon 5:00 AM\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29157
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29157-2@nyctraincal
+CREATED:20251205T155731Z
+LAST-MODIFIED:20251212T145237Z
+DTSTAMP:20251212T145237Z
+DTSTART:20260112T044500Z
+DTEND:20260112T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t\, take the 🔵 A to W 4 St-Wash Sq and transfer to a downtown 🔵 E.\n
+ For service from Spring St\, take the 🔵 E to Canal St and transfer to a
+ n uptown 🔵 A.\nFor service to 23 St\, take the 🔵 A to 34 St-Penn Sta
+ tion and transfer to a downtown 🔵 A or 🔵 E.\nFor service from 23 St\
+ , take the 🔵 A or 🔵 E to 14 St and transfer to an uptown 🔵 A.\nFo
+ r service to 50 St\, take the 🔵 E via transfer at 42 St-Port Authority.
+ \nFor service from 50 St\, take the 🔵 A or 🔵 E to 42 St-Port Authori
+ ty and transfer to an uptown 🔵 A.\nSchedule reminder: 🔵 A does not s
+ erve these local stations days and evenings.\nNote: Queens-bound 🔵 A ru
+ ns via the 🟠 F from W 4 St-Wash Sq to Jay St-MetroTech\, Jan 9 - 12\, F
+ ri 11:45 PM to Mon 5:00 AM\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29157
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29144-0@nyctraincal
+CREATED:20251205T145732Z
+LAST-MODIFIED:20251212T145714Z
+DTSTAMP:20251212T145714Z
+DTSTART:20260110T104500Z
+DTEND:20260111T033000Z
+SUMMARY:A: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, downto
+ wn 🔵 A stops at 50 St and 23 St\n\nSchedule reminder: Late night 🔵 A
+  also stops at these stations.\nWhat's happening?\nWe're modernizing signa
+ ls
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29144
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29144-1@nyctraincal
+CREATED:20251205T145732Z
+LAST-MODIFIED:20251212T145714Z
+DTSTAMP:20251212T145714Z
+DTSTART:20260111T121500Z
+DTEND:20260112T034500Z
+SUMMARY:A: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, downto
+ wn 🔵 A stops at 50 St and 23 St\n\nSchedule reminder: Late night 🔵 A
+  also stops at these stations.\nWhat's happening?\nWe're modernizing signa
+ ls
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29144
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29142@nyctraincal
+CREATED:20251205T145521Z
+LAST-MODIFIED:20251212T145908Z
+DTSTAMP:20251212T145908Z
+DTSTART:20260110T044500Z
+DTEND:20260112T100000Z
+SUMMARY:A: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, no Queens-bound 🔵 A at Spring St\, Canal St\, Chambers St\
+ , Fulton St and High St\n\nQueens-bound 🔵 A runs via the 🟠 F from W 
+ 4 St-Wash Sq to Jay St-MetroTech.\nTravel Alternatives:\nFor service to Sp
+ ring St\, transfer to the 🔵 E at W 4 St-Wash Sq.\nFor service from Spri
+ ng St\, use the nearby W 4 St-Wash Sq 🔵 A station.\nFor Canal St and Ch
+ ambers St/World Trade Center\, take the 🔵 E or an uptown 🔵 A via tra
+ nsfer at W 4 St-Wash Sq.\nFor Fulton St\, use the nearby World Trade Cente
+ r ♿ | 🔵 E station.\nFor High St\, use the nearby York St 🟠 F stati
+ on instead.\nWhat's happening?\nWe're modernizing signals\n♿ This servic
+ e change affects one or more ADA accessible stations\, and these travel al
+ ternatives may not be fully accessible. Please contact 511 to plan your tr
+ ip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:29142
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29140-0@nyctraincal
+CREATED:20251205T144534Z
+LAST-MODIFIED:20251212T151539Z
+DTSTAMP:20251212T151539Z
+DTSTART:20260106T044500Z
+DTEND:20260106T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29140
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29140-1@nyctraincal
+CREATED:20251205T144534Z
+LAST-MODIFIED:20251212T151539Z
+DTSTAMP:20251212T151539Z
+DTSTART:20260107T044500Z
+DTEND:20260107T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29140
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29140-2@nyctraincal
+CREATED:20251205T144534Z
+LAST-MODIFIED:20251212T151539Z
+DTSTAMP:20251212T151539Z
+DTSTART:20260108T044500Z
+DTEND:20260108T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29140
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29140-3@nyctraincal
+CREATED:20251205T144534Z
+LAST-MODIFIED:20251212T151539Z
+DTSTAMP:20251212T151539Z
+DTSTART:20260109T044500Z
+DTEND:20260109T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29140
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29140-4@nyctraincal
+CREATED:20251205T144534Z
+LAST-MODIFIED:20251212T151539Z
+DTSTAMP:20251212T151539Z
+DTSTART:20260113T044500Z
+DTEND:20260113T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29140
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29140-5@nyctraincal
+CREATED:20251205T144534Z
+LAST-MODIFIED:20251212T151539Z
+DTSTAMP:20251212T151539Z
+DTSTART:20260114T044500Z
+DTEND:20260114T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29140
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29140-6@nyctraincal
+CREATED:20251205T144534Z
+LAST-MODIFIED:20251212T151539Z
+DTSTAMP:20251212T151539Z
+DTSTART:20260115T044500Z
+DTEND:20260115T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29140
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29140-7@nyctraincal
+CREATED:20251205T144534Z
+LAST-MODIFIED:20251212T151539Z
+DTSTAMP:20251212T151539Z
+DTSTART:20260116T044500Z
+DTEND:20260116T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29140
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29139-0@nyctraincal
+CREATED:20251205T144401Z
+LAST-MODIFIED:20251212T141700Z
+DTSTAMP:20251212T141700Z
+DTSTART:20260106T050100Z
+DTEND:20260106T100000Z
+SUMMARY:A: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ 🔵 A runs every 30 minutes between Inwood-207 St and 168 St\n\n🔵 A se
+ rvice runs in two sections:\n1. Between Inwood-207 St and 168 St\n2. Betwe
+ en 168 St and Ozone Park-Lefferts Blvd/Far Rockaway-Mott Av\nTransfer at 1
+ 68 St ♿ to continue your trip.\nWhat's happening?\nWe're replacing track
+ s
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:29139
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29139-1@nyctraincal
+CREATED:20251205T144401Z
+LAST-MODIFIED:20251212T141700Z
+DTSTAMP:20251212T141700Z
+DTSTART:20260107T050100Z
+DTEND:20260107T100000Z
+SUMMARY:A: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ 🔵 A runs every 30 minutes between Inwood-207 St and 168 St\n\n🔵 A se
+ rvice runs in two sections:\n1. Between Inwood-207 St and 168 St\n2. Betwe
+ en 168 St and Ozone Park-Lefferts Blvd/Far Rockaway-Mott Av\nTransfer at 1
+ 68 St ♿ to continue your trip.\nWhat's happening?\nWe're replacing track
+ s
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:29139
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29139-2@nyctraincal
+CREATED:20251205T144401Z
+LAST-MODIFIED:20251212T141700Z
+DTSTAMP:20251212T141700Z
+DTSTART:20260108T050100Z
+DTEND:20260108T100000Z
+SUMMARY:A: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ 🔵 A runs every 30 minutes between Inwood-207 St and 168 St\n\n🔵 A se
+ rvice runs in two sections:\n1. Between Inwood-207 St and 168 St\n2. Betwe
+ en 168 St and Ozone Park-Lefferts Blvd/Far Rockaway-Mott Av\nTransfer at 1
+ 68 St ♿ to continue your trip.\nWhat's happening?\nWe're replacing track
+ s
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:29139
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29139-3@nyctraincal
+CREATED:20251205T144401Z
+LAST-MODIFIED:20251212T141700Z
+DTSTAMP:20251212T141700Z
+DTSTART:20260109T050100Z
+DTEND:20260109T100000Z
+SUMMARY:A: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ 🔵 A runs every 30 minutes between Inwood-207 St and 168 St\n\n🔵 A se
+ rvice runs in two sections:\n1. Between Inwood-207 St and 168 St\n2. Betwe
+ en 168 St and Ozone Park-Lefferts Blvd/Far Rockaway-Mott Av\nTransfer at 1
+ 68 St ♿ to continue your trip.\nWhat's happening?\nWe're replacing track
+ s
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:29139
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29139-4@nyctraincal
+CREATED:20251205T144401Z
+LAST-MODIFIED:20251212T141700Z
+DTSTAMP:20251212T141700Z
+DTSTART:20260113T050100Z
+DTEND:20260113T100000Z
+SUMMARY:A: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ 🔵 A runs every 30 minutes between Inwood-207 St and 168 St\n\n🔵 A se
+ rvice runs in two sections:\n1. Between Inwood-207 St and 168 St\n2. Betwe
+ en 168 St and Ozone Park-Lefferts Blvd/Far Rockaway-Mott Av\nTransfer at 1
+ 68 St ♿ to continue your trip.\nWhat's happening?\nWe're replacing track
+ s
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:29139
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29139-5@nyctraincal
+CREATED:20251205T144401Z
+LAST-MODIFIED:20251212T141700Z
+DTSTAMP:20251212T141700Z
+DTSTART:20260114T050100Z
+DTEND:20260114T100000Z
+SUMMARY:A: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ 🔵 A runs every 30 minutes between Inwood-207 St and 168 St\n\n🔵 A se
+ rvice runs in two sections:\n1. Between Inwood-207 St and 168 St\n2. Betwe
+ en 168 St and Ozone Park-Lefferts Blvd/Far Rockaway-Mott Av\nTransfer at 1
+ 68 St ♿ to continue your trip.\nWhat's happening?\nWe're replacing track
+ s
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:29139
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29139-6@nyctraincal
+CREATED:20251205T144401Z
+LAST-MODIFIED:20251212T141700Z
+DTSTAMP:20251212T141700Z
+DTSTART:20260115T050100Z
+DTEND:20260115T100000Z
+SUMMARY:A: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ 🔵 A runs every 30 minutes between Inwood-207 St and 168 St\n\n🔵 A se
+ rvice runs in two sections:\n1. Between Inwood-207 St and 168 St\n2. Betwe
+ en 168 St and Ozone Park-Lefferts Blvd/Far Rockaway-Mott Av\nTransfer at 1
+ 68 St ♿ to continue your trip.\nWhat's happening?\nWe're replacing track
+ s
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:29139
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29139-7@nyctraincal
+CREATED:20251205T144401Z
+LAST-MODIFIED:20251212T141700Z
+DTSTAMP:20251212T141700Z
+DTSTART:20260116T050100Z
+DTEND:20260116T100000Z
+SUMMARY:A: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ 🔵 A runs every 30 minutes between Inwood-207 St and 168 St\n\n🔵 A se
+ rvice runs in two sections:\n1. Between Inwood-207 St and 168 St\n2. Betwe
+ en 168 St and Ozone Park-Lefferts Blvd/Far Rockaway-Mott Av\nTransfer at 1
+ 68 St ♿ to continue your trip.\nWhat's happening?\nWe're replacing track
+ s
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:29139
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29078@nyctraincal
+CREATED:20251126T202500Z
+LAST-MODIFIED:20251209T191612Z
+DTSTAMP:20251209T191612Z
+DTSTART:20260102T044500Z
+DTEND:20260102T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29078
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29074@nyctraincal
+CREATED:20251126T202114Z
+LAST-MODIFIED:20251209T191721Z
+DTSTAMP:20251209T191721Z
+DTSTART:20260105T030000Z
+DTEND:20260105T043000Z
+SUMMARY:A: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ uptown 🔵 A stops at 135 St\n\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29074
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29073-0@nyctraincal
+CREATED:20251126T202022Z
+LAST-MODIFIED:20251209T191735Z
+DTSTAMP:20251209T191735Z
+DTSTART:20260103T103000Z
+DTEND:20260104T043000Z
+SUMMARY:A: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ 🔵 A stops in both directions at 155 St and 163 St-Amsterdam Av\n\nSched
+ ule reminder: Late night 🔵 A stops at these stations.\nWhat's happening
+ ?\nWe're replacing tracks
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29073
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29073-1@nyctraincal
+CREATED:20251126T202022Z
+LAST-MODIFIED:20251209T191735Z
+DTSTAMP:20251209T191735Z
+DTSTART:20260104T120000Z
+DTEND:20260105T043000Z
+SUMMARY:A: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ 🔵 A stops in both directions at 155 St and 163 St-Amsterdam Av\n\nSched
+ ule reminder: Late night 🔵 A stops at these stations.\nWhat's happening
+ ?\nWe're replacing tracks
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29073
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29072@nyctraincal
+CREATED:20251126T201909Z
+LAST-MODIFIED:20251209T191702Z
+DTSTAMP:20251209T191702Z
+DTSTART:20260103T044500Z
+DTEND:20260105T100000Z
+SUMMARY:A: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ no 🔵 A between 168 St and 207 St\n\n🔵 A runs between Queens and 168 
+ St\, the last stop.\n🔴 1 makes nearby stops between 168 St-Washington H
+ ts and 207 St.\n🚌 Free Broadway shuttle buses make stops between 168 St
+  and Inwood-207 St.\n🚌 Free Fort Washington Ave shuttle buses make stop
+ s between 168 St and 190 St.\nTransfer at 168 St ♿ (A) | 🔴 1🔵 A
+ 🚌\nWhat's happening?\nWe're replacing tracks\n♿ This service change a
+ ffects one or more ADA accessible stations and these travel alternatives m
+ ay not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29072
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28969-0@nyctraincal
+CREATED:20251121T163808Z
+LAST-MODIFIED:20251126T193520Z
+DTSTAMP:20251126T193520Z
+DTSTART:20251223T044500Z
+DTEND:20251223T100000Z
+SUMMARY:A: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, no Queens-bound 🔵 A at Spring St\, Canal St\, Chambers St\
+ , Fulton St and High St\n\nQueens-bound 🔵 A runs via the 🟠 F from W 
+ 4 St-Wash Sq to Jay St-MetroTech.\nTravel Alternatives:\nFor Spring St\, C
+ anal St and Chambers St/World Trade Center\, take the 🔵 E or an uptown 
+ 🔵 A via transfer at W 4 St-Wash Sq.\nFor Fulton St\, take the 🟤 J vi
+ a transfer at Delancey St-Essex St 🟠 F station. Or\, use the nearby Wor
+ ld Trade Center ♿ | 🔵 E station.\nFor High St\, use the nearby York S
+ t 🟠 F station instead.\nWhat's happening?\nTrack maintenance\n♿ This 
+ service change affects one or more ADA accessible stations\, and these tra
+ vel alternatives may not be fully accessible. Please contact 511 to plan y
+ our trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28969
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28969-1@nyctraincal
+CREATED:20251121T163808Z
+LAST-MODIFIED:20251126T193520Z
+DTSTAMP:20251126T193520Z
+DTSTART:20251224T044500Z
+DTEND:20251224T100000Z
+SUMMARY:A: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, no Queens-bound 🔵 A at Spring St\, Canal St\, Chambers St\
+ , Fulton St and High St\n\nQueens-bound 🔵 A runs via the 🟠 F from W 
+ 4 St-Wash Sq to Jay St-MetroTech.\nTravel Alternatives:\nFor Spring St\, C
+ anal St and Chambers St/World Trade Center\, take the 🔵 E or an uptown 
+ 🔵 A via transfer at W 4 St-Wash Sq.\nFor Fulton St\, take the 🟤 J vi
+ a transfer at Delancey St-Essex St 🟠 F station. Or\, use the nearby Wor
+ ld Trade Center ♿ | 🔵 E station.\nFor High St\, use the nearby York S
+ t 🟠 F station instead.\nWhat's happening?\nTrack maintenance\n♿ This 
+ service change affects one or more ADA accessible stations\, and these tra
+ vel alternatives may not be fully accessible. Please contact 511 to plan y
+ our trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28969
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28966@nyctraincal
+CREATED:20251121T162739Z
+LAST-MODIFIED:20251210T180551Z
+DTSTAMP:20251210T180551Z
+DTSTART:20251227T044500Z
+DTEND:20251229T100000Z
+SUMMARY:A: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, no Queens-bound 🔵 A at Spring St\, Canal St\, Chambers St\
+ , Fulton St and High St\n\nQueens-bound 🔵 A runs via the 🟠 F from W 
+ 4 St-Wash Sq to Jay St-MetroTech.\nTravel Alternatives:\nFor service to Sp
+ ring St\, transfer to the 🔵 E at W 4 St-Wash Sq.\nFor service from Spri
+ ng St\, use the nearby W 4 St-Wash Sq 🔵 A station.\nFor Canal St and Ch
+ ambers St/World Trade Center\, take the 🔵 E or an uptown 🔵 A via tra
+ nsfer at W 4 St-Wash Sq.\nFor Fulton St\, take the 🟤 J via transfer at 
+ Delancey St-Essex St 🟠 F station. Or\, use the nearby World Trade Cente
+ r ♿ | 🔵 E station.\nFor High St\, use the nearby York St 🟠 F stati
+ on instead.\nWhat's happening?\nTrack maintenance\n♿ This service change
+  affects one or more ADA accessible stations\, and these travel alternativ
+ es may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28966
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28965-0@nyctraincal
+CREATED:20251121T162708Z
+LAST-MODIFIED:20251126T193632Z
+DTSTAMP:20251126T193632Z
+DTSTART:20251227T104500Z
+DTEND:20251228T033000Z
+SUMMARY:A: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, downto
+ wn 🔵 A stops at 50 St and 23 St\n\nSchedule reminder: Late night 🔵 A
+  also stops at these stations.\nWhat's happening?\nTrack maintenance
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28965
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28965-1@nyctraincal
+CREATED:20251121T162708Z
+LAST-MODIFIED:20251126T193632Z
+DTSTAMP:20251126T193632Z
+DTSTART:20251228T121500Z
+DTEND:20251229T034500Z
+SUMMARY:A: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, downto
+ wn 🔵 A stops at 50 St and 23 St\n\nSchedule reminder: Late night 🔵 A
+  also stops at these stations.\nWhat's happening?\nTrack maintenance
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28965
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28961-0@nyctraincal
+CREATED:20251121T161538Z
+LAST-MODIFIED:20251126T193736Z
+DTSTAMP:20251126T193736Z
+DTSTART:20251230T044500Z
+DTEND:20251230T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28961
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28961-1@nyctraincal
+CREATED:20251121T161538Z
+LAST-MODIFIED:20251126T193736Z
+DTSTAMP:20251126T193736Z
+DTSTART:20251231T044500Z
+DTEND:20251231T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 A local skips Spring St\, 23 St and 50 St\n\nFor service to Spring S
+ t and 23 St\, take the 🔵 A to W 4 St-Wash Sq or 34 St-Penn Station and 
+ transfer to a downtown 🔵 A local or 🔵 E.\nFor service from these sta
+ tions\, take the 🔵 A or 🔵 E to 14 St or Canal St and transfer to an 
+ uptown 🔵 A.\nFor 50 St\, take the 🔵 E via transfer at 42 St-Port Aut
+ hority.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28961
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28832-0@nyctraincal
+CREATED:20251114T153200Z
+LAST-MODIFIED:20251120T195354Z
+DTSTAMP:20251120T195354Z
+DTSTART:20251220T041500Z
+DTEND:20251220T113000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Queens-
+ bound 🔵 A local skips Ralph Av and Rockaway Av\n\nFor service to these 
+ stations\, take the 🔵 A to Broadway Junction and transfer to a Manhatta
+ n-bound 🔵 A local.\nFor service from these stations\, take the 🔵 A t
+ o Utica Av and transfer to a Queens-bound 🔵 A.\nSchedule reminder: 🔵
+  A does not serve these local stations days and evenings.\nWhat's happenin
+ g?\nStructural maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28832
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28832-1@nyctraincal
+CREATED:20251114T153200Z
+LAST-MODIFIED:20251120T195354Z
+DTSTAMP:20251120T195354Z
+DTSTART:20251221T040000Z
+DTEND:20251221T124500Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Queens-
+ bound 🔵 A local skips Ralph Av and Rockaway Av\n\nFor service to these 
+ stations\, take the 🔵 A to Broadway Junction and transfer to a Manhatta
+ n-bound 🔵 A local.\nFor service from these stations\, take the 🔵 A t
+ o Utica Av and transfer to a Queens-bound 🔵 A.\nSchedule reminder: 🔵
+  A does not serve these local stations days and evenings.\nWhat's happenin
+ g?\nStructural maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28832
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28832-2@nyctraincal
+CREATED:20251114T153200Z
+LAST-MODIFIED:20251120T195354Z
+DTSTAMP:20251120T195354Z
+DTSTART:20251222T040000Z
+DTEND:20251222T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Queens-
+ bound 🔵 A local skips Ralph Av and Rockaway Av\n\nFor service to these 
+ stations\, take the 🔵 A to Broadway Junction and transfer to a Manhatta
+ n-bound 🔵 A local.\nFor service from these stations\, take the 🔵 A t
+ o Utica Av and transfer to a Queens-bound 🔵 A.\nSchedule reminder: 🔵
+  A does not serve these local stations days and evenings.\nWhat's happenin
+ g?\nStructural maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28832
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28827-0@nyctraincal
+CREATED:20251114T151607Z
+LAST-MODIFIED:20251120T194317Z
+DTSTAMP:20251120T194317Z
+DTSTART:20251216T041500Z
+DTEND:20251216T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Queens-
+ bound 🔵 A local skips Ralph Av and Rockaway Av\n\nFor service to these 
+ stations\, take the 🔵 A to Broadway Junction and transfer to a Manhatta
+ n-bound 🔵 A local.\nFor service from these stations\, take the 🔵 A t
+ o Utica Av and transfer to a Queens-bound 🔵 A.\nSchedule reminder: 🔵
+  A does not serve these local stations days and evenings.\nWhat's happenin
+ g?\nStructural maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28827
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28827-1@nyctraincal
+CREATED:20251114T151607Z
+LAST-MODIFIED:20251120T194317Z
+DTSTAMP:20251120T194317Z
+DTSTART:20251217T041500Z
+DTEND:20251217T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Queens-
+ bound 🔵 A local skips Ralph Av and Rockaway Av\n\nFor service to these 
+ stations\, take the 🔵 A to Broadway Junction and transfer to a Manhatta
+ n-bound 🔵 A local.\nFor service from these stations\, take the 🔵 A t
+ o Utica Av and transfer to a Queens-bound 🔵 A.\nSchedule reminder: 🔵
+  A does not serve these local stations days and evenings.\nWhat's happenin
+ g?\nStructural maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28827
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28827-2@nyctraincal
+CREATED:20251114T151607Z
+LAST-MODIFIED:20251120T194317Z
+DTSTAMP:20251120T194317Z
+DTSTART:20251218T041500Z
+DTEND:20251218T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Queens-
+ bound 🔵 A local skips Ralph Av and Rockaway Av\n\nFor service to these 
+ stations\, take the 🔵 A to Broadway Junction and transfer to a Manhatta
+ n-bound 🔵 A local.\nFor service from these stations\, take the 🔵 A t
+ o Utica Av and transfer to a Queens-bound 🔵 A.\nSchedule reminder: 🔵
+  A does not serve these local stations days and evenings.\nWhat's happenin
+ g?\nStructural maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28827
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28827-3@nyctraincal
+CREATED:20251114T151607Z
+LAST-MODIFIED:20251120T194317Z
+DTSTAMP:20251120T194317Z
+DTSTART:20251219T041500Z
+DTEND:20251219T100000Z
+SUMMARY:A: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Queens-
+ bound 🔵 A local skips Ralph Av and Rockaway Av\n\nFor service to these 
+ stations\, take the 🔵 A to Broadway Junction and transfer to a Manhatta
+ n-bound 🔵 A local.\nFor service from these stations\, take the 🔵 A t
+ o Utica Av and transfer to a Queens-bound 🔵 A.\nSchedule reminder: 🔵
+  A does not serve these local stations days and evenings.\nWhat's happenin
+ g?\nStructural maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28827
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28551-0@nyctraincal
+CREATED:20251031T143131Z
+LAST-MODIFIED:20251212T123859Z
+DTSTAMP:20251212T123859Z
+DTSTART:20251216T044500Z
+DTEND:20251216T100000Z
+SUMMARY:A: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, no Queens-bound 🔵 A at Spring St\, Canal St\, Chambers St\
+ , Fulton St and High St\n\nQueens-bound 🔵 A runs via the 🟠 F from W 
+ 4 St-Wash Sq to Jay St-MetroTech.\nTravel Alternatives:\nFor Spring St\, C
+ anal St and Chambers St/World Trade Center\, take the 🔵 E or an uptown 
+ 🔵 A via transfer at W 4 St-Wash Sq.\nFor Fulton St\, take the 🟤 J vi
+ a transfer at Delancey St-Essex St 🟠 F station. Or\, use the nearby Wor
+ ld Trade Center ♿ | 🔵 E station.\nFor High St\, use the nearby York S
+ t 🟠 F station instead.\nWhat's happening?\nTrack maintenance\n♿ This 
+ service change affects one or more ADA accessible stations\, and these tra
+ vel alternatives may not be fully accessible. Please contact 511 to plan y
+ our trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28551
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28551-1@nyctraincal
+CREATED:20251031T143131Z
+LAST-MODIFIED:20251212T123859Z
+DTSTAMP:20251212T123859Z
+DTSTART:20251217T044500Z
+DTEND:20251217T100000Z
+SUMMARY:A: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, no Queens-bound 🔵 A at Spring St\, Canal St\, Chambers St\
+ , Fulton St and High St\n\nQueens-bound 🔵 A runs via the 🟠 F from W 
+ 4 St-Wash Sq to Jay St-MetroTech.\nTravel Alternatives:\nFor Spring St\, C
+ anal St and Chambers St/World Trade Center\, take the 🔵 E or an uptown 
+ 🔵 A via transfer at W 4 St-Wash Sq.\nFor Fulton St\, take the 🟤 J vi
+ a transfer at Delancey St-Essex St 🟠 F station. Or\, use the nearby Wor
+ ld Trade Center ♿ | 🔵 E station.\nFor High St\, use the nearby York S
+ t 🟠 F station instead.\nWhat's happening?\nTrack maintenance\n♿ This 
+ service change affects one or more ADA accessible stations\, and these tra
+ vel alternatives may not be fully accessible. Please contact 511 to plan y
+ our trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28551
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28551-2@nyctraincal
+CREATED:20251031T143131Z
+LAST-MODIFIED:20251212T123859Z
+DTSTAMP:20251212T123859Z
+DTSTART:20251218T044500Z
+DTEND:20251218T100000Z
+SUMMARY:A: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, no Queens-bound 🔵 A at Spring St\, Canal St\, Chambers St\
+ , Fulton St and High St\n\nQueens-bound 🔵 A runs via the 🟠 F from W 
+ 4 St-Wash Sq to Jay St-MetroTech.\nTravel Alternatives:\nFor Spring St\, C
+ anal St and Chambers St/World Trade Center\, take the 🔵 E or an uptown 
+ 🔵 A via transfer at W 4 St-Wash Sq.\nFor Fulton St\, take the 🟤 J vi
+ a transfer at Delancey St-Essex St 🟠 F station. Or\, use the nearby Wor
+ ld Trade Center ♿ | 🔵 E station.\nFor High St\, use the nearby York S
+ t 🟠 F station instead.\nWhat's happening?\nTrack maintenance\n♿ This 
+ service change affects one or more ADA accessible stations\, and these tra
+ vel alternatives may not be fully accessible. Please contact 511 to plan y
+ our trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28551
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28551-3@nyctraincal
+CREATED:20251031T143131Z
+LAST-MODIFIED:20251212T123859Z
+DTSTAMP:20251212T123859Z
+DTSTART:20251219T044500Z
+DTEND:20251219T100000Z
+SUMMARY:A: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, no Queens-bound 🔵 A at Spring St\, Canal St\, Chambers St\
+ , Fulton St and High St\n\nQueens-bound 🔵 A runs via the 🟠 F from W 
+ 4 St-Wash Sq to Jay St-MetroTech.\nTravel Alternatives:\nFor Spring St\, C
+ anal St and Chambers St/World Trade Center\, take the 🔵 E or an uptown 
+ 🔵 A via transfer at W 4 St-Wash Sq.\nFor Fulton St\, take the 🟤 J vi
+ a transfer at Delancey St-Essex St 🟠 F station. Or\, use the nearby Wor
+ ld Trade Center ♿ | 🔵 E station.\nFor High St\, use the nearby York S
+ t 🟠 F station instead.\nWhat's happening?\nTrack maintenance\n♿ This 
+ service change affects one or more ADA accessible stations\, and these tra
+ vel alternatives may not be fully accessible. Please contact 511 to plan y
+ our trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28551
+END:VEVENT
+END:VCALENDAR
