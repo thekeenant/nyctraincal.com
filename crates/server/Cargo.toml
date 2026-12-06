@@ -1,0 +1,60 @@
+[package]
+name = "nyctraincal-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+default-run = "nyctraincal"
+
+[[bin]]
+name = "nyctraincal"
+path = "src/main.rs"
+
+[[bin]]
+name = "fetch-fixture"
+path = "src/bin/fetch-fixture.rs"
+
+[dependencies]
+nyctraincal-core.workspace = true
+# The clock feature adds `Utc::now`; core stays clock-free.
+chrono = { workspace = true, features = ["clock"] }
+thiserror.workspace = true
+# Startup errors with context in the binaries' main functions.
+anyhow = "1"
+# HTTP routing, extractors and the server loop on top of hyper.
+axum = "0.8"
+# The feed bytes type reqwest returns; cheap to clone out of the cache.
+bytes = "1"
+# Names the rate limiter types tower_governor exposes (same version it uses).
+governor = { version = "0.10", default-features = false }
+# CIDR ranges for TRUSTED_PROXIES.
+ipnet = "2"
+# Async cache with a TTL that coalesces concurrent misses into one fetch.
+moka = { version = "0.12", features = ["future"] }
+# HTTP client for the MTA feed; its default TLS is rustls, so no OpenSSL.
+reqwest = "0.13"
+# Embeds web/ into the binary, with content types guessed from extensions.
+rust-embed = { version = "8", features = ["mime-guess"] }
+# Async runtime, TCP listener, signals for graceful shutdown, a cleanup timer.
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
+# Concurrency limit middleware for the API routes.
+tower = { version = "0.5", features = ["limit"] }
+# Per-IP rate limiting for the API routes.
+tower_governor = { version = "0.8", default-features = false, features = ["axum"] }
+# Structured logging.
+tracing = "0.1"
+# Log output, filtered by RUST_LOG.
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[dev-dependencies]
+# Matchers that report every failed expectation in one run.
+googletest = "0.14"
+# Parses alerts.json responses in handler tests.
+serde_json.workspace = true
+# `oneshot` to call the router without a socket.
+tower = { version = "0.5", features = ["util"] }
+
+[lints]
+workspace = true
