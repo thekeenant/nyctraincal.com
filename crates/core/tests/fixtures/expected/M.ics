@@ -1,0 +1,58 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA M Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA M train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29068@nyctraincal
+CREATED:20251126T195208Z
+LAST-MODIFIED:20251209T192440Z
+DTSTAMP:20251209T192440Z
+DTSTART:20260103T084500Z
+DTEND:20260105T030000Z
+SUMMARY:J\, M: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟤 J🟠 M skips Flushing Av\, Lorimer St and Hewes St\nAll tra
+ ins at Myrtle Av board from the Jamaica Center/Metropolitan Av-bound platf
+ orm\n\nFor service to these stations\, take the 🟤 J or 🟠 M to Delanc
+ ey St-Essex St and transfer to a Jamaica Center-bound 🟤 J or Middle Vil
+ lage-bound 🟠 M.\nFor service from these stations\, take the 🟤 J or 
+ 🟠 M to Myrtle Av and transfer to a Manhattan-bound 🟤 J or 🟠 M.\nW
+ hat's happening?\nStructural maintenance\n♿ This service change affects 
+ one or more ADA accessible stations and these travel alternatives may not 
+ be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29068
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29067-0@nyctraincal
+CREATED:20251126T194655Z
+LAST-MODIFIED:20251209T192454Z
+DTSTAMP:20251209T192454Z
+DTSTART:20260103T090000Z
+DTEND:20260103T120000Z
+SUMMARY:M: Extra Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟠 M runs between M
+ iddle Village-Metropolitan Av and Delancey St-Essex St\n\nWhat's happening
+ ?\nStructural maintenance
+CATEGORIES:Extra Service
+X-MTA-ALERT-ID:lmm:planned_work:29067
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29067-1@nyctraincal
+CREATED:20251126T194655Z
+LAST-MODIFIED:20251209T192454Z
+DTSTAMP:20251209T192454Z
+DTSTART:20260104T041500Z
+DTEND:20260104T131500Z
+SUMMARY:M: Extra Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟠 M runs between M
+ iddle Village-Metropolitan Av and Delancey St-Essex St\n\nWhat's happening
+ ?\nStructural maintenance
+CATEGORIES:Extra Service
+X-MTA-ALERT-ID:lmm:planned_work:29067
+END:VEVENT
+END:VCALENDAR

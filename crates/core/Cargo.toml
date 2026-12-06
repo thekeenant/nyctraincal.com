@@ -1,0 +1,25 @@
+[package]
+name = "nyctraincal-core"
+description = "MTA subway alerts to iCalendar: the pure logic shared by the server and the Worker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+chrono.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+itertools.workspace = true
+protobuf.workspace = true
+
+[build-dependencies]
+protobuf-codegen.workspace = true
+
+[dev-dependencies]
+googletest = "0.14"
+insta = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,354 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA E Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA E train
+BEGIN:VEVENT
+UID:mta-alert-lmm:alert:491468@nyctraincal
+CREATED:20251216T025315Z
+LAST-MODIFIED:20251216T034807Z
+DTSTAMP:20251216T034807Z
+DTSTART:20251216T034807Z
+DTEND:20251216T041036Z
+SUMMARY:E: Delays
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nJamaica-bound 🔵 E 
+ trains are running with delays after we moved a train that had its brakes 
+ activated at Sutphin Blvd-Archer Av-JFK Airport.
+CATEGORIES:Delays
+X-MTA-ALERT-ID:lmm:alert:491468
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29343@nyctraincal
+CREATED:20251215T155237Z
+LAST-MODIFIED:20251215T155724Z
+DTSTAMP:20251215T155724Z
+DTSTART:20251219T044500Z
+DTEND:20251219T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Manhattan
+ -bound 🔵 E skips Briarwood\n\nFor service to this station\, take the 
+ 🔵 E to Kew Gardens-Union Tpke and transfer to a Jamaica Center-bound 
+ 🔵 E or Jamaica-bound 🟠 F.\nFor service from this station\, take the 
+ 🔵 E to Jamaica-Van Wyck and transfer to a Manhattan-bound 🔵 E.\nWhat
+ 's happening?\nUrgent maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29343
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29340@nyctraincal
+CREATED:20251215T154306Z
+LAST-MODIFIED:20251215T155641Z
+DTSTAMP:20251215T155641Z
+DTSTART:20251218T044500Z
+DTEND:20251218T100000Z
+SUMMARY:E\, F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Manhattan
+ -bound 🔵 E🟠 F local skips 67 Av\, 63 Dr\, Woodhaven Blvd\, Grand Av\
+ , Elmhurst Av\, 65 St\, Northern Blvd\, 46 St\, Steinway St and 36 St\n\nF
+ or service to these stations\, take the 🔵 E or 🟠 F to Jackson Hts-Ro
+ osevelt Av\, the 🔵 E to Queens Plaza\, or the 🟠 F to 21 St-Queensbri
+ dge and transfer to a Jamaica-bound local train.\nFor service from these s
+ tations\, take a train to Roosevelt Av or Forest Hills-71 Av and transfer 
+ to a Manhattan-bound 🔵 E🟠 F.\nWhat's happening?\nUrgent maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29340
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29155@nyctraincal
+CREATED:20251205T155123Z
+LAST-MODIFIED:20251212T145615Z
+DTSTAMP:20251212T145615Z
+DTSTART:20260110T044500Z
+DTEND:20260112T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to Spring St\, take the 
+ 🔵 E to W 4 St-Wash Sq and transfer to a downtown 🔵 E.\nFor service f
+ rom Spring St\, take the 🔵 E to Canal St and transfer to an uptown 🔵
+  E.\nFor service to 23 St\, take the 🔵 E to 34 St-Penn Station and tran
+ sfer to a downtown 🔵 A🔵 C or 🔵 E.\nFor service from 23 St\, take 
+ the 🔵 A🔵 C or 🔵 E to 14 St and transfer to an uptown 🔵 E.\nNot
+ e: downtown 🔵 A stops at 23 St\, Jan 11 - 12\, Sat and Sun\, days and e
+ venings.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29155
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29141-0@nyctraincal
+CREATED:20251205T144622Z
+LAST-MODIFIED:20251212T151624Z
+DTSTAMP:20251212T151624Z
+DTSTART:20260106T044500Z
+DTEND:20260106T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29141
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29141-1@nyctraincal
+CREATED:20251205T144622Z
+LAST-MODIFIED:20251212T151624Z
+DTSTAMP:20251212T151624Z
+DTSTART:20260107T044500Z
+DTEND:20260107T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29141
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29141-2@nyctraincal
+CREATED:20251205T144622Z
+LAST-MODIFIED:20251212T151624Z
+DTSTAMP:20251212T151624Z
+DTSTART:20260108T044500Z
+DTEND:20260108T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29141
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29141-3@nyctraincal
+CREATED:20251205T144622Z
+LAST-MODIFIED:20251212T151624Z
+DTSTAMP:20251212T151624Z
+DTSTART:20260109T044500Z
+DTEND:20260109T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29141
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29141-4@nyctraincal
+CREATED:20251205T144622Z
+LAST-MODIFIED:20251212T151624Z
+DTSTAMP:20251212T151624Z
+DTSTART:20260113T044500Z
+DTEND:20260113T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29141
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29141-5@nyctraincal
+CREATED:20251205T144622Z
+LAST-MODIFIED:20251212T151624Z
+DTSTAMP:20251212T151624Z
+DTSTART:20260114T044500Z
+DTEND:20260114T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29141
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29141-6@nyctraincal
+CREATED:20251205T144622Z
+LAST-MODIFIED:20251212T151624Z
+DTSTAMP:20251212T151624Z
+DTSTART:20260115T044500Z
+DTEND:20260115T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29141
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29141-7@nyctraincal
+CREATED:20251205T144622Z
+LAST-MODIFIED:20251212T151624Z
+DTSTAMP:20251212T151624Z
+DTSTART:20260116T044500Z
+DTEND:20260116T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29141
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29138@nyctraincal
+CREATED:20251205T144239Z
+LAST-MODIFIED:20251212T141436Z
+DTSTAMP:20251212T141436Z
+DTSTART:20260109T150000Z
+DTEND:20260109T200000Z
+SUMMARY:E: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Jamaica C
+ enter-bound 🔵 E stops at 75 Av and Briarwood\n\nNote: Service runs as s
+ cheduled at these stations all other times.\nWhat's happening?\nSignal mai
+ ntenance
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29138
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29100@nyctraincal
+CREATED:20251202T174834Z
+LAST-MODIFIED:20251215T222122Z
+DTSTAMP:20251215T222122Z
+DTSTART:20251216T020000Z
+DTEND:20251222T050000Z
+SUMMARY:E\, F: Station Notice
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n5 Av/53 St 🔵 E🟠
+  F Station - Enter at Fifth Av only. Madison Av entrance will be "exit onl
+ y" due to escalator replacement.\n\nPlease visit our Elevator & Escalator 
+ Status page for travel alternatives.\nWhat's happening?\nWe're replacing e
+ scalators.
+CATEGORIES:Station Notice
+X-MTA-ALERT-ID:lmm:planned_work:29100
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29077@nyctraincal
+CREATED:20251126T202419Z
+LAST-MODIFIED:20251209T191628Z
+DTSTAMP:20251209T191628Z
+DTSTART:20260102T044500Z
+DTEND:20260102T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29077
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28963-0@nyctraincal
+CREATED:20251121T162348Z
+LAST-MODIFIED:20251126T193708Z
+DTSTAMP:20251126T193708Z
+DTSTART:20251227T044500Z
+DTEND:20251227T123000Z
+SUMMARY:E\, F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Jamaica-b
+ ound 🔵 E🟠 F local skips Elmhurst Av\, Grand Av-Newtown\, Woodhaven B
+ lvd\, 63 Dr-Rego Park and 67 Av\n\nFor service to these stations\, take a 
+ train to Forest Hills-71 Av and transfer to a Manhattan-bound 🔵 E🟠 F
+ .\nFor service from these stations\, take the 🔵 E or 🟠 F to Jackson 
+ Hts-Roosevelt Av and transfer to a Jamaica-bound local train.\nSchedule re
+ minder: 🔵 E🟠 F skip these local stations days and evenings.\nWhat's 
+ happening?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28963
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28963-1@nyctraincal
+CREATED:20251121T162348Z
+LAST-MODIFIED:20251126T193708Z
+DTSTAMP:20251126T193708Z
+DTSTART:20251228T030000Z
+DTEND:20251228T131500Z
+SUMMARY:E\, F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Jamaica-b
+ ound 🔵 E🟠 F local skips Elmhurst Av\, Grand Av-Newtown\, Woodhaven B
+ lvd\, 63 Dr-Rego Park and 67 Av\n\nFor service to these stations\, take a 
+ train to Forest Hills-71 Av and transfer to a Manhattan-bound 🔵 E🟠 F
+ .\nFor service from these stations\, take the 🔵 E or 🟠 F to Jackson 
+ Hts-Roosevelt Av and transfer to a Jamaica-bound local train.\nSchedule re
+ minder: 🔵 E🟠 F skip these local stations days and evenings.\nWhat's 
+ happening?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28963
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28963-2@nyctraincal
+CREATED:20251121T162348Z
+LAST-MODIFIED:20251126T193708Z
+DTSTAMP:20251126T193708Z
+DTSTART:20251229T030000Z
+DTEND:20251229T100000Z
+SUMMARY:E\, F: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Jamaica-b
+ ound 🔵 E🟠 F local skips Elmhurst Av\, Grand Av-Newtown\, Woodhaven B
+ lvd\, 63 Dr-Rego Park and 67 Av\n\nFor service to these stations\, take a 
+ train to Forest Hills-71 Av and transfer to a Manhattan-bound 🔵 E🟠 F
+ .\nFor service from these stations\, take the 🔵 E or 🟠 F to Jackson 
+ Hts-Roosevelt Av and transfer to a Jamaica-bound local train.\nSchedule re
+ minder: 🔵 E🟠 F skip these local stations days and evenings.\nWhat's 
+ happening?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28963
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28962-0@nyctraincal
+CREATED:20251121T161708Z
+LAST-MODIFIED:20251126T193740Z
+DTSTAMP:20251126T193740Z
+DTSTART:20251230T044500Z
+DTEND:20251230T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28962
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28962-1@nyctraincal
+CREATED:20251121T161708Z
+LAST-MODIFIED:20251126T193740Z
+DTSTAMP:20251126T193740Z
+DTSTART:20251231T044500Z
+DTEND:20251231T100000Z
+SUMMARY:E: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔵 E skips Spring St and 23 St\n\nFor service to these stations\, take 
+ the 🔵 E to W 4 St-Wash Sq or 34 St-Penn Station and transfer to a downt
+ own 🔵 A local or 🔵 E.\nFor service from these stations\, take the 
+ 🔵 A or 🔵 E to 14 St or Canal St and transfer to an uptown 🔵 E.\nW
+ hat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28962
+END:VEVENT
+END:VCALENDAR

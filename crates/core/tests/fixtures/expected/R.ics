@@ -1,0 +1,470 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA R Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA R train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28964-0@nyctraincal
+CREATED:20251121T162520Z
+LAST-MODIFIED:20251126T193714Z
+DTSTAMP:20251126T193714Z
+DTSTART:20251227T113000Z
+DTEND:20251228T031500Z
+SUMMARY:R: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Forest Hi
+ lls-bound 🟡 R skips Elmhurst Av\, Grand Av-Newtown\, Woodhaven Blvd\, 6
+ 3 Dr-Rego Park and 67 Av\n\nFor service to these stations\, take the 🟡 
+ R to Forest Hills-71 Av and transfer to a Manhattan-bound 🟡 R.\nFor ser
+ vice from these stations\, take the 🟡 R to Jackson Hts-Roosevelt Av and
+  transfer to a Forest Hills-bound 🟡 R.\nSchedule reminder: 🟡 R servi
+ ce does not operate in Queens overnight.\nWhat's happening?\nTrack mainten
+ ance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28964
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28964-1@nyctraincal
+CREATED:20251121T162520Z
+LAST-MODIFIED:20251126T193714Z
+DTSTAMP:20251126T193714Z
+DTSTART:20251228T113000Z
+DTEND:20251229T031500Z
+SUMMARY:R: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Queens\, Forest Hi
+ lls-bound 🟡 R skips Elmhurst Av\, Grand Av-Newtown\, Woodhaven Blvd\, 6
+ 3 Dr-Rego Park and 67 Av\n\nFor service to these stations\, take the 🟡 
+ R to Forest Hills-71 Av and transfer to a Manhattan-bound 🟡 R.\nFor ser
+ vice from these stations\, take the 🟡 R to Jackson Hts-Roosevelt Av and
+  transfer to a Forest Hills-bound 🟡 R.\nSchedule reminder: 🟡 R servi
+ ce does not operate in Queens overnight.\nWhat's happening?\nTrack mainten
+ ance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28964
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28959@nyctraincal
+CREATED:20251121T155521Z
+LAST-MODIFIED:20251126T192629Z
+DTSTAMP:20251126T192629Z
+DTSTART:20251228T124500Z
+DTEND:20251228T170000Z
+SUMMARY:R: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan and Quee
+ ns\, Forest Hills-bound 🟡 R runs via the 🟠 F from 57 St-7 Av to 36 S
+ t\n\nTrains stop at Lexington Av/63 St\, Roosevelt Island and 21 St-Queens
+ bridge.\nTravel alternatives:\nFor 5 Av/59 St and Lexington Av/59 St\, tak
+ e the 🟡 N via transfer at 57 St-7 Av ♿.\nFor Queens Plaza\, take the 
+ 🔵 E or use nearby Queensboro Plaza ♿ | 🟣 7🟡 N. Transfer at Time
+ s Sq-42 St/42 St-Port Authority or Jackson Hts-Roosevelt Av ♿.\nWhat's h
+ appening?\nSignal maintenance
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28959
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28958-0@nyctraincal
+CREATED:20251121T155345Z
+LAST-MODIFIED:20251126T192559Z
+DTSTAMP:20251126T192559Z
+DTSTART:20251227T044500Z
+DTEND:20251227T101500Z
+SUMMARY:R: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo late night 🟡 R 
+ between Whitehall St-South Ferry and Atlantic Av-Barclays Ctr\n🟡 R runs
+  express between Atlantic Av-Barclays Ctr and 36 St\n\n🟡 R trains run b
+ etween Bay Ridge-95 St and 36 St and express to/from Atlantic Av-Barclays 
+ Ctr\, the last stop.\nFor Whitehall St-South Ferry\, Court St and Jay St-M
+ etroTech\, use nearby 🔴 2🟢 4 🟤 J stations.\nFor DeKalb Av\, take 
+ the 🟠 D🟡 N or 🟡 Q instead.\nFor Union St\, 4 Av-9 St\, Prospect A
+ v and 25 St\, take the 🟠 D or 🟡 N.\nTransfer at Atlantic Av-Barclays
+  Ctr ♿ (D\, N\, R) | 🔴 2🟢 4🟠 D🟡 N🟡 Q🟡 R or 36 St 🟠 
+ D🟡 N🟡 R\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28958
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28958-1@nyctraincal
+CREATED:20251121T155345Z
+LAST-MODIFIED:20251126T192559Z
+DTSTAMP:20251126T192559Z
+DTSTART:20251228T044500Z
+DTEND:20251228T101500Z
+SUMMARY:R: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo late night 🟡 R 
+ between Whitehall St-South Ferry and Atlantic Av-Barclays Ctr\n🟡 R runs
+  express between Atlantic Av-Barclays Ctr and 36 St\n\n🟡 R trains run b
+ etween Bay Ridge-95 St and 36 St and express to/from Atlantic Av-Barclays 
+ Ctr\, the last stop.\nFor Whitehall St-South Ferry\, Court St and Jay St-M
+ etroTech\, use nearby 🔴 2🟢 4 🟤 J stations.\nFor DeKalb Av\, take 
+ the 🟠 D🟡 N or 🟡 Q instead.\nFor Union St\, 4 Av-9 St\, Prospect A
+ v and 25 St\, take the 🟠 D or 🟡 N.\nTransfer at Atlantic Av-Barclays
+  Ctr ♿ (D\, N\, R) | 🔴 2🟢 4🟠 D🟡 N🟡 Q🟡 R or 36 St 🟠 
+ D🟡 N🟡 R\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28958
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28958-2@nyctraincal
+CREATED:20251121T155345Z
+LAST-MODIFIED:20251126T192559Z
+DTSTAMP:20251126T192559Z
+DTSTART:20251229T044500Z
+DTEND:20251229T100000Z
+SUMMARY:R: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo late night 🟡 R 
+ between Whitehall St-South Ferry and Atlantic Av-Barclays Ctr\n🟡 R runs
+  express between Atlantic Av-Barclays Ctr and 36 St\n\n🟡 R trains run b
+ etween Bay Ridge-95 St and 36 St and express to/from Atlantic Av-Barclays 
+ Ctr\, the last stop.\nFor Whitehall St-South Ferry\, Court St and Jay St-M
+ etroTech\, use nearby 🔴 2🟢 4 🟤 J stations.\nFor DeKalb Av\, take 
+ the 🟠 D🟡 N or 🟡 Q instead.\nFor Union St\, 4 Av-9 St\, Prospect A
+ v and 25 St\, take the 🟠 D or 🟡 N.\nTransfer at Atlantic Av-Barclays
+  Ctr ♿ (D\, N\, R) | 🔴 2🟢 4🟠 D🟡 N🟡 Q🟡 R or 36 St 🟠 
+ D🟡 N🟡 R\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28958
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28848-0@nyctraincal
+CREATED:20251114T163428Z
+LAST-MODIFIED:20251120T203146Z
+DTSTAMP:20251120T203146Z
+DTSTART:20251220T044500Z
+DTEND:20251220T104500Z
+SUMMARY:R: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo late night 🟡 R 
+ between Whitehall St-South Ferry and 59 St\, Brooklyn\n\n🟡 R runs betwe
+ en Bay Ridge-95 St and 59 St in Brooklyn.\nFor 53 St and 45 St\, take a Co
+ ney Island-bound 🟡 N instead.\nFor 25 St\, Prospect Av\, 4 Av-9 St and 
+ Union St\, take a local Coney Island-bound 🟠 D or 🟡 N.\nFor 36 St an
+ d Atlantic Av-Barclays Ctr\, take the 🟠 D or 🟡 N.\nFor service to De
+ Kalb Av\, Jay St-MetroTech\, Court St and Whitehall St-South Ferry\, take 
+ a Manhattan-bound 🟡 Q *.\nFor service from these stations\, take the 
+ 🟡 N instead.\nTransfer stations:\n59 St ♿ 🟡 N🟡 R\n36 St 🟠 D
+ 🟡 N\nAtlantic Av-Barclays Ctr ♿ 🟠 D🟡 N🟡 Q\n*96 St-bound 🟡
+  Q runs via the 🟡 R from DeKalb Av to Canal St.\nNote: All trains board
+  from the Bay Ridge-bound platform at 59 St\, Bay Ridge Av and 77 St.\nWha
+ t's happening?\nWe're making electrical improvements
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28848
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28848-1@nyctraincal
+CREATED:20251114T163428Z
+LAST-MODIFIED:20251120T203146Z
+DTSTAMP:20251120T203146Z
+DTSTART:20251221T044500Z
+DTEND:20251221T104500Z
+SUMMARY:R: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo late night 🟡 R 
+ between Whitehall St-South Ferry and 59 St\, Brooklyn\n\n🟡 R runs betwe
+ en Bay Ridge-95 St and 59 St in Brooklyn.\nFor 53 St and 45 St\, take a Co
+ ney Island-bound 🟡 N instead.\nFor 25 St\, Prospect Av\, 4 Av-9 St and 
+ Union St\, take a local Coney Island-bound 🟠 D or 🟡 N.\nFor 36 St an
+ d Atlantic Av-Barclays Ctr\, take the 🟠 D or 🟡 N.\nFor service to De
+ Kalb Av\, Jay St-MetroTech\, Court St and Whitehall St-South Ferry\, take 
+ a Manhattan-bound 🟡 Q *.\nFor service from these stations\, take the 
+ 🟡 N instead.\nTransfer stations:\n59 St ♿ 🟡 N🟡 R\n36 St 🟠 D
+ 🟡 N\nAtlantic Av-Barclays Ctr ♿ 🟠 D🟡 N🟡 Q\n*96 St-bound 🟡
+  Q runs via the 🟡 R from DeKalb Av to Canal St.\nNote: All trains board
+  from the Bay Ridge-bound platform at 59 St\, Bay Ridge Av and 77 St.\nWha
+ t's happening?\nWe're making electrical improvements
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28848
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28848-2@nyctraincal
+CREATED:20251114T163428Z
+LAST-MODIFIED:20251120T203146Z
+DTSTAMP:20251120T203146Z
+DTSTART:20251222T044500Z
+DTEND:20251222T100000Z
+SUMMARY:R: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo late night 🟡 R 
+ between Whitehall St-South Ferry and 59 St\, Brooklyn\n\n🟡 R runs betwe
+ en Bay Ridge-95 St and 59 St in Brooklyn.\nFor 53 St and 45 St\, take a Co
+ ney Island-bound 🟡 N instead.\nFor 25 St\, Prospect Av\, 4 Av-9 St and 
+ Union St\, take a local Coney Island-bound 🟠 D or 🟡 N.\nFor 36 St an
+ d Atlantic Av-Barclays Ctr\, take the 🟠 D or 🟡 N.\nFor service to De
+ Kalb Av\, Jay St-MetroTech\, Court St and Whitehall St-South Ferry\, take 
+ a Manhattan-bound 🟡 Q *.\nFor service from these stations\, take the 
+ 🟡 N instead.\nTransfer stations:\n59 St ♿ 🟡 N🟡 R\n36 St 🟠 D
+ 🟡 N\nAtlantic Av-Barclays Ctr ♿ 🟠 D🟡 N🟡 Q\n*96 St-bound 🟡
+  Q runs via the 🟡 R from DeKalb Av to Canal St.\nNote: All trains board
+  from the Bay Ridge-bound platform at 59 St\, Bay Ridge Av and 77 St.\nWha
+ t's happening?\nWe're making electrical improvements
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28848
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28847-0@nyctraincal
+CREATED:20251114T163226Z
+LAST-MODIFIED:20251120T203619Z
+DTSTAMP:20251120T203619Z
+DTSTART:20251220T104500Z
+DTEND:20251221T044500Z
+SUMMARY:R: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nManhattan-bound 🟡 
+ R runs express from 59 St to Atlantic Av-Barclays Ctr and runs via the 
+ 🟡 Q to Canal St\, skipping DeKalb Av\n\nFor service to 53 St and 45 St\
+ , take the 🟡 N or 🟡 R to 36 St and transfer to a Bay Ridge-bound 
+ 🟡 R.\nFor service from these stations\, take the 🟡 R to 59 St and tr
+ ansfer to a Manhattan-bound 🟡 R.\nFor service to 25 St\, Prospect Av\, 
+ 4 Av-9 St and Union St\, take the 🟠 D🟡 N or 🟡 R to Atlantic Av-Ba
+ rclays Ctr and transfer to a Bay Ridge-bound 🟡 R.\nFor service from the
+ se stations\, take the 🟡 R to 36 St and transfer to a Manhattan-bound 
+ 🟡 R.\nFor service to DeKalb Av\, Court St\, Jay St-MetroTech\, Whitehal
+ l St-South Ferry\, Rector St\, Cortlandt St and City Hall\, take the 96 St
+ -bound 🟡 Q * instead. Transfer at Atlantic Av-Barclays Ctr ♿ or Canal
+  St.\nFor service from these stations\, take a Bay Ridge-bound 🟡 R.\nTr
+ ansfer stations:\n36 St 🟠 D🟡 N\nAtlantic Av-Barclays Ctr ♿ | 🟠 
+ D🟡 N🟡 Q\n14 St-Union Sq 🟡 N🟡 Q\n*96 St-bound 🟡 Q runs via t
+ he 🟡 R from DeKalb Av to Canal St.\nNotes: At Canal St\, uptown 🟡 R 
+ trains stop at the 🟡 Q platform during this time.\nThere is no in-syste
+ m transfer to/from the uptown 🟡 R🟡 W platform at Canal St due to a s
+ taircase being out of service.\nWhat's happening?\nWe're making electrical
+  improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28847
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28847-1@nyctraincal
+CREATED:20251114T163226Z
+LAST-MODIFIED:20251120T203619Z
+DTSTAMP:20251120T203619Z
+DTSTART:20251221T104500Z
+DTEND:20251222T044500Z
+SUMMARY:R: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nManhattan-bound 🟡 
+ R runs express from 59 St to Atlantic Av-Barclays Ctr and runs via the 
+ 🟡 Q to Canal St\, skipping DeKalb Av\n\nFor service to 53 St and 45 St\
+ , take the 🟡 N or 🟡 R to 36 St and transfer to a Bay Ridge-bound 
+ 🟡 R.\nFor service from these stations\, take the 🟡 R to 59 St and tr
+ ansfer to a Manhattan-bound 🟡 R.\nFor service to 25 St\, Prospect Av\, 
+ 4 Av-9 St and Union St\, take the 🟠 D🟡 N or 🟡 R to Atlantic Av-Ba
+ rclays Ctr and transfer to a Bay Ridge-bound 🟡 R.\nFor service from the
+ se stations\, take the 🟡 R to 36 St and transfer to a Manhattan-bound 
+ 🟡 R.\nFor service to DeKalb Av\, Court St\, Jay St-MetroTech\, Whitehal
+ l St-South Ferry\, Rector St\, Cortlandt St and City Hall\, take the 96 St
+ -bound 🟡 Q * instead. Transfer at Atlantic Av-Barclays Ctr ♿ or Canal
+  St.\nFor service from these stations\, take a Bay Ridge-bound 🟡 R.\nTr
+ ansfer stations:\n36 St 🟠 D🟡 N\nAtlantic Av-Barclays Ctr ♿ | 🟠 
+ D🟡 N🟡 Q\n14 St-Union Sq 🟡 N🟡 Q\n*96 St-bound 🟡 Q runs via t
+ he 🟡 R from DeKalb Av to Canal St.\nNotes: At Canal St\, uptown 🟡 R 
+ trains stop at the 🟡 Q platform during this time.\nThere is no in-syste
+ m transfer to/from the uptown 🟡 R🟡 W platform at Canal St due to a s
+ taircase being out of service.\nWhat's happening?\nWe're making electrical
+  improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28847
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28842-0@nyctraincal
+CREATED:20251114T161734Z
+LAST-MODIFIED:20251125T194030Z
+DTSTAMP:20251125T194030Z
+DTSTART:20251220T104500Z
+DTEND:20251221T044500Z
+SUMMARY:R: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Bay Ridge-bound 🟡 R runs via the 🟡 Q from Canal St to D
+ eKalb Av\n\nIn Manhattan\, use nearby 🟢 4🟢 5 or 🟤 J stations for 
+ City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn Bro
+ oklyn\, use nearby Borough Hall 🔴 2🔴 3🟢 4 for Court St and Jay St
+ -MetroTech.\nTransfer at:\n14 St-Union Sq 🟡 R🟢 4🟢 5\nCanal St 
+ 🟡 R🟤 J\nAtlantic Av-Barclays Ctr ♿ (R) | 🟡 R🔴 2🔴 3🟢 4\
+ nNote: At Canal St\, downtown 🟡 R stops at the 🟡 Q platform during t
+ his time.\nWhat's happening?\nWe're replacing tracks\n♿ This service cha
+ nge affects one or more ADA accessible stations and these travel alternati
+ ves may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28842
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28842-1@nyctraincal
+CREATED:20251114T161734Z
+LAST-MODIFIED:20251125T194030Z
+DTSTAMP:20251125T194030Z
+DTSTART:20251221T104500Z
+DTEND:20251222T044500Z
+SUMMARY:R: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Bay Ridge-bound 🟡 R runs via the 🟡 Q from Canal St to D
+ eKalb Av\n\nIn Manhattan\, use nearby 🟢 4🟢 5 or 🟤 J stations for 
+ City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn Bro
+ oklyn\, use nearby Borough Hall 🔴 2🔴 3🟢 4 for Court St and Jay St
+ -MetroTech.\nTransfer at:\n14 St-Union Sq 🟡 R🟢 4🟢 5\nCanal St 
+ 🟡 R🟤 J\nAtlantic Av-Barclays Ctr ♿ (R) | 🟡 R🔴 2🔴 3🟢 4\
+ nNote: At Canal St\, downtown 🟡 R stops at the 🟡 Q platform during t
+ his time.\nWhat's happening?\nWe're replacing tracks\n♿ This service cha
+ nge affects one or more ADA accessible stations and these travel alternati
+ ves may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28842
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28842-2@nyctraincal
+CREATED:20251114T161734Z
+LAST-MODIFIED:20251125T194030Z
+DTSTAMP:20251125T194030Z
+DTSTART:20251227T104500Z
+DTEND:20251228T044500Z
+SUMMARY:R: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Bay Ridge-bound 🟡 R runs via the 🟡 Q from Canal St to D
+ eKalb Av\n\nIn Manhattan\, use nearby 🟢 4🟢 5 or 🟤 J stations for 
+ City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn Bro
+ oklyn\, use nearby Borough Hall 🔴 2🔴 3🟢 4 for Court St and Jay St
+ -MetroTech.\nTransfer at:\n14 St-Union Sq 🟡 R🟢 4🟢 5\nCanal St 
+ 🟡 R🟤 J\nAtlantic Av-Barclays Ctr ♿ (R) | 🟡 R🔴 2🔴 3🟢 4\
+ nNote: At Canal St\, downtown 🟡 R stops at the 🟡 Q platform during t
+ his time.\nWhat's happening?\nWe're replacing tracks\n♿ This service cha
+ nge affects one or more ADA accessible stations and these travel alternati
+ ves may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28842
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28842-3@nyctraincal
+CREATED:20251114T161734Z
+LAST-MODIFIED:20251125T194030Z
+DTSTAMP:20251125T194030Z
+DTSTART:20251228T104500Z
+DTEND:20251229T044500Z
+SUMMARY:R: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Lower Manhattan an
+ d Brooklyn\, Bay Ridge-bound 🟡 R runs via the 🟡 Q from Canal St to D
+ eKalb Av\n\nIn Manhattan\, use nearby 🟢 4🟢 5 or 🟤 J stations for 
+ City Hall\, Cortlandt St\, Rector St and Whitehall St-South Ferry.\nIn Bro
+ oklyn\, use nearby Borough Hall 🔴 2🔴 3🟢 4 for Court St and Jay St
+ -MetroTech.\nTransfer at:\n14 St-Union Sq 🟡 R🟢 4🟢 5\nCanal St 
+ 🟡 R🟤 J\nAtlantic Av-Barclays Ctr ♿ (R) | 🟡 R🔴 2🔴 3🟢 4\
+ nNote: At Canal St\, downtown 🟡 R stops at the 🟡 Q platform during t
+ his time.\nWhat's happening?\nWe're replacing tracks\n♿ This service cha
+ nge affects one or more ADA accessible stations and these travel alternati
+ ves may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28842
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28838-0@nyctraincal
+CREATED:20251114T160342Z
+LAST-MODIFIED:20251120T202126Z
+DTSTAMP:20251120T202126Z
+DTSTART:20251216T044500Z
+DTEND:20251216T100000Z
+SUMMARY:R: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo late night 🟡 R 
+ between Whitehall St-South Ferry and 59 St\, Brooklyn\n\n🟡 R runs in Br
+ ooklyn between Bay Ridge-95 St and 59 St\, the last stop.\nFor Whitehall S
+ t-South Ferry\, Court St and Jay St-MetroTech\, take the 🟡 N * instead.
+ \nFor DeKalb Av\, take the 🟡 N or 🟡 Q.\nFor Atlantic Av-Barclays Ctr
+ \, Union St\, 4 Av-9 St\, Prospect Av\, 25 St and 36 St\, take the 🟠 D 
+ or 🟡 N.\nFor 45 St and 53 St\, take the 🟡 N instead.\nTransfer betwe
+ en trains at 59 St ♿ | 🟡 N🟡 R\, 36 St 🟠 D🟡 N or Atlantic Av-
+ Barclays Ctr ♿ | 🟠 D🟡 N\nNote: All trains board from the Manhattan
+ -bound platform at 77 St\, Bay Ridge Av and 59 St.\n*Only Astoria-bound 
+ 🟡 N Mon - Thu\, 11:45 PM to 5 AM.\n*Only Coney Island-bound 🟡 N Thu 
+ 11:45 PM to Fri 5 AM.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28838
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28838-1@nyctraincal
+CREATED:20251114T160342Z
+LAST-MODIFIED:20251120T202126Z
+DTSTAMP:20251120T202126Z
+DTSTART:20251217T044500Z
+DTEND:20251217T100000Z
+SUMMARY:R: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo late night 🟡 R 
+ between Whitehall St-South Ferry and 59 St\, Brooklyn\n\n🟡 R runs in Br
+ ooklyn between Bay Ridge-95 St and 59 St\, the last stop.\nFor Whitehall S
+ t-South Ferry\, Court St and Jay St-MetroTech\, take the 🟡 N * instead.
+ \nFor DeKalb Av\, take the 🟡 N or 🟡 Q.\nFor Atlantic Av-Barclays Ctr
+ \, Union St\, 4 Av-9 St\, Prospect Av\, 25 St and 36 St\, take the 🟠 D 
+ or 🟡 N.\nFor 45 St and 53 St\, take the 🟡 N instead.\nTransfer betwe
+ en trains at 59 St ♿ | 🟡 N🟡 R\, 36 St 🟠 D🟡 N or Atlantic Av-
+ Barclays Ctr ♿ | 🟠 D🟡 N\nNote: All trains board from the Manhattan
+ -bound platform at 77 St\, Bay Ridge Av and 59 St.\n*Only Astoria-bound 
+ 🟡 N Mon - Thu\, 11:45 PM to 5 AM.\n*Only Coney Island-bound 🟡 N Thu 
+ 11:45 PM to Fri 5 AM.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28838
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28838-2@nyctraincal
+CREATED:20251114T160342Z
+LAST-MODIFIED:20251120T202126Z
+DTSTAMP:20251120T202126Z
+DTSTART:20251218T044500Z
+DTEND:20251218T100000Z
+SUMMARY:R: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo late night 🟡 R 
+ between Whitehall St-South Ferry and 59 St\, Brooklyn\n\n🟡 R runs in Br
+ ooklyn between Bay Ridge-95 St and 59 St\, the last stop.\nFor Whitehall S
+ t-South Ferry\, Court St and Jay St-MetroTech\, take the 🟡 N * instead.
+ \nFor DeKalb Av\, take the 🟡 N or 🟡 Q.\nFor Atlantic Av-Barclays Ctr
+ \, Union St\, 4 Av-9 St\, Prospect Av\, 25 St and 36 St\, take the 🟠 D 
+ or 🟡 N.\nFor 45 St and 53 St\, take the 🟡 N instead.\nTransfer betwe
+ en trains at 59 St ♿ | 🟡 N🟡 R\, 36 St 🟠 D🟡 N or Atlantic Av-
+ Barclays Ctr ♿ | 🟠 D🟡 N\nNote: All trains board from the Manhattan
+ -bound platform at 77 St\, Bay Ridge Av and 59 St.\n*Only Astoria-bound 
+ 🟡 N Mon - Thu\, 11:45 PM to 5 AM.\n*Only Coney Island-bound 🟡 N Thu 
+ 11:45 PM to Fri 5 AM.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28838
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28838-3@nyctraincal
+CREATED:20251114T160342Z
+LAST-MODIFIED:20251120T202126Z
+DTSTAMP:20251120T202126Z
+DTSTART:20251219T044500Z
+DTEND:20251219T100000Z
+SUMMARY:R: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo late night 🟡 R 
+ between Whitehall St-South Ferry and 59 St\, Brooklyn\n\n🟡 R runs in Br
+ ooklyn between Bay Ridge-95 St and 59 St\, the last stop.\nFor Whitehall S
+ t-South Ferry\, Court St and Jay St-MetroTech\, take the 🟡 N * instead.
+ \nFor DeKalb Av\, take the 🟡 N or 🟡 Q.\nFor Atlantic Av-Barclays Ctr
+ \, Union St\, 4 Av-9 St\, Prospect Av\, 25 St and 36 St\, take the 🟠 D 
+ or 🟡 N.\nFor 45 St and 53 St\, take the 🟡 N instead.\nTransfer betwe
+ en trains at 59 St ♿ | 🟡 N🟡 R\, 36 St 🟠 D🟡 N or Atlantic Av-
+ Barclays Ctr ♿ | 🟠 D🟡 N\nNote: All trains board from the Manhattan
+ -bound platform at 77 St\, Bay Ridge Av and 59 St.\n*Only Astoria-bound 
+ 🟡 N Mon - Thu\, 11:45 PM to 5 AM.\n*Only Coney Island-bound 🟡 N Thu 
+ 11:45 PM to Fri 5 AM.\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28838
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28661@nyctraincal
+CREATED:20251105T191636Z
+LAST-MODIFIED:20251107T211300Z
+DTSTAMP:20251107T211300Z
+DTSTART:20251006T130000Z
+DTEND:20260126T100000Z
+SUMMARY:R\, W: Station Notice
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nCanal St 🟡 R🟡 W
+  Station - no transfer to 🟤 J🟤 Z🟡 N🟡 Q🟢 6 from the uptown p
+ latform during stair repairs\n\nAlternatives during closure:\nFor 🟡 N
+ 🟡 Q🟢 6\, take any uptown train to 14 St-Union Sq. For 🟤 J🟤 Z\,
+  take any downtown train from 14 St to this station.\nFor Spring St\, Blee
+ cker St\, and Astor Pl 🟢 6 stations\, take any uptown train to Prince S
+ t or 8 St-NYU 🟡 R🟡 W stations.\nOvernight\, when the 🟡 R🟡 W do
+  not serve this station\, take the 🟡 N instead.\nSpecial Note: If you s
+ tart your trip at City Hall\, Cortlandt St\, Rector St\, Whitehall St-Sout
+ h Ferry\, Borough Hall\, Jay St-MetroTech\, and DeKalb Av\, you can still 
+ receive a free transfer (out-of-system\, across fare control area) during 
+ construction. Here's how:\n1. When you arrive at the Canal St uptown platf
+ orm\, exit turnstiles\, and go across fare control area.\n2. Re-enter at n
+ o additional charge by using the same phone\, bank card\, OMNY Card\, or M
+ etroCard used at the start of your trip from the stations listed above.\nW
+ hat's happening?\nWe're making stairway improvements
+CATEGORIES:Station Notice
+X-MTA-ALERT-ID:lmm:planned_work:28661
+END:VEVENT
+END:VCALENDAR

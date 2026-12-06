@@ -1,0 +1,80 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA J Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA J train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29148-0@nyctraincal
+CREATED:20251205T151357Z
+LAST-MODIFIED:20251212T164620Z
+DTSTAMP:20251212T164620Z
+DTSTART:20260110T044500Z
+DTEND:20260112T100000Z
+SUMMARY:J: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo 🟤 J between Cre
+ scent St\, Brooklyn and Jamaica Center-Parsons/Archer\, Queens\n\n🟤 J r
+ uns between Broad St and Crescent St\, the last stop.\n🚌 Free J90 shutt
+ le buses make stops between Crescent St and 121 St and connect with the 
+ 🔵 E at Jamaica-Van Wyck.\nTransfer between 🟤 J and 🚌 at Crescent 
+ St\nFor Sutphin Blvd-Archer Av-JFK Airport and Jamaica Center-Parsons/Arch
+ er\, take the 🔵 E .\nTransfer between 🔵 E  and 🚌 at Jamaica-Van W
+ yck ♿\nWhen exiting at Crescent St or Jamaica-Van Wyck\, get a GO ticket
+  to re-enter the subway.\nTravel tips:\nConsider taking the Q56 bus along 
+ Jamaica Ave.\n[airplane icon] For AirTrain JFK\, use the Howard Beach-JFK 
+ Airport 🔵 A station. Transfer at Broadway Junction .\nWhat's happening?
+ \nWe're replacing tracks\n♿ This service change affects one or more ADA 
+ accessible stations and these travel alternatives may not be fully accessi
+ ble. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29148
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29148-1@nyctraincal
+CREATED:20251205T151357Z
+LAST-MODIFIED:20251212T164620Z
+DTSTAMP:20251212T164620Z
+DTSTART:20260117T044500Z
+DTEND:20260119T100000Z
+SUMMARY:J: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo 🟤 J between Cre
+ scent St\, Brooklyn and Jamaica Center-Parsons/Archer\, Queens\n\n🟤 J r
+ uns between Broad St and Crescent St\, the last stop.\n🚌 Free J90 shutt
+ le buses make stops between Crescent St and 121 St and connect with the 
+ 🔵 E at Jamaica-Van Wyck.\nTransfer between 🟤 J and 🚌 at Crescent 
+ St\nFor Sutphin Blvd-Archer Av-JFK Airport and Jamaica Center-Parsons/Arch
+ er\, take the 🔵 E .\nTransfer between 🔵 E  and 🚌 at Jamaica-Van W
+ yck ♿\nWhen exiting at Crescent St or Jamaica-Van Wyck\, get a GO ticket
+  to re-enter the subway.\nTravel tips:\nConsider taking the Q56 bus along 
+ Jamaica Ave.\n[airplane icon] For AirTrain JFK\, use the Howard Beach-JFK 
+ Airport 🔵 A station. Transfer at Broadway Junction .\nWhat's happening?
+ \nWe're replacing tracks\n♿ This service change affects one or more ADA 
+ accessible stations and these travel alternatives may not be fully accessi
+ ble. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29148
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29068@nyctraincal
+CREATED:20251126T195208Z
+LAST-MODIFIED:20251209T192440Z
+DTSTAMP:20251209T192440Z
+DTSTART:20260103T084500Z
+DTEND:20260105T030000Z
+SUMMARY:J\, M: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟤 J🟠 M skips Flushing Av\, Lorimer St and Hewes St\nAll tra
+ ins at Myrtle Av board from the Jamaica Center/Metropolitan Av-bound platf
+ orm\n\nFor service to these stations\, take the 🟤 J or 🟠 M to Delanc
+ ey St-Essex St and transfer to a Jamaica Center-bound 🟤 J or Middle Vil
+ lage-bound 🟠 M.\nFor service from these stations\, take the 🟤 J or 
+ 🟠 M to Myrtle Av and transfer to a Manhattan-bound 🟤 J or 🟠 M.\nW
+ hat's happening?\nStructural maintenance\n♿ This service change affects 
+ one or more ADA accessible stations and these travel alternatives may not 
+ be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29068
+END:VEVENT
+END:VCALENDAR

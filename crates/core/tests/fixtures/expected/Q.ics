@@ -1,0 +1,159 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA Q Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA Q train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28852@nyctraincal
+CREATED:20251114T164037Z
+LAST-MODIFIED:20251205T141704Z
+DTSTAMP:20251205T141704Z
+DTSTART:20251220T104500Z
+DTEND:20251220T230000Z
+SUMMARY:Q: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Coney I
+ sland-bound 🟡 Q skips Avenue U and Neck Rd\n\nFor service to these stat
+ ions\, take the 🟡 Q to Sheepshead Bay and transfer to a Manhattan-bound
+  🟡 Q.\nFor service from these stations\, take the 🟡 Q to Kings Hwy a
+ nd transfer to a Coney Island-bound 🟡 Q.\nWhat's happening?\nTrack main
+ tenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28852
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28850-0@nyctraincal
+CREATED:20251114T163746Z
+LAST-MODIFIED:20251120T202152Z
+DTSTAMP:20251120T202152Z
+DTSTART:20251220T153000Z
+DTEND:20251221T023000Z
+SUMMARY:Q: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟡 Q runs every 10 
+ minutes\n\nWhat's happening?\nWe're making electrical improvements
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28850
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28850-1@nyctraincal
+CREATED:20251114T163746Z
+LAST-MODIFIED:20251120T202152Z
+DTSTAMP:20251120T202152Z
+DTSTART:20251221T153000Z
+DTEND:20251222T004500Z
+SUMMARY:Q: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟡 Q runs every 10 
+ minutes\n\nWhat's happening?\nWe're making electrical improvements
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28850
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28849@nyctraincal
+CREATED:20251114T163548Z
+LAST-MODIFIED:20251215T195915Z
+DTSTAMP:20251215T195915Z
+DTSTART:20251220T044500Z
+DTEND:20251222T100000Z
+SUMMARY:Q: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn and Lower
+  Manhattan\, 96 St-bound 🟡 Q runs via the 🟡 R from DeKalb Av to Cana
+ l St\n\nTrains stop at Jay St-MetroTech\, Court St\, Whitehall St-South Fe
+ rry\, Rector St\, Cortlandt St and City Hall.\nNotes: At Canal St\, uptown
+  🟡 Q stops at the 🟡 R platform during this time.\nThere is no in-sys
+ tem transfer to/from the uptown 🟡 R🟡 W platform at Canal St due to s
+ tairway replacement.\nWhat's happening?\nWe're making electrical improveme
+ nts
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:28849
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28840-0@nyctraincal
+CREATED:20251114T160912Z
+LAST-MODIFIED:20251120T202330Z
+DTSTAMP:20251120T202330Z
+DTSTART:20251216T050100Z
+DTEND:20251216T100000Z
+SUMMARY:Q: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟡 Q runs every 30 
+ minutes between Atlantic Av-Barclays Ctr and Coney Island-Stillwell Av\n\n
+ 🟡 Q service runs in two sections:\n1. Between 96 St and Atlantic Av-Bar
+ clays Ctr (🟠 D 🟡 N🟡 R platform)\n2. Between Atlantic Av-Barclays 
+ Ctr and Coney Island-Stillwell Av\nTransfer at Atlantic Av-Barclays Ctr to
+  continue your trip\nNote: All trains at 7 Av and Prospect Park board from
+  the Coney Island-bound platform.\nWhat's happening?\nWe're replacing trac
+ ks\n♿ This service change affects one or more ADA accessible stations an
+ d these travel alternatives may not be fully accessible. Please contact 51
+ 1 to plan your trip.
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28840
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28840-1@nyctraincal
+CREATED:20251114T160912Z
+LAST-MODIFIED:20251120T202330Z
+DTSTAMP:20251120T202330Z
+DTSTART:20251217T050100Z
+DTEND:20251217T100000Z
+SUMMARY:Q: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟡 Q runs every 30 
+ minutes between Atlantic Av-Barclays Ctr and Coney Island-Stillwell Av\n\n
+ 🟡 Q service runs in two sections:\n1. Between 96 St and Atlantic Av-Bar
+ clays Ctr (🟠 D 🟡 N🟡 R platform)\n2. Between Atlantic Av-Barclays 
+ Ctr and Coney Island-Stillwell Av\nTransfer at Atlantic Av-Barclays Ctr to
+  continue your trip\nNote: All trains at 7 Av and Prospect Park board from
+  the Coney Island-bound platform.\nWhat's happening?\nWe're replacing trac
+ ks\n♿ This service change affects one or more ADA accessible stations an
+ d these travel alternatives may not be fully accessible. Please contact 51
+ 1 to plan your trip.
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28840
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28840-2@nyctraincal
+CREATED:20251114T160912Z
+LAST-MODIFIED:20251120T202330Z
+DTSTAMP:20251120T202330Z
+DTSTART:20251218T050100Z
+DTEND:20251218T100000Z
+SUMMARY:Q: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟡 Q runs every 30 
+ minutes between Atlantic Av-Barclays Ctr and Coney Island-Stillwell Av\n\n
+ 🟡 Q service runs in two sections:\n1. Between 96 St and Atlantic Av-Bar
+ clays Ctr (🟠 D 🟡 N🟡 R platform)\n2. Between Atlantic Av-Barclays 
+ Ctr and Coney Island-Stillwell Av\nTransfer at Atlantic Av-Barclays Ctr to
+  continue your trip\nNote: All trains at 7 Av and Prospect Park board from
+  the Coney Island-bound platform.\nWhat's happening?\nWe're replacing trac
+ ks\n♿ This service change affects one or more ADA accessible stations an
+ d these travel alternatives may not be fully accessible. Please contact 51
+ 1 to plan your trip.
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28840
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28835@nyctraincal
+CREATED:20251114T155424Z
+LAST-MODIFIED:20251120T193906Z
+DTSTAMP:20251120T193906Z
+DTSTART:20251218T144500Z
+DTEND:20251218T200000Z
+SUMMARY:Q: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, no 🟡
+  Q between Brighton Beach and Coney Island-Stillwell Av\n\n🟡 Q runs bet
+ ween 96 St and Brighton Beach\, the last stop.\n🚌 Free B109 shuttle bus
+ es make stops between Brighton Beach and Coney Island.\nTransfer between t
+ rains and 🚌 buses at Brighton Beach or Coney Island ♿ | 🟠 D🟠 F 
+ *🟡 N\nFor direct service between Coney Island and Manhattan/Downtown Br
+ ooklyn\, take the 🟠 D 🟠 F or 🟡 N.\nTransfer at Atlantic Av-Barcla
+ ys Ctr ♿ | 🟠 D🟡 N🟡 Q or 34 St-Herald Sq ♿ | 🟠 D🟠 F🟡 
+ N🟡 Q\nWhen exiting Brighton Beach or Coney Island-Stillwell Av\, get a 
+ GO ticket for re-entry into the subway.\n*The last stop for some Coney Isl
+ and-bound 🟠 F trains is Church Av during this time.\nWhat's happening?\
+ nTrack maintenance\n♿ This service change affects one or more ADA access
+ ible stations and these travel alternatives may not be fully accessible. P
+ lease contact 511 to plan your trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28835
+END:VEVENT
+END:VCALENDAR

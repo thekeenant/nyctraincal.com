@@ -1,0 +1,403 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA 6 Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA 6 train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29164@nyctraincal
+CREATED:20251205T172318Z
+LAST-MODIFIED:20251212T141221Z
+DTSTAMP:20251212T141221Z
+DTSTART:20260106T144500Z
+DTEND:20260106T190000Z
+SUMMARY:6: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 6 service operat
+ es less frequently in the Bronx\nThe last stop for alternate Bronx-bound t
+ rains is 3 Av-138 St\n\nTransfer at 3 Av-138 St to a Westchester Sq-bound 
+ 🟢 6 to continue your trip.\nWhat's happening?\nSignal maintenance\n♿ 
+ If you're on a train terminating at 3 Av-138 St\, an accessible transfer i
+ s available at 125 St ♿ to the next Bronx-bound 🟢 6.
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:29164
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29163@nyctraincal
+CREATED:20251205T172124Z
+LAST-MODIFIED:20251212T141217Z
+DTSTAMP:20251212T141217Z
+DTSTART:20260106T150000Z
+DTEND:20260106T180000Z
+SUMMARY:6\, 6X: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound express 🟢 6X runs local from Parkchester to 3 Av-138 St\n\nWh
+ at's happening?\nSignal maintenance
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29163
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29162@nyctraincal
+CREATED:20251205T172011Z
+LAST-MODIFIED:20251212T141213Z
+DTSTAMP:20251212T141213Z
+DTSTART:20260106T180000Z
+DTEND:20260106T190000Z
+SUMMARY:6\, 6X: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Westch
+ ester Sq-bound express 🟢 6X runs local from 3 Av-138 St to Parkchester\
+ n\nWhat's happening?\nSignal maintenance
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29162
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29161@nyctraincal
+CREATED:20251205T171903Z
+LAST-MODIFIED:20251212T141208Z
+DTSTAMP:20251212T141208Z
+DTSTART:20260106T144500Z
+DTEND:20260106T190000Z
+SUMMARY:6: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, no 
+ 🟢 6 between Westchester Sq and Pelham Bay Park\n\n🟢 6 runs between B
+ rooklyn Bridge-City Hall and Westchester Sq\, the last stop.\n🚌 Free Bx
+ 91 shuttle buses make stops between Westchester Sq and Pelham Bay Park.\nT
+ ransfer between 🟢 6 and 🚌 at Westchester Sq ♿\nWhat's happening?\n
+ Signal maintenance
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29161
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28991@nyctraincal
+CREATED:20251121T173458Z
+LAST-MODIFIED:20251126T192948Z
+DTSTAMP:20251126T192948Z
+DTSTART:20251224T180000Z
+DTEND:20251224T203000Z
+SUMMARY:6\, 6X: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Pelham
+  Bay Park-bound express 🟢 6X runs local from 3 Av-138 St to Parkchester
+ \n\nWhat's happening?\nSignal maintenance
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28991
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28990@nyctraincal
+CREATED:20251121T173335Z
+LAST-MODIFIED:20251126T192945Z
+DTSTAMP:20251126T192945Z
+DTSTART:20251224T150000Z
+DTEND:20251224T180000Z
+SUMMARY:6\, 6X: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound express 🟢 6X runs local from Parkchester to 3 Av-138 St\n\nWh
+ at's happening?\nSignal maintenance
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28990
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28989@nyctraincal
+CREATED:20251121T173259Z
+LAST-MODIFIED:20251126T192951Z
+DTSTAMP:20251126T192951Z
+DTSTART:20251224T144500Z
+DTEND:20251224T203000Z
+SUMMARY:6: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 6 service operat
+ es less frequently in the Bronx\nThe last stop for alternate Bronx-bound t
+ rains is 3 Av-138 St\n\nTransfer at 3 Av-138 St to a Pelham Bay Park-bound
+  🟢 6 to continue your trip.\nWhat's happening?\nSignal maintenance\n♿
+  If you're on a train terminating at 3 Av-138 St\, an accessible transfer 
+ is available at 125 St ♿ to the next Pelham Bay Park-bound 🟢 6.
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28989
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28984@nyctraincal
+CREATED:20251121T172321Z
+LAST-MODIFIED:20251126T193204Z
+DTSTAMP:20251126T193204Z
+DTSTART:20251227T050100Z
+DTEND:20251229T100000Z
+SUMMARY:6: Planned - Extra Transfer
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 6 service operat
+ es in two sections:\n1. Between Brooklyn Bridge-City Hall and 125 St\n2. B
+ etween 125 St and Pelham Bay Park\n\nTransfer at 125 St ♿ to continue yo
+ ur trip.\nNote: Trains in Manhattan operate to/from 149 St-Grand Concourse
+  🟢 4 station\, skipping 138 St-Grand Concourse uptown.\nTrains run ever
+ y 8 minutes (days/evenings) in Manhattan\, and every 12 minutes (days/even
+ ings) between Pelham Bay Park and 125 St.\nWhat's happening?\nWe're making
+  electrical improvements
+CATEGORIES:Planned - Extra Transfer
+X-MTA-ALERT-ID:lmm:planned_work:28984
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28983@nyctraincal
+CREATED:20251121T172158Z
+LAST-MODIFIED:20251126T193157Z
+DTSTAMP:20251126T193157Z
+DTSTART:20251227T044500Z
+DTEND:20251229T100000Z
+SUMMARY:6: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 6 skips Longwood Av\, E 149 St\, E 143 St\, Cypress Av and 
+ Brook Av\nAll trains board from the uptown platform at 3 Av-138 St\n\nFor 
+ service to these stations\, take the 🟢 6 to 3 Av-138 St and transfer to
+  a Pelham Bay Park-bound 🟢 6.\nFor service from these stations\, take t
+ he 🟢 6 to Hunts Point Av ♿ and transfer to a Manhattan-bound 🟢 6.\
+ nWhat's happening?\nWe're making electrical improvements\n♿ This service
+  change affects one or more ADA accessible stations and these travel alter
+ natives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28983
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28974-0@nyctraincal
+CREATED:20251121T165645Z
+LAST-MODIFIED:20251126T193318Z
+DTSTAMP:20251126T193318Z
+DTSTART:20251230T044500Z
+DTEND:20251230T100000Z
+SUMMARY:6: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 6 skips Longwood Av\, E 149 St\, E 143 St\, Cypress Av and 
+ Brook Av\n\nFor service to these stations\, take the 🟢 6 to 3 Av-138 St
+  and transfer to a Pelham Bay Park-bound 🟢 6.\nFor service from these s
+ tations\, take the 🟢 6 to Hunts Point Av ♿ and transfer to a Manhatta
+ n-bound 🟢 6.\nWhat's happening?\nStructural maintenance\n♿ This servi
+ ce change affects one or more ADA accessible stations and these travel alt
+ ernatives may not be fully accessible. Please contact 511 to plan your tri
+ p.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28974
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28974-1@nyctraincal
+CREATED:20251121T165645Z
+LAST-MODIFIED:20251126T193318Z
+DTSTAMP:20251126T193318Z
+DTSTART:20251231T044500Z
+DTEND:20251231T100000Z
+SUMMARY:6: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 6 skips Longwood Av\, E 149 St\, E 143 St\, Cypress Av and 
+ Brook Av\n\nFor service to these stations\, take the 🟢 6 to 3 Av-138 St
+  and transfer to a Pelham Bay Park-bound 🟢 6.\nFor service from these s
+ tations\, take the 🟢 6 to Hunts Point Av ♿ and transfer to a Manhatta
+ n-bound 🟢 6.\nWhat's happening?\nStructural maintenance\n♿ This servi
+ ce change affects one or more ADA accessible stations and these travel alt
+ ernatives may not be fully accessible. Please contact 511 to plan your tri
+ p.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28974
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28875@nyctraincal
+CREATED:20251117T162436Z
+LAST-MODIFIED:20251120T195853Z
+DTSTAMP:20251120T195853Z
+DTSTART:20251220T083000Z
+DTEND:20251222T030000Z
+SUMMARY:6: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, no 
+ 🟢 6 between Parkchester and Pelham Bay Park\n\n🟢 6 trains run betwee
+ n Brooklyn Bridge-City Hall and Parkchester\, the last stop (every 8 minut
+ es days/evenings).\n🚌 Free shuttle buses make stops between Parkchester
+  and Pelham Bay Park.\nTransfer between 🟢 6 trains and 🚌 buses at Pa
+ rkchester.\nWhat's happening?\nWe're replacing tracks\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28875
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28765-0@nyctraincal
+CREATED:20251110T133152Z
+LAST-MODIFIED:20251215T191247Z
+DTSTAMP:20251215T191247Z
+DTSTART:20251217T180000Z
+DTEND:20251217T203000Z
+SUMMARY:6\, 6X: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Pelham
+  Bay Park-bound express 🟢 6X runs local from 3 Av-138 St to Parkchester
+ \n\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28765
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28765-1@nyctraincal
+CREATED:20251110T133152Z
+LAST-MODIFIED:20251215T191247Z
+DTSTAMP:20251215T191247Z
+DTSTART:20251218T180000Z
+DTEND:20251218T203000Z
+SUMMARY:6\, 6X: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Pelham
+  Bay Park-bound express 🟢 6X runs local from 3 Av-138 St to Parkchester
+ \n\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28765
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28765-2@nyctraincal
+CREATED:20251110T133152Z
+LAST-MODIFIED:20251215T191247Z
+DTSTAMP:20251215T191247Z
+DTSTART:20251219T180000Z
+DTEND:20251219T203000Z
+SUMMARY:6\, 6X: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Pelham
+  Bay Park-bound express 🟢 6X runs local from 3 Av-138 St to Parkchester
+ \n\nWhat's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28765
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28764-0@nyctraincal
+CREATED:20251110T132849Z
+LAST-MODIFIED:20251215T191221Z
+DTSTAMP:20251215T191221Z
+DTSTART:20251217T144500Z
+DTEND:20251217T203000Z
+SUMMARY:6: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 6 skips Buhre Av\, Middletown Rd\, Westchester Sq-E Tremont
+  Av\, Zerega Av and Castle Hill Av\n\nFor service to these stations\, take
+  the 🟢 6 to Parkchester and transfer to a Pelham Bay Park-bound 🟢 6.
+ \nFor service from these stations\, take the 🟢 6 to Pelham Bay Park and
+  transfer to a Manhattan-bound 🟢 6.\nWhat's happening?\nWe're replacing
+  tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28764
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28764-1@nyctraincal
+CREATED:20251110T132849Z
+LAST-MODIFIED:20251215T191221Z
+DTSTAMP:20251215T191221Z
+DTSTART:20251218T144500Z
+DTEND:20251218T203000Z
+SUMMARY:6: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 6 skips Buhre Av\, Middletown Rd\, Westchester Sq-E Tremont
+  Av\, Zerega Av and Castle Hill Av\n\nFor service to these stations\, take
+  the 🟢 6 to Parkchester and transfer to a Pelham Bay Park-bound 🟢 6.
+ \nFor service from these stations\, take the 🟢 6 to Pelham Bay Park and
+  transfer to a Manhattan-bound 🟢 6.\nWhat's happening?\nWe're replacing
+  tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28764
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28764-2@nyctraincal
+CREATED:20251110T132849Z
+LAST-MODIFIED:20251215T191221Z
+DTSTAMP:20251215T191221Z
+DTSTART:20251219T144500Z
+DTEND:20251219T203000Z
+SUMMARY:6: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound 🟢 6 skips Buhre Av\, Middletown Rd\, Westchester Sq-E Tremont
+  Av\, Zerega Av and Castle Hill Av\n\nFor service to these stations\, take
+  the 🟢 6 to Parkchester and transfer to a Pelham Bay Park-bound 🟢 6.
+ \nFor service from these stations\, take the 🟢 6 to Pelham Bay Park and
+  transfer to a Manhattan-bound 🟢 6.\nWhat's happening?\nWe're replacing
+  tracks
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28764
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28763-0@nyctraincal
+CREATED:20251110T132737Z
+LAST-MODIFIED:20251215T191152Z
+DTSTAMP:20251215T191152Z
+DTSTART:20251217T144500Z
+DTEND:20251217T203000Z
+SUMMARY:6: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 6 service operat
+ es less frequently in the Bronx\nThe last stop for alternate Bronx-bound t
+ rains is 3 Av-138 St\n\nTransfer at 3 Av-138 St to a Pelham Bay Park-bound
+  🟢 6 to continue your trip.\nWhat's happening?\nWe're replacing tracks\
+ n♿ If you're on a train terminating at 3 Av-138 St\, an accessible trans
+ fer is available at 125 St ♿ to the next Pelham Bay Park-bound 🟢 6.
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28763
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28763-1@nyctraincal
+CREATED:20251110T132737Z
+LAST-MODIFIED:20251215T191152Z
+DTSTAMP:20251215T191152Z
+DTSTART:20251218T144500Z
+DTEND:20251218T203000Z
+SUMMARY:6: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 6 service operat
+ es less frequently in the Bronx\nThe last stop for alternate Bronx-bound t
+ rains is 3 Av-138 St\n\nTransfer at 3 Av-138 St to a Pelham Bay Park-bound
+  🟢 6 to continue your trip.\nWhat's happening?\nWe're replacing tracks\
+ n♿ If you're on a train terminating at 3 Av-138 St\, an accessible trans
+ fer is available at 125 St ♿ to the next Pelham Bay Park-bound 🟢 6.
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28763
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28763-2@nyctraincal
+CREATED:20251110T132737Z
+LAST-MODIFIED:20251215T191152Z
+DTSTAMP:20251215T191152Z
+DTSTART:20251219T144500Z
+DTEND:20251219T203000Z
+SUMMARY:6: Reduced Service
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\n🟢 6 service operat
+ es less frequently in the Bronx\nThe last stop for alternate Bronx-bound t
+ rains is 3 Av-138 St\n\nTransfer at 3 Av-138 St to a Pelham Bay Park-bound
+  🟢 6 to continue your trip.\nWhat's happening?\nWe're replacing tracks\
+ n♿ If you're on a train terminating at 3 Av-138 St\, an accessible trans
+ fer is available at 125 St ♿ to the next Pelham Bay Park-bound 🟢 6.
+CATEGORIES:Reduced Service
+X-MTA-ALERT-ID:lmm:planned_work:28763
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28598-0@nyctraincal
+CREATED:20251031T191330Z
+LAST-MODIFIED:20251215T191312Z
+DTSTAMP:20251215T191312Z
+DTSTART:20251217T150000Z
+DTEND:20251217T180000Z
+SUMMARY:6\, 6X: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound express 🟢 6X runs local from Parkchester to 3 Av-138 St\n\nWh
+ at's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28598
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28598-1@nyctraincal
+CREATED:20251031T191330Z
+LAST-MODIFIED:20251215T191312Z
+DTSTAMP:20251215T191312Z
+DTSTART:20251218T150000Z
+DTEND:20251218T180000Z
+SUMMARY:6\, 6X: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound express 🟢 6X runs local from Parkchester to 3 Av-138 St\n\nWh
+ at's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28598
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28598-2@nyctraincal
+CREATED:20251031T191330Z
+LAST-MODIFIED:20251215T191312Z
+DTSTAMP:20251215T191312Z
+DTSTART:20251219T150000Z
+DTEND:20251219T180000Z
+SUMMARY:6\, 6X: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, Manhat
+ tan-bound express 🟢 6X runs local from Parkchester to 3 Av-138 St\n\nWh
+ at's happening?\nWe're replacing tracks
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:28598
+END:VEVENT
+END:VCALENDAR

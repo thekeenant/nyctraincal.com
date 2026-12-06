@@ -1,0 +1,128 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA G Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA G train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29339@nyctraincal
+CREATED:20251215T154119Z
+LAST-MODIFIED:20251215T155503Z
+DTSTAMP:20251215T155503Z
+DTSTART:20251217T024500Z
+DTEND:20251217T100000Z
+SUMMARY:F\, G: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟠 F and Court Sq-bound 🍏 G skip Fort Hamilton Pkwy\, 15 St-
+ Prospect Park and 4 Av-9 St\n\nFor service to these stations\, take the 
+ 🟠 F or 🍏 G to 7 Av or Smith-9 Sts and transfer to a Coney Island-bou
+ nd 🟠 F or Church Av-bound 🍏 G.\nFor service from these stations\, ta
+ ke the 🟠 F or 🍏 G to 7 Av or Church Av and transfer to a Manhattan-b
+ ound 🟠 F or Court Sq-bound 🍏 G.\nTravel tip:\nFrom 15 St-Prospect Pa
+ rk or Fort Hamilton Pkwy\, consider the B68 bus on Prospect Park Southwest
+ .\nWhat's happening?\nUrgent maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29339
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29071-0@nyctraincal
+CREATED:20251126T201455Z
+LAST-MODIFIED:20251215T195437Z
+DTSTAMP:20251215T195437Z
+DTSTART:20260103T023000Z
+DTEND:20260105T100000Z
+SUMMARY:G: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, no 🍏
+  G between Bedford-Nostrand Avs and Church Av\n\n🍏 G runs between Court
+  Sq and Bedford-Nostrand Avs\, the last stop.\n🚌 Free B93 shuttle buses
+  make stops between Bedford-Nostrand Avs and Hoyt-Schermerhorn Sts and con
+ nect with 🟠 F at Jay St-MetroTech.\nFor service between Bergen St and C
+ hurch Av\, take the 🟠 F.\nTransfer between 🍏 G and 🚌 buses at Bed
+ ford-Nostrand Avs\nTransfer between 🚌 buses and 🟠 F at Jay St-MetroT
+ ech ♿\nWhat's happening?\nWe're modernizing signals\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29071
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29071-1@nyctraincal
+CREATED:20251126T201455Z
+LAST-MODIFIED:20251215T195437Z
+DTSTAMP:20251215T195437Z
+DTSTART:20260110T023000Z
+DTEND:20260112T100000Z
+SUMMARY:G: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, no 🍏
+  G between Bedford-Nostrand Avs and Church Av\n\n🍏 G runs between Court
+  Sq and Bedford-Nostrand Avs\, the last stop.\n🚌 Free B93 shuttle buses
+  make stops between Bedford-Nostrand Avs and Hoyt-Schermerhorn Sts and con
+ nect with 🟠 F at Jay St-MetroTech.\nFor service between Bergen St and C
+ hurch Av\, take the 🟠 F.\nTransfer between 🍏 G and 🚌 buses at Bed
+ ford-Nostrand Avs\nTransfer between 🚌 buses and 🟠 F at Jay St-MetroT
+ ech ♿\nWhat's happening?\nWe're modernizing signals\n♿ This service ch
+ ange affects one or more ADA accessible stations and these travel alternat
+ ives may not be fully accessible. Please contact 511 to plan your trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29071
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28830-0@nyctraincal
+CREATED:20251114T152650Z
+LAST-MODIFIED:20251205T171154Z
+DTSTAMP:20251205T171154Z
+DTSTART:20251218T024500Z
+DTEND:20251218T100000Z
+SUMMARY:G: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo 🍏 G between Bed
+ ford-Nostrand Avs and Court Sq\n\n🍏 G runs between Church Av and Bedfor
+ d-Nostrand Avs\, the last stop.\n🚌 Free B98 shuttle buses make stops be
+ tween Bedford-Nostrand Avs and Court Sq.\nTransfer between 🍏 G and 🚌
+  at Bedford-Nostrand Avs.\nWhat's happening?\nTrack maintenance\n♿ This 
+ service change affects one or more ADA accessible stations and these trave
+ l alternatives may not be fully accessible. Please contact 511 to plan you
+ r trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28830
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28830-1@nyctraincal
+CREATED:20251114T152650Z
+LAST-MODIFIED:20251205T171154Z
+DTSTAMP:20251205T171154Z
+DTSTART:20251219T024500Z
+DTEND:20251219T100000Z
+SUMMARY:G: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo 🍏 G between Bed
+ ford-Nostrand Avs and Court Sq\n\n🍏 G runs between Church Av and Bedfor
+ d-Nostrand Avs\, the last stop.\n🚌 Free B98 shuttle buses make stops be
+ tween Bedford-Nostrand Avs and Court Sq.\nTransfer between 🍏 G and 🚌
+  at Bedford-Nostrand Avs.\nWhat's happening?\nTrack maintenance\n♿ This 
+ service change affects one or more ADA accessible stations and these trave
+ l alternatives may not be fully accessible. Please contact 511 to plan you
+ r trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28830
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28727@nyctraincal
+CREATED:20251107T170455Z
+LAST-MODIFIED:20251215T124500Z
+DTSTAMP:20251215T124500Z
+DTSTART:20251220T024500Z
+DTEND:20251222T100000Z
+SUMMARY:G: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nNo 🍏 G between Bed
+ ford-Nostrand Avs and Court Sq\n\n🍏 G runs between Church Av and Bedfor
+ d-Nostrand Avs\, the last stop.\n🚌 Free B98 shuttle buses make stops be
+ tween Bedford-Nostrand Avs and Court Sq.\nTransfer between 🍏 G and 🚌
+  at Bedford-Nostrand Avs.\nWhat's happening?\nWe're modernizing signals\n
+ ♿ This service change affects one or more ADA accessible stations and th
+ ese travel alternatives may not be fully accessible. Please contact 511 to
+  plan your trip.
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28727
+END:VEVENT
+END:VCALENDAR

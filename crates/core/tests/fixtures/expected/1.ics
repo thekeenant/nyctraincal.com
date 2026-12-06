@@ -1,0 +1,159 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA 1 Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA 1 train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29179@nyctraincal
+CREATED:20251208T134705Z
+LAST-MODIFIED:20251212T140957Z
+DTSTAMP:20251212T140957Z
+DTSTART:20260108T144500Z
+DTEND:20260108T190000Z
+SUMMARY:1: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, no 
+ 🔴 1 at Van Cortlandt Park-242 St\n\n🔴 1 runs between South Ferry and
+  238 St\, the last stop.\nTake the Bx9 bus instead. Transfer at 238 St.\nI
+ f you’re making another bus connection during your trip\, please ask for
+  a GO ticket from the station agent at 238 St.\nWhat's happening?\nSignal 
+ maintenance
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:29179
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29090@nyctraincal
+CREATED:20251201T151323Z
+LAST-MODIFIED:20251204T194409Z
+DTSTAMP:20251204T194409Z
+DTSTART:20251220T024500Z
+DTEND:20251222T100000Z
+SUMMARY:1: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ uptown 🔴 1 skips 103 St\, 110 St\, 116 St\, 125 St and 137 St\n\nFor se
+ rvice to these stations\, take the 🔴 1 to 168 St-Washington Hts and tra
+ nsfer to a downtown 🔴 1.\nFor service from these stations\, take the 
+ 🔴 1 to 96 St and transfer to an uptown 🔴 1.\nTravel tip:\nTransfer b
+ etween uptown and downtown trains with Unlimited Ride MetroCard or fare-ca
+ pped OMNY at 145 St.\nWhat's happening?\nWe're making electrical improveme
+ nts
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29090
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29033-0@nyctraincal
+CREATED:20251124T170640Z
+LAST-MODIFIED:20251126T192835Z
+DTSTAMP:20251126T192835Z
+DTSTART:20251223T144500Z
+DTEND:20251223T203000Z
+SUMMARY:1: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ uptown 🔴 1 skips 103 St\, Cathedral Pkwy (110 St)\, 116 St-Columbia Uni
+ versity and 125 St\n\nFor service to these stations\, take the 🔴 1 to 1
+ 68 St-Washington Hts and transfer to a downtown 🔴 1.\nFor service from 
+ these stations\, take the 🔴 1 to 96 St and transfer to an uptown 🔴 1
+ .\nTravel tip:\nTransfer between uptown and downtown trains with Unlimited
+  Ride MetroCard or fare-capped OMNY at 137 St-City College.\nWhat's happen
+ ing?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29033
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29033-1@nyctraincal
+CREATED:20251124T170640Z
+LAST-MODIFIED:20251126T192835Z
+DTSTAMP:20251126T192835Z
+DTSTART:20251224T144500Z
+DTEND:20251224T203000Z
+SUMMARY:1: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan\, 
+ uptown 🔴 1 skips 103 St\, Cathedral Pkwy (110 St)\, 116 St-Columbia Uni
+ versity and 125 St\n\nFor service to these stations\, take the 🔴 1 to 1
+ 68 St-Washington Hts and transfer to a downtown 🔴 1.\nFor service from 
+ these stations\, take the 🔴 1 to 96 St and transfer to an uptown 🔴 1
+ .\nTravel tip:\nTransfer between uptown and downtown trains with Unlimited
+  Ride MetroCard or fare-capped OMNY at 137 St-City College.\nWhat's happen
+ ing?\nTrack maintenance
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:29033
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28977-0@nyctraincal
+CREATED:20251121T170333Z
+LAST-MODIFIED:20251126T193246Z
+DTSTAMP:20251126T193246Z
+DTSTART:20251230T051500Z
+DTEND:20251230T100000Z
+SUMMARY:1: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔴 1 skips 79 St and 86 St\n\nFor service to these stations\, take the 
+ 🔴 1 to 96 St and transfer to a downtown local train.\nFor service from 
+ these stations\, take a downtown train to 72 St and transfer to an uptown 
+ 🔴 1.\nWhat's happening?\nWe're making accessibility improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28977
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28977-1@nyctraincal
+CREATED:20251121T170333Z
+LAST-MODIFIED:20251126T193246Z
+DTSTAMP:20251126T193246Z
+DTSTART:20251231T051500Z
+DTEND:20251231T100000Z
+SUMMARY:1: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Manhattan\, uptown
+  🔴 1 skips 79 St and 86 St\n\nFor service to these stations\, take the 
+ 🔴 1 to 96 St and transfer to a downtown local train.\nFor service from 
+ these stations\, take a downtown train to 72 St and transfer to an uptown 
+ 🔴 1.\nWhat's happening?\nWe're making accessibility improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28977
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28862-0@nyctraincal
+CREATED:20251114T175528Z
+LAST-MODIFIED:20251120T200608Z
+DTSTAMP:20251120T200608Z
+DTSTART:20251217T144500Z
+DTEND:20251217T203000Z
+SUMMARY:1: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan an
+ d the Bronx\, uptown 🔴 1 skips 207 St\, 215 St\, Marble Hill-225 St\, 2
+ 31 St and 238 St\n\nFor service to these stations\, take the 🔴 1 to Van
+  Cortlandt Park-242 St and transfer to a downtown 🔴 1.\nFor service fro
+ m 207 St and 215 St\, take the 🔴 1 to Dyckman St and transfer to an upt
+ own 🔴 1.\nFor service from Marble Hill-225 St\, 231 St and 238 St\, tak
+ e the Bx9 bus.\nTravel tip:\nFor 207 St and 215 St\, consider the nearby 2
+ 07 St 🔵 A station via transfer at 168 St.\nWhat's happening?\nTrack mai
+ ntenance\n♿ This service change affects one or more ADA accessible stati
+ ons and these travel alternatives may not be fully accessible. Please cont
+ act 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28862
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28862-1@nyctraincal
+CREATED:20251114T175528Z
+LAST-MODIFIED:20251120T200608Z
+DTSTAMP:20251120T200608Z
+DTSTART:20251218T144500Z
+DTEND:20251218T203000Z
+SUMMARY:1: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Upper Manhattan an
+ d the Bronx\, uptown 🔴 1 skips 207 St\, 215 St\, Marble Hill-225 St\, 2
+ 31 St and 238 St\n\nFor service to these stations\, take the 🔴 1 to Van
+  Cortlandt Park-242 St and transfer to a downtown 🔴 1.\nFor service fro
+ m 207 St and 215 St\, take the 🔴 1 to Dyckman St and transfer to an upt
+ own 🔴 1.\nFor service from Marble Hill-225 St\, 231 St and 238 St\, tak
+ e the Bx9 bus.\nTravel tip:\nFor 207 St and 215 St\, consider the nearby 2
+ 07 St 🔵 A station via transfer at 168 St.\nWhat's happening?\nTrack mai
+ ntenance\n♿ This service change affects one or more ADA accessible stati
+ ons and these travel alternatives may not be fully accessible. Please cont
+ act 511 to plan your trip.
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28862
+END:VEVENT
+END:VCALENDAR

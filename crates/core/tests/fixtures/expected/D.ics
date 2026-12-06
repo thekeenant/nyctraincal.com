@@ -1,0 +1,197 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//NYC TRAIN CAL//MTA Subway Alerts//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:MTA D Train Alerts
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Real-time alerts and planned service changes for MTA D train
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29209@nyctraincal
+CREATED:20251210T142645Z
+LAST-MODIFIED:20251212T142110Z
+DTSTAMP:20251212T142110Z
+DTSTART:20260110T084500Z
+DTEND:20260112T030000Z
+SUMMARY:D: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Coney I
+ sland-bound 🟠 D runs via the 🟡 N from 36 St to Stillwell Av\n\nTrain
+ s stop at 62 St/New Utrecht Av.\nFor service to 9 Av\, Fort Hamilton Pkwy\
+ , 50 St and 55 St\, take the 🟠 D to 62 St/New Utrecht Av and transfer t
+ o a Manhattan-bound 🟠 D.\nFor service to 71 St\, 79 St\, 18 Av\, 20 Av\
+ , Bay Pkwy\, 25 Av and Bay 50 St \, take the 🟠 D  to Coney Island-Still
+ well Av  and transfer to a Manhattan-bound 🟠 D.\nFor service from these
+  stations\, take the 🟠 D to 62 St/New Utrecht Av ♿ or 36 St and trans
+ fer to a Coney Island-bound 🟠 D or 🟡 N.\nWhat's happening?\nTrack ma
+ intenance\n♿ This service change affects one or more ADA accessible stat
+ ions and these travel alternatives may not be fully accessible. Please con
+ tact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:29209
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29151-0@nyctraincal
+CREATED:20251205T152702Z
+LAST-MODIFIED:20251212T143234Z
+DTSTAMP:20251212T143234Z
+DTSTART:20260110T113000Z
+DTEND:20260111T053000Z
+SUMMARY:D: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, 🟠 D 
+ runs local in both directions between DeKalb Av and 36 St\n\nSchedule remi
+ nder: Late night 🟠 D also runs local between these stations.\nWhat's ha
+ ppening?\nStreet construction
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29151
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29151-1@nyctraincal
+CREATED:20251205T152702Z
+LAST-MODIFIED:20251212T143234Z
+DTSTAMP:20251212T143234Z
+DTSTART:20260111T110000Z
+DTEND:20260112T051500Z
+SUMMARY:D: Planned - Express to Local
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, 🟠 D 
+ runs local in both directions between DeKalb Av and 36 St\n\nSchedule remi
+ nder: Late night 🟠 D also runs local between these stations.\nWhat's ha
+ ppening?\nStreet construction
+CATEGORIES:Planned - Express to Local
+X-MTA-ALERT-ID:lmm:planned_work:29151
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:29069@nyctraincal
+CREATED:20251126T195347Z
+LAST-MODIFIED:20251209T192420Z
+DTSTAMP:20251209T192420Z
+DTSTART:20260103T044500Z
+DTEND:20260105T100000Z
+SUMMARY:D: Planned - Reroute
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Coney I
+ sland-bound 🟠 D runs via the 🟡 N from 36 St to Stillwell Av\n\nTrain
+ s stop at 62 St/New Utrecht Av.\nFor service to 9 Av\, Fort Hamilton Pkwy\
+ , 50 St and 55 St\, take the 🟠 D to 62 St/New Utrecht Av and transfer t
+ o a Manhattan-bound 🟠 D.\nFor service to 71 St\, 79 St\, 18 Av\, 20 Av\
+ , Bay Pkwy\, 25 Av and Bay 50 St \, take the 🟠 D  to Coney Island-Still
+ well Av  and transfer to a Manhattan-bound 🟠 D.\nFor service from these
+  stations\, take the 🟠 D to 62 St/New Utrecht Av ♿ or 36 St and trans
+ fer to a Coney Island-bound 🟠 D or 🟡 N.\nWhat's happening?\nTrack ma
+ intenance\n♿ This service change affects one or more ADA accessible stat
+ ions and these travel alternatives may not be fully accessible. Please con
+ tact 511 to plan your trip.
+CATEGORIES:Planned - Reroute
+X-MTA-ALERT-ID:lmm:planned_work:29069
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28970-0@nyctraincal
+CREATED:20251121T164134Z
+LAST-MODIFIED:20251126T193423Z
+DTSTAMP:20251126T193423Z
+DTSTART:20251223T044500Z
+DTEND:20251223T100000Z
+SUMMARY:D: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, no 
+ 🟠 D at Norwood-205 St\n\n🟠 D runs between Coney Island-Stillwell Av 
+ and Bedford Park Blvd\, the last stop.\n🚌 Free shuttle buses run betwee
+ n Bedford Park Blvd and Norwood-205 St.\nTransfer between 🟠 D and 🚌 
+ at Bedford Park Blvd.\nWhat's happening?\nTrack maintenance
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28970
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28970-1@nyctraincal
+CREATED:20251121T164134Z
+LAST-MODIFIED:20251126T193423Z
+DTSTAMP:20251126T193423Z
+DTSTART:20251224T044500Z
+DTEND:20251224T100000Z
+SUMMARY:D: Planned - Part Suspended
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, no 
+ 🟠 D at Norwood-205 St\n\n🟠 D runs between Coney Island-Stillwell Av 
+ and Bedford Park Blvd\, the last stop.\n🚌 Free shuttle buses run betwee
+ n Bedford Park Blvd and Norwood-205 St.\nTransfer between 🟠 D and 🚌 
+ at Bedford Park Blvd.\nWhat's happening?\nTrack maintenance
+CATEGORIES:Planned - Part Suspended
+X-MTA-ALERT-ID:lmm:planned_work:28970
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28845-0@nyctraincal
+CREATED:20251114T162655Z
+LAST-MODIFIED:20251120T202243Z
+DTSTAMP:20251120T202243Z
+DTSTART:20251220T044500Z
+DTEND:20251220T113000Z
+SUMMARY:D: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟠 D local runs express from 36 St to Atlantic Av-Barclays Ctr 
+ and skips DeKalb Av\n\nFor service to 25 St\, Prospect Av\, 4 Av-9 St and 
+ Union St\, take the 🟠 D to Atlantic Av-Barclays Ctr and transfer to a l
+ ocal Coney Island-bound 🟠 D or 🟡 N.\nFor service from these stations
+ \, take the 🟠 D or 🟡 N to 36 St and transfer to a Manhattan-bound 
+ 🟠 D.\nFor DeKalb Av\, take the 🟡 Q. Transfer at Atlantic Av-Barclays
+  Ctr ♿ or 34 St-Herald Sq ♿.\nSchedule reminder: 🟠 D runs express i
+ n Brooklyn days and evenings.\nWhat's happening?\nWe're making electrical 
+ improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28845
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28845-1@nyctraincal
+CREATED:20251114T162655Z
+LAST-MODIFIED:20251120T202243Z
+DTSTAMP:20251120T202243Z
+DTSTART:20251221T040000Z
+DTEND:20251221T110000Z
+SUMMARY:D: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟠 D local runs express from 36 St to Atlantic Av-Barclays Ctr 
+ and skips DeKalb Av\n\nFor service to 25 St\, Prospect Av\, 4 Av-9 St and 
+ Union St\, take the 🟠 D to Atlantic Av-Barclays Ctr and transfer to a l
+ ocal Coney Island-bound 🟠 D or 🟡 N.\nFor service from these stations
+ \, take the 🟠 D or 🟡 N to 36 St and transfer to a Manhattan-bound 
+ 🟠 D.\nFor DeKalb Av\, take the 🟡 Q. Transfer at Atlantic Av-Barclays
+  Ctr ♿ or 34 St-Herald Sq ♿.\nSchedule reminder: 🟠 D runs express i
+ n Brooklyn days and evenings.\nWhat's happening?\nWe're making electrical 
+ improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28845
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28845-2@nyctraincal
+CREATED:20251114T162655Z
+LAST-MODIFIED:20251120T202243Z
+DTSTAMP:20251120T202243Z
+DTSTART:20251222T034500Z
+DTEND:20251222T100000Z
+SUMMARY:D: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn Brooklyn\, Manhatt
+ an-bound 🟠 D local runs express from 36 St to Atlantic Av-Barclays Ctr 
+ and skips DeKalb Av\n\nFor service to 25 St\, Prospect Av\, 4 Av-9 St and 
+ Union St\, take the 🟠 D to Atlantic Av-Barclays Ctr and transfer to a l
+ ocal Coney Island-bound 🟠 D or 🟡 N.\nFor service from these stations
+ \, take the 🟠 D or 🟡 N to 36 St and transfer to a Manhattan-bound 
+ 🟠 D.\nFor DeKalb Av\, take the 🟡 Q. Transfer at Atlantic Av-Barclays
+  Ctr ♿ or 34 St-Herald Sq ♿.\nSchedule reminder: 🟠 D runs express i
+ n Brooklyn days and evenings.\nWhat's happening?\nWe're making electrical 
+ improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28845
+END:VEVENT
+BEGIN:VEVENT
+UID:mta-alert-lmm:planned_work:28831@nyctraincal
+CREATED:20251114T152911Z
+LAST-MODIFIED:20251212T125940Z
+DTSTAMP:20251212T125940Z
+DTSTART:20251220T024500Z
+DTEND:20251222T100000Z
+SUMMARY:D: Planned - Stops Skipped
+DESCRIPTION:Subscribed via https://nyctraincal.com\n\nIn the Bronx\, uptown
+  🟠 D skips 170 St and 174-175 Sts\nAll trains at Tremont Av board from 
+ the Manhattan-bound platform\n\nFor service to these stations\, take the 
+ 🟠 D to Tremont Av and transfer to a downtown 🟠 D.\nFor service from 
+ these stations\, take the 🟠 D to 167 St and transfer to an uptown 🟠 
+ D.\nWhat's happening?\nWe're making accessibility improvements
+CATEGORIES:Planned - Stops Skipped
+X-MTA-ALERT-ID:lmm:planned_work:28831
+END:VEVENT
+END:VCALENDAR
