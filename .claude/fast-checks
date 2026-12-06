@@ -1,0 +1,16 @@
+# Fast checks the Stop hook runs (read by .claude/hooks/fast-checks.sh).
+# Each line: <glob> <command>. The command runs once, from the repo root,
+# when any file changed on this branch (or uncommitted) matches the glob.
+# Keep these fast: format, lint, the unit and golden tests. CI runs the
+# Worker build too.
+**/*.sh shellcheck -x $(git ls-files '*.sh')
+**/*.rs cargo fmt --all --check
+**/*.rs cargo clippy --workspace --all-targets --quiet -- -D warnings
+**/Cargo.toml cargo clippy --workspace --all-targets --quiet -- -D warnings
+**/*.rs cargo test --workspace --quiet
+crates/core/tests/fixtures/** cargo test -p nyctraincal-core --quiet
+crates/core/proto/** cargo test --workspace --quiet
+crates/worker/** cargo clippy -p nyctraincal-worker --target wasm32-unknown-unknown --quiet -- -D warnings
+crates/core/** cargo clippy -p nyctraincal-worker --target wasm32-unknown-unknown --quiet -- -D warnings
+web/** scripts/dev/check-conventions.sh
+docs/** scripts/dev/check-conventions.sh

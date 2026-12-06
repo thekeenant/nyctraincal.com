@@ -1,0 +1,28 @@
+# name	color	description (tab separated)
+bug	d73a4a	Kind: something is broken.
+enhancement	a2eeef	Kind: new user-facing behavior.
+task	0075ca	Kind: a piece of work with a clear outcome.
+P0	b60205	Drop everything. Bugs: fixed within a day.
+P1	d93f0b	Next. Bugs: within a week. Features: this month.
+P2	fbca04	Normal backlog, not committed.
+P3	c5def5	Nice to have, not committed.
+S0	5c0011	Down for everyone, or wrong alerts on every calendar.
+S1	b60205	A line or a calendar app broken, or a core flow broken.
+S2	e99695	Limited harm, or a workaround exists.
+S3	f9d0c4	Minor.
+area: core	1d76db	Feed parsing, alert to event conversion, iCalendar output.
+area: server	1d76db	The Docker server (crates/server).
+area: worker	1d76db	The Cloudflare Worker (crates/worker).
+area: web	1d76db	The static site in web/.
+area: infra	1d76db	Docker image, deploys, CI.
+area: testing	1d76db	Test suites, fixtures and goldens.
+area: docs	1d76db	Documentation.
+cleanup	cfd3d7	Refactor or tidy, no behavior change.
+design	d4c5f9	Design or UI work.
+idea	fef2c0	Not committed; needs requirements and the owner's go.
+needs decision	e4e669	A human decision is needed; recommendation in the body.
+waiting on owner	f7c6c7	Only the owner can act.
+status: in progress	0e8a16	Someone is working on it.
+agent: claude	ededed	Claude Code is working on it.
+agent: copilot	ededed	GitHub Copilot coding agent is working on it.
+agent: codex	ededed	Codex is working on it.
