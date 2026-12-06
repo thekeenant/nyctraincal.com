@@ -1,4 +1,13 @@
 target/
+**/target/
 .git/
 .github/
-tests/
+.claude/
+node_modules/
+**/node_modules/
+crates/worker/build/
+.wrangler/
+**/.wrangler/
+.env*
+.dev.vars
+*.pem

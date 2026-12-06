@@ -1,0 +1,573 @@
+//! HTTP handlers and the router.
+
+use std::sync::Arc;
+
+use axum::Json;
+use axum::Router;
+use axum::extract::{Path, State};
+use axum::http::header::{
+    CACHE_CONTROL, CONTENT_TYPE, REFERRER_POLICY, USER_AGENT, X_CONTENT_TYPE_OPTIONS,
+};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri};
+use axum::response::{IntoResponse, Response};
+use axum::routing::get;
+use chrono::Utc;
+use governor::middleware::NoOpMiddleware;
+use nyctraincal_core::{Feed, Line};
+use tower::ServiceBuilder;
+use tower::limit::ConcurrencyLimitLayer;
+use tower_governor::GovernorLayer;
+use tower_governor::governor::{GovernorConfig, GovernorConfigBuilder};
+use tracing::{error, info};
+
+use crate::assets::{self, Asset};
+use crate::client_ip::{ClientIpKeyExtractor, TrustedProxies};
+use crate::config::GtagId;
+use crate::mta::{CachedFeed, FeedSource};
+
+/// Feeds change slowly and the server caches them for 30 seconds anyway.
+const FEED_CACHE_CONTROL: &str = "public, max-age=60";
+const ANALYTICS_CACHE_CONTROL: &str = "public, max-age=3600";
+const MAX_ALERTS: usize = 100;
+const MAX_CONCURRENT_API_REQUESTS: usize = 50;
+
+/// Per-client limits on the API routes: about 10 requests a second, bursts of
+/// 20. The client is found through trusted proxies (see `client_ip`).
+pub(crate) type RateLimit = GovernorConfig<ClientIpKeyExtractor, NoOpMiddleware>;
+
+pub(crate) fn rate_limit(trusted_proxies: TrustedProxies) -> Option<RateLimit> {
+    GovernorConfigBuilder::default()
+        .key_extractor(ClientIpKeyExtractor::new(trusted_proxies))
+        .per_millisecond(100)
+        .burst_size(20)
+        .finish()
+}
+
+pub(crate) struct AppState<S> {
+    feed: Arc<CachedFeed<S>>,
+    analytics_js: Arc<str>,
+}
+
+// A derive would require `S: Clone`; only the Arcs are cloned.
+impl<S> Clone for AppState<S> {
+    fn clone(&self) -> Self {
+        Self {
+            feed: Arc::clone(&self.feed),
+            analytics_js: Arc::clone(&self.analytics_js),
+        }
+    }
+}
+
+impl<S: FeedSource> AppState<S> {
+    pub(crate) fn new(source: S, gtag_id: Option<&GtagId>) -> Self {
+        Self {
+            feed: Arc::new(CachedFeed::new(source)),
+            analytics_js: gtag_id.map(analytics_js).unwrap_or_default().into(),
+        }
+    }
+}
+
+/// Loads gtag.js and configures it. Served as a file rather than inlined so
+/// the HTML stays the same with and without analytics.
+fn analytics_js(id: &GtagId) -> String {
+    format!(
+        "(function () {{
+  var script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id={id}';
+  document.head.appendChild(script);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () {{ window.dataLayer.push(arguments); }};
+  window.gtag('js', new Date());
+  window.gtag('config', '{id}');
+}})();
+"
+    )
+}
+
+pub(crate) fn router<S: FeedSource>(state: AppState<S>, rate_limit: Arc<RateLimit>) -> Router {
+    let api = Router::new()
+        .route("/api/calendars/train/{line}", get(calendar::<S>))
+        .route("/api/lines/{line}/alerts.json", get(alerts::<S>))
+        .layer(
+            ServiceBuilder::new()
+                .layer(GovernorLayer::new(rate_limit))
+                .layer(ConcurrencyLimitLayer::new(MAX_CONCURRENT_API_REQUESTS)),
+        );
+
+    Router::new()
+        .route("/analytics.js", get(analytics::<S>))
+        .route("/healthz", get(healthz))
+        .route("/trains/{line}", get(train_page))
+        .merge(api)
+        .fallback(get(static_file))
+        .with_state(state)
+}
+
+/// Every failure a handler can return, mapped to a status and plain copy here.
+#[derive(Debug)]
+enum ApiError {
+    UnknownLine,
+    Upstream,
+}
+
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
+        match self {
+            ApiError::UnknownLine => (StatusCode::NOT_FOUND, "Unknown subway line.\n"),
+            ApiError::Upstream => (
+                StatusCode::BAD_GATEWAY,
+                "Could not load MTA alerts. Try again in a minute.\n",
+            ),
+        }
+        .into_response()
+    }
+}
+
+fn parse_line(input: &str) -> Result<Line, ApiError> {
+    input.parse().map_err(|_| ApiError::UnknownLine)
+}
+
+/// Which feed route a request hit, for the request log.
+#[derive(Debug, Clone, Copy)]
+enum FeedRoute {
+    Ics,
+    AlertsJson,
+}
+
+impl FeedRoute {
+    const fn as_str(self) -> &'static str {
+        match self {
+            FeedRoute::Ics => "ics",
+            FeedRoute::AlertsJson => "alerts_json",
+        }
+    }
+}
+
+const MAX_LOGGED_USER_AGENT_CHARS: usize = 120;
+
+/// The User-Agent for the request log, so the owner can see which calendar
+/// services poll the feeds. Truncated; `-` when missing. No IP is logged.
+fn user_agent(headers: &HeaderMap) -> String {
+    match headers.get(USER_AGENT) {
+        Some(value) => String::from_utf8_lossy(value.as_bytes())
+            .chars()
+            .take(MAX_LOGGED_USER_AGENT_CHARS)
+            .collect(),
+        None => "-".to_owned(),
+    }
+}
+
+/// Loads the feed and writes the one log line per feed request.
+async fn load_feed<S: FeedSource>(
+    state: &AppState<S>,
+    line: Line,
+    route: FeedRoute,
+    headers: &HeaderMap,
+) -> Result<Feed, ApiError> {
+    let (bytes, cache) = state.feed.bytes().await.map_err(|err| {
+        error!(error = %err, "fetching the MTA feed failed");
+        ApiError::Upstream
+    })?;
+    info!(
+        line = line.as_str(),
+        route = route.as_str(),
+        cache = cache.as_str(),
+        user_agent = user_agent(headers),
+        "feed request"
+    );
+    Feed::parse(&bytes, Utc::now()).map_err(|err| {
+        error!(error = %err, "parsing the MTA feed failed");
+        ApiError::Upstream
+    })
+}
+
+async fn calendar<S: FeedSource>(
+    State(state): State<AppState<S>>,
+    Path(line): Path<String>,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let line = parse_line(&line)?;
+    let feed = load_feed(&state, line, FeedRoute::Ics, &headers).await?;
+    Ok((
+        [
+            (CONTENT_TYPE, "text/calendar; charset=utf-8"),
+            (CACHE_CONTROL, FEED_CACHE_CONTROL),
+        ],
+        feed.calendar_for(line),
+    )
+        .into_response())
+}
+
+async fn alerts<S: FeedSource>(
+    State(state): State<AppState<S>>,
+    Path(line): Path<String>,
+    headers: HeaderMap,
+) -> Result<Response, ApiError> {
+    let line = parse_line(&line)?;
+    let feed = load_feed(&state, line, FeedRoute::AlertsJson, &headers).await?;
+    let events: Vec<_> = feed
+        .upcoming_for(line, Utc::now())
+        .into_iter()
+        .take(MAX_ALERTS)
+        .collect();
+    Ok(([(CACHE_CONTROL, FEED_CACHE_CONTROL)], Json(events)).into_response())
+}
+
+async fn analytics<S: FeedSource>(State(state): State<AppState<S>>) -> Response {
+    (
+        [
+            (CONTENT_TYPE, "application/javascript; charset=utf-8"),
+            (CACHE_CONTROL, ANALYTICS_CACHE_CONTROL),
+        ],
+        state.analytics_js.to_string(),
+    )
+        .into_response()
+}
+
+async fn healthz() -> &'static str {
+    "ok"
+}
+
+/// The single-page app handles `/trains/{line}` itself; unknown lines 404 here.
+async fn train_page(Path(line): Path<String>) -> Response {
+    if parse_line(&line).is_err() {
+        return not_found();
+    }
+    asset_response("index.html")
+}
+
+async fn static_file(uri: Uri) -> Response {
+    let path = uri.path().trim_start_matches('/');
+    if path.is_empty() || path.ends_with('/') {
+        asset_response(&format!("{path}index.html"))
+    } else {
+        asset_response(path)
+    }
+}
+
+fn asset_response(path: &str) -> Response {
+    match assets::get(path) {
+        Some(asset) => serve(asset),
+        None => not_found(),
+    }
+}
+
+fn serve(asset: Asset) -> Response {
+    let is_html = asset.is_html();
+    let Ok(content_type) = HeaderValue::from_str(&asset.content_type) else {
+        error!(content_type = asset.content_type, "invalid content type");
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    };
+    let mut response = ([(CONTENT_TYPE, content_type)], asset.body).into_response();
+    let headers = response.headers_mut();
+    headers.insert(X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
+    if is_html {
+        headers.insert(
+            REFERRER_POLICY,
+            HeaderValue::from_static("strict-origin-when-cross-origin"),
+        );
+    }
+    response
+}
+
+fn not_found() -> Response {
+    (StatusCode::NOT_FOUND, "Not found.\n").into_response()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::net::SocketAddr;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use axum::body::{Body, to_bytes};
+    use axum::extract::ConnectInfo;
+    use axum::http::Request;
+    use bytes::Bytes;
+    use googletest::prelude::*;
+    use tower::ServiceExt;
+
+    use super::*;
+    use crate::mta::FetchError;
+
+    const FIXTURE: &[u8] = include_bytes!("../../core/tests/fixtures/subway-alerts-2025-12-15.pb");
+    const EXPECTED_A: &str = include_str!("../../core/tests/fixtures/expected/A.ics");
+
+    /// Serves the saved feed and counts how often it was asked.
+    #[derive(Default)]
+    struct FixtureFeed {
+        fetches: Arc<AtomicUsize>,
+    }
+
+    impl FeedSource for FixtureFeed {
+        async fn fetch(&self) -> std::result::Result<Bytes, FetchError> {
+            self.fetches.fetch_add(1, Ordering::SeqCst);
+            Ok(Bytes::from_static(FIXTURE))
+        }
+    }
+
+    struct DownFeed;
+
+    impl FeedSource for DownFeed {
+        async fn fetch(&self) -> std::result::Result<Bytes, FetchError> {
+            Err(FetchError::Status(reqwest::StatusCode::SERVICE_UNAVAILABLE))
+        }
+    }
+
+    fn app<S: FeedSource>(source: S, gtag_id: Option<&str>) -> Router {
+        let gtag_id = gtag_id.map(|id| id.parse().unwrap());
+        let rate_limit = Arc::new(rate_limit(TrustedProxies::default()).unwrap());
+        router(AppState::new(source, gtag_id.as_ref()), rate_limit)
+    }
+
+    struct Reply {
+        status: StatusCode,
+        content_type: String,
+        cache_control: String,
+        body: String,
+    }
+
+    async fn get(app: Router, path: &str) -> Reply {
+        get_from(app, path, PUBLIC_PEER, None).await
+    }
+
+    const PUBLIC_PEER: [u8; 4] = [203, 0, 113, 10];
+    const CADDY_PEER: [u8; 4] = [172, 18, 0, 2];
+
+    /// A request from `peer` (which a real socket provides), optionally
+    /// claiming to be for `client` through `CF-Connecting-IP`.
+    async fn get_from(app: Router, path: &str, peer: [u8; 4], client: Option<&str>) -> Reply {
+        let mut request = Request::get(path);
+        if let Some(client) = client {
+            request = request.header("cf-connecting-ip", client);
+        }
+        let mut request = request.body(Body::empty()).unwrap();
+        request
+            .extensions_mut()
+            .insert(ConnectInfo(SocketAddr::from((peer, 4000))));
+        let response = app.oneshot(request).await.unwrap();
+        let header = |name| {
+            response
+                .headers()
+                .get(name)
+                .map(|value: &HeaderValue| value.to_str().unwrap().to_owned())
+                .unwrap_or_default()
+        };
+        let status = response.status();
+        let content_type = header(CONTENT_TYPE);
+        let cache_control = header(CACHE_CONTROL);
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        Reply {
+            status,
+            content_type,
+            cache_control,
+            body: String::from_utf8(body.to_vec()).unwrap(),
+        }
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn calendar_matches_the_golden_file() {
+        let reply = get(
+            app(FixtureFeed::default(), None),
+            "/api/calendars/train/A.ics",
+        )
+        .await;
+        expect_that!(reply.status, eq(StatusCode::OK));
+        expect_that!(reply.content_type, eq("text/calendar; charset=utf-8"));
+        expect_that!(reply.cache_control, eq("public, max-age=60"));
+        expect_true!(reply.body == EXPECTED_A, "body differs from expected/A.ics");
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn calendar_accepts_lowercase_and_no_suffix() {
+        let lowercase = get(
+            app(FixtureFeed::default(), None),
+            "/api/calendars/train/a.ics",
+        )
+        .await;
+        expect_that!(lowercase.status, eq(StatusCode::OK));
+        expect_true!(lowercase.body == EXPECTED_A);
+        let bare = get(app(FixtureFeed::default(), None), "/api/calendars/train/A").await;
+        expect_true!(bare.body == EXPECTED_A);
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn unknown_line_is_not_found() {
+        let reply = get(
+            app(FixtureFeed::default(), None),
+            "/api/calendars/train/X.ics",
+        )
+        .await;
+        expect_that!(reply.status, eq(StatusCode::NOT_FOUND));
+        expect_that!(reply.body, contains_substring("Unknown subway line"));
+        let alerts = get(
+            app(FixtureFeed::default(), None),
+            "/api/lines/X/alerts.json",
+        )
+        .await;
+        expect_that!(alerts.status, eq(StatusCode::NOT_FOUND));
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn alerts_json_is_an_array() {
+        let reply = get(
+            app(FixtureFeed::default(), None),
+            "/api/lines/A/alerts.json",
+        )
+        .await;
+        expect_that!(reply.status, eq(StatusCode::OK));
+        expect_that!(reply.content_type, eq("application/json"));
+        expect_that!(reply.cache_control, eq("public, max-age=60"));
+        let json: serde_json::Value = serde_json::from_str(&reply.body).unwrap();
+        expect_true!(json.is_array(), "not an array: {}", reply.body);
+        expect_that!(json.as_array().unwrap().len(), le(MAX_ALERTS));
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn upstream_failure_is_bad_gateway_without_details() {
+        for path in ["/api/calendars/train/A.ics", "/api/lines/A/alerts.json"] {
+            let reply = get(app(DownFeed, None), path).await;
+            expect_that!(reply.status, eq(StatusCode::BAD_GATEWAY), "{path}");
+            expect_that!(reply.body, not(contains_substring("503")), "{path}");
+        }
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn lines_share_one_cached_fetch() {
+        let source = FixtureFeed::default();
+        let fetches = Arc::clone(&source.fetches);
+        let app = app(source, None);
+        let first = get(app.clone(), "/api/calendars/train/A.ics").await;
+        let second = get(app, "/api/lines/7/alerts.json").await;
+        expect_that!(first.status, eq(StatusCode::OK));
+        expect_that!(second.status, eq(StatusCode::OK));
+        expect_that!(fetches.load(Ordering::SeqCst), eq(1));
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn analytics_is_empty_without_a_gtag_id() {
+        let reply = get(app(FixtureFeed::default(), None), "/analytics.js").await;
+        expect_that!(reply.status, eq(StatusCode::OK));
+        expect_that!(
+            reply.content_type,
+            eq("application/javascript; charset=utf-8")
+        );
+        expect_that!(reply.cache_control, eq("public, max-age=3600"));
+        expect_that!(reply.body, eq(""));
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn analytics_loads_gtag_for_the_configured_id() {
+        let reply = get(
+            app(FixtureFeed::default(), Some("G-TEST123")),
+            "/analytics.js",
+        )
+        .await;
+        expect_that!(
+            reply.body,
+            contains_substring("googletagmanager.com/gtag/js?id=G-TEST123")
+        );
+        expect_that!(reply.body, contains_substring("'config', 'G-TEST123'"));
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn healthz_is_ok() {
+        let reply = get(app(FixtureFeed::default(), None), "/healthz").await;
+        expect_that!(reply.status, eq(StatusCode::OK));
+        expect_that!(reply.body, eq("ok"));
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn index_and_train_pages_serve_the_app() {
+        for path in ["/", "/index.html", "/trains/A", "/trains/si"] {
+            let reply = get(app(FixtureFeed::default(), None), path).await;
+            expect_that!(reply.status, eq(StatusCode::OK), "{path}");
+            expect_that!(reply.content_type, eq("text/html; charset=utf-8"), "{path}");
+        }
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn html_has_security_headers() {
+        let mut request = Request::get("/").body(Body::empty()).unwrap();
+        request
+            .extensions_mut()
+            .insert(ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 4000))));
+        let response = app(FixtureFeed::default(), None)
+            .oneshot(request)
+            .await
+            .unwrap();
+        expect_that!(
+            response.headers().get(X_CONTENT_TYPE_OPTIONS),
+            some(eq(&HeaderValue::from_static("nosniff")))
+        );
+        expect_that!(
+            response.headers().get(REFERRER_POLICY),
+            some(eq(&HeaderValue::from_static(
+                "strict-origin-when-cross-origin"
+            )))
+        );
+    }
+
+    /// Sends more than the burst allowance, each request claiming a
+    /// different client, and returns how many were rate limited.
+    async fn limited_count(peer: [u8; 4]) -> usize {
+        let app = app(FixtureFeed::default(), None);
+        let mut limited = 0;
+        // An unknown line still passes through the limiter but answers in
+        // microseconds, so the burst runs out before any slot refills.
+        for n in 0..40 {
+            let client = format!("198.51.100.{n}");
+            let reply = get_from(app.clone(), "/api/calendars/train/X", peer, Some(&client)).await;
+            if reply.status == StatusCode::TOO_MANY_REQUESTS {
+                limited += 1;
+            }
+        }
+        limited
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn clients_behind_a_trusted_proxy_are_limited_separately() {
+        expect_that!(limited_count(CADDY_PEER).await, eq(0));
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn an_untrusted_peer_cannot_dodge_the_limit_with_headers() {
+        expect_that!(limited_count(PUBLIC_PEER).await, gt(0));
+    }
+
+    #[gtest]
+    fn user_agent_is_truncated_or_a_dash() {
+        let mut headers = HeaderMap::new();
+        expect_that!(user_agent(&headers), eq("-"));
+        headers.insert(
+            USER_AGENT,
+            HeaderValue::from_static("Google-Calendar-Importer"),
+        );
+        expect_that!(user_agent(&headers), eq("Google-Calendar-Importer"));
+        let long = "x".repeat(300);
+        headers.insert(USER_AGENT, HeaderValue::from_str(&long).unwrap());
+        expect_that!(user_agent(&headers).len(), eq(MAX_LOGGED_USER_AGENT_CHARS));
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn unknown_paths_are_not_found() {
+        for path in ["/trains/X", "/nope.css", "/api/unknown", "/../Cargo.toml"] {
+            let reply = get(app(FixtureFeed::default(), None), path).await;
+            expect_that!(reply.status, eq(StatusCode::NOT_FOUND), "{path}");
+        }
+    }
+}
