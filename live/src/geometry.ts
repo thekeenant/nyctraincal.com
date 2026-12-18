@@ -46,6 +46,7 @@ export interface SubwayMap {
   byRouteDirection: Map<string, Shape[]>;
   byStation: Map<string, Shape[]>;
   land: Ring[];
+  parks: Ring[];
 }
 
 /** subway-map.json as build-subway-map writes it. */
@@ -62,6 +63,7 @@ export interface RawMap {
     }
   >;
   land?: number[][];
+  parks?: number[][];
 }
 
 export interface Point {
@@ -183,13 +185,15 @@ export function buildMap(raw: RawMap): SubwayMap {
   for (const list of byRouteDirection.values()) list.sort((a, b) => b.trips - a.trips);
   for (const list of byStation.values()) list.sort((a, b) => b.trips - a.trips);
 
-  const land = (raw.land ?? []).map((flat): Ring => {
-    const xs = flat.filter((_, i) => i % 2 === 0);
-    const ys = flat.filter((_, i) => i % 2 === 1);
-    return { xs, ys, box: boxOf(xs, ys) };
-  });
+  const land = (raw.land ?? []).map(ringOf);
+  const parks = (raw.parks ?? []).map(ringOf);
+  return { stations, shapes, byRouteDirection, byStation, land, parks };
+}
 
-  return { stations, shapes, byRouteDirection, byStation, land };
+function ringOf(flat: number[]): Ring {
+  const xs = flat.filter((_, i) => i % 2 === 0);
+  const ys = flat.filter((_, i) => i % 2 === 1);
+  return { xs, ys, box: boxOf(xs, ys) };
 }
 
 function boxOf(xs: ArrayLike<number>, ys: ArrayLike<number>): Box {
