@@ -1,0 +1,45 @@
+/* The live map page. Colors come from the tokens in app.css. */
+
+.live-page { min-height: 100dvh; display: flex; flex-direction: column; }
+.live-page .sign-link { margin-right: calc(-1 * var(--space-3)); }
+
+.live { position: relative; flex: 1; min-height: 420px; background: var(--paper); overflow: hidden; }
+
+.live-map {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  display: block; touch-action: none; cursor: grab;
+}
+.live-map.is-dragging { cursor: grabbing; }
+.live-map:focus-visible { outline-offset: -3px; }
+
+.live-card {
+  position: absolute; z-index: 1; top: var(--space-4); left: var(--gutter);
+  max-width: min(320px, calc(100% - 2 * var(--gutter)));
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface); color: var(--text);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.live-card h1 { font-size: 22px; line-height: 1.15; letter-spacing: -0.02em; }
+.live-card p { margin-top: 2px; font-size: 14px; color: var(--text-muted); }
+
+.live-status {
+  position: absolute; z-index: 1; left: var(--gutter); bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  margin: 0; padding: var(--space-2) var(--space-3);
+  background: var(--surface); color: var(--text);
+  border-radius: 999px; box-shadow: var(--shadow);
+  font-size: 14px; font-weight: 700;
+}
+.live-status.is-problem { background: var(--danger-soft); color: var(--danger); }
+
+.live-zoom {
+  position: absolute; z-index: 1; right: var(--gutter); bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  display: grid; gap: var(--space-2);
+}
+.live-btn {
+  display: grid; place-items: center;
+  width: var(--target); height: var(--target);
+  border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+.live-btn:hover { background: var(--surface-2); }

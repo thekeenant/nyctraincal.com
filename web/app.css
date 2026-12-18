@@ -27,6 +27,10 @@
   --skeleton: #e6e6e1;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.05);
   --shadow-dock: 0 -8px 24px rgb(0 0 0 / 0.08);
+  /* The live map's paper, its grain, and the ink of riders and walkers. */
+  --paper: #ece4cf;
+  --paper-grain: #cdbf9c;
+  --ink: #1d1915;
 
   --font: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -75,6 +79,9 @@
   --skeleton: #2d2d2a;
   --shadow: none;
   --shadow-dock: 0 -8px 24px rgb(0 0 0 / 0.5);
+  --paper: #1d1b17;
+  --paper-grain: #3a352b;
+  --ink: #f1e9d6;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -103,6 +110,9 @@
     --skeleton: #2d2d2a;
     --shadow: none;
     --shadow-dock: 0 -8px 24px rgb(0 0 0 / 0.5);
+    --paper: #1d1b17;
+    --paper-grain: #3a352b;
+    --ink: #f1e9d6;
   }
 }
 
@@ -199,6 +209,15 @@ button { font: inherit; color: inherit; }
 .icon-btn:hover { opacity: 0.8; }
 .sign :focus-visible { outline-color: var(--sign-text); outline-offset: -3px; }
 .icon-btn:active { transform: scale(0.92); }
+.sign-actions { display: flex; align-items: center; gap: var(--space-2); }
+.sign-link {
+  white-space: nowrap;
+  display: inline-flex; align-items: center; min-height: var(--target);
+  padding: 0 var(--space-3); 
+  color: var(--sign-text); font-weight: 700; text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+.sign-link:hover { text-decoration: underline; }
 .icon-btn .icon-sun { display: none; }
 .is-dark .icon-btn .icon-moon { display: none; }
 .is-dark .icon-btn .icon-sun { display: block; }
