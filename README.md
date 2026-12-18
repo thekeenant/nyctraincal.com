@@ -24,11 +24,18 @@ hours to show a new alert. The server caches the MTA feed for 30 seconds.
 
 ## Run it locally
 
-You need Rust via rustup; `rust-toolchain.toml` pins the version.
+You need Rust via rustup (`rust-toolchain.toml` pins the version) and
+Node (`.nvmrc` pins the major) for the live map.
+
+```bash
+npm --prefix live ci && npm --prefix live run build
+```
 
 ```bash
 cargo run -p nyctraincal-server --bin nyctraincal
 ```
+
+`npm --prefix live run watch` rebuilds the live map as you edit it.
 
 Then open http://localhost:3000. Settings, all optional:
 

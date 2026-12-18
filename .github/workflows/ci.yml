@@ -72,6 +72,44 @@ jobs:
         working-directory: crates/worker
         run: worker-build --release
 
+  live:
+    name: Live map (TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: live
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: live/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Format
+        run: npx prettier --check .
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
   conventions:
     name: File length and em-dashes
     runs-on: ubuntu-latest

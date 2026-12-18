@@ -91,3 +91,25 @@ edit.
 - **No i18n** (2026-12-06). The site is one short English page about the New
   York subway. An i18n library would add weight and process for no reader.
   Revisit if a second language is ever requested.
+
+- **The live map is strict TypeScript with a Vite build** (2026-12-18). The
+  owner's rule, from github.com/thekeenant/bootstrap: front-end code is
+  TypeScript or Rust, not plain JavaScript. `live/` follows bootstrap's
+  TypeScript setup (strict tsconfig, typescript-eslint strictTypeChecked,
+  Prettier, Vitest) and builds one ES module into `web/build/live.js`,
+  which is gitignored; the Docker image, the Worker's build command and CI
+  build it. Rust compiled to wasm was weighed and not chosen: the per-frame
+  logic (placing about 570 trains and 60 walkers) takes well under a
+  millisecond, and the cost is drawing, which wasm would do through the
+  same canvas calls. If drawing gets slow again the next step is WebGL,
+  which TypeScript reaches the same way. TypeScript is pinned to 6.0
+  because typescript-eslint supports up to 6.0. This replaces "no build
+  step" in site rule 1 for the live map; the calendar page's `app.js`
+  moves to TypeScript separately.
+
+- **The live map draws lines once per view and moves only trains and
+  people** (2026-12-18). The owner asked for a smooth, steady drawing, not
+  a stop-motion shake. Bends are fixed to the ground in meters, so they
+  keep their shape as the map zooms, with small screen-sized wiggles on top
+  so far-out views still look hand-drawn. Each color is one path and one
+  stroke, which is what makes a redraw after zooming fast.

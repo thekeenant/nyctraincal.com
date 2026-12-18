@@ -11,6 +11,7 @@ tests read a saved feed.
 | Unit | logic in core's pure functions, route handlers | `cargo test --workspace` | local, every push and PR |
 | Calendar goldens | any change in a line's calendar output | `cargo test -p nyctraincal-core --test goldens` | local, every push and PR |
 | Worker build | code that does not compile for wasm32 or a broken Worker bundle | `cargo clippy -p nyctraincal-worker --target wasm32-unknown-unknown -- -D warnings`, then `worker-build --release` in `crates/worker` | local when the Worker changes, every push and PR |
+| Live map | type errors, lint findings, broken placement or walker rules, a broken bundle | in `live/`: `npx prettier --check . && npm run typecheck && npm run lint && npm test && npm run build` | local when `live/` changes, every push and PR |
 | Conventions | files over 1,000 lines, em-dashes in the site and docs | `scripts/dev/check-conventions.sh` | local, every push and PR |
 | Live checks | the deployed service, DNS, TLS | the `curl` commands in docs/DEPLOYMENT.md | after deploy |
 

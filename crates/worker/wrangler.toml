@@ -13,7 +13,7 @@ workers_dev = false
 # ]
 
 [build]
-command = "worker-build --release"
+command = "npm --prefix ../../live ci && npm --prefix ../../live run build && worker-build --release"
 
 [vars]
 # Google Analytics measurement id (G-XXXXXXX). Empty serves an empty /analytics.js.

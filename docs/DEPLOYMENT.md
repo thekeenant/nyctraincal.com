@@ -5,8 +5,10 @@ ready but not deployed. Run one of them for a domain, not both.
 
 ## Environments
 
-- Local: `cargo run -p nyctraincal-server --bin nyctraincal` on
-  http://localhost:3000.
+- Local: `npm --prefix live ci && npm --prefix live run build`, then
+  `cargo run -p nyctraincal-server --bin nyctraincal` on
+  http://localhost:3000. The Docker image and the Worker's build command
+  build the live map themselves.
 - Production: https://nyctraincal.com, the Docker image on the owner's VPS
   behind Caddy, which terminates TLS.
 

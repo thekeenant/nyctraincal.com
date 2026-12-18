@@ -20,8 +20,10 @@ file, for agents that read that name.
   the `fetch-fixture` binary that saves a fresh feed.
 - `crates/worker/`: the same routes as a Cloudflare Worker (workers-rs,
   `wrangler.toml`).
-- `web/`: the static site (HTML, CSS, JS, no build step). Both servers serve
-  it.
+- `web/`: the static site (HTML, CSS, JS). Both servers serve it. The live
+  map's script is built into `web/build/` (gitignored) from `live/`.
+- `live/`: the live map in strict TypeScript (Vite, Vitest, ESLint,
+  Prettier), per bootstrap's TypeScript rules.
 - `docs/`: architecture, decisions, deployment, testing, design.
 - `scripts/dev/`: worktree helpers, the main CI status check and the
   conventions check.
@@ -44,6 +46,9 @@ There are two: local and production. No staging.
 ## Language rules
 - rust: `.claude/rules/rust.md` (loads when you touch those files)
 - proto: `.claude/rules/proto.md` (the MTA's protos are vendored as is)
+- TypeScript: bootstrap's `languages/typescript.md`
+  (github.com/thekeenant/bootstrap). Since 2026-12-18 the owner's rule:
+  front-end code is TypeScript or Rust, never new plain JavaScript.
 
 ## Tracking work
 - GitHub issues on `thekeenant/nyctraincal.com` are the only tracker: bugs,
@@ -98,9 +103,11 @@ There are two: local and production. No staging.
 ## Site rules (enforced in review)
 Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
 ("For agents doing design work").
-1. No framework, no build step, no CDN scripts. Plain HTML, CSS and small
-   JS files in `web/`. Two pages: the calendar page and, since 2026-12-18 at
-   the owner's request, the live map at `/live`.
+1. No framework, no CDN scripts. HTML and CSS in `web/`; scripts in
+   TypeScript (since 2026-12-18: the live map in `live/`, built by Vite;
+   the calendar page's `app.js` is still plain JS until it moves over). Two
+   pages: the calendar page and, since 2026-12-18 at the owner's request,
+   the live map at `/live`.
 2. Theme tokens only. Colors, radii, shadows and fonts are CSS custom
    properties in `web/app.css`. MTA line colors are data, defined once.
    Light and dark must both work.
@@ -159,6 +166,8 @@ it goes red. How to run each kind of test is in
 - Worker: `cargo clippy -p nyctraincal-worker --target
   wasm32-unknown-unknown -- -D warnings`, and `worker-build --release` in
   `crates/worker` when its build setup changed.
+- Live map: in `live/`, `npx prettier --check . && npm run typecheck &&
+  npm run lint && npm test && npm run build`.
 - Site and docs: `scripts/dev/check-conventions.sh`; for UI changes,
   screenshots at a phone width, light and dark.
 - A change to calendar output updates the goldens with

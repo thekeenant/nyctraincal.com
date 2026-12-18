@@ -3,3 +3,4 @@
 # path is appended as the last argument. Failures are ignored; the Stop
 # hook's checks report real errors.
 **/*.rs rustfmt --edition 2024
+live/**/*.ts live/node_modules/.bin/prettier --write --ignore-unknown

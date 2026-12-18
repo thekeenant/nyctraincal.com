@@ -14,3 +14,5 @@ crates/worker/** cargo clippy -p nyctraincal-worker --target wasm32-unknown-unkn
 crates/core/** cargo clippy -p nyctraincal-worker --target wasm32-unknown-unknown --quiet -- -D warnings
 web/** scripts/dev/check-conventions.sh
 docs/** scripts/dev/check-conventions.sh
+live/** cd live && npm run --silent typecheck && npx eslint . && npx vitest run --silent
+live/** scripts/dev/check-conventions.sh
