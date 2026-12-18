@@ -12,8 +12,9 @@
 .live-map.is-dragging { cursor: grabbing; }
 .live-map:focus-visible { outline-offset: -3px; }
 
+/* Above the stop panel: the search list and the lines sheet open over it. */
 .live-card {
-  position: absolute; z-index: 1; top: var(--space-4); left: var(--gutter);
+  position: absolute; z-index: 3; top: var(--space-4); left: var(--gutter);
   max-width: min(320px, calc(100% - 2 * var(--gutter)));
   padding: var(--space-3) var(--space-4);
   background: var(--surface); color: var(--text);
@@ -23,14 +24,114 @@
 .live-card h1 { font-size: 22px; line-height: 1.15; letter-spacing: -0.02em; }
 .live-card p { margin-top: 2px; font-size: 14px; color: var(--text-muted); }
 
-.live-search { margin-top: var(--space-3); pointer-events: auto; }
+.live-card .bullet { --size: 22px; flex: none; }
+.live-search { position: relative; margin-top: var(--space-3); pointer-events: auto; }
 .live-search-label {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
+.live-search-field { position: relative; display: flex; align-items: center; }
+.live-search-icon { position: absolute; left: var(--space-3); width: 20px; height: 20px; color: var(--text-muted); pointer-events: none; }
 .live-search-input {
-  width: 100%; min-height: var(--target); padding: 0 var(--space-3);
+  width: 100%; min-height: var(--target); padding: 0 var(--target) 0 calc(var(--space-3) * 2 + 20px);
   border: 1px solid var(--border-strong); border-radius: calc(var(--radius) - 4px);
   background: var(--surface-2); color: var(--text); font: inherit; font-size: 16px;
+}
+.live-search-clear {
+  position: absolute; right: 0; display: grid; place-items: center;
+  width: var(--target); height: var(--target); border: 0; border-radius: 50%;
+  background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.live-search-clear[hidden] { display: none; }
+.live-results {
+  position: absolute; left: 0; right: 0; top: calc(100% + var(--space-1)); z-index: 3;
+  margin: 0; padding: var(--space-1) 0; list-style: none;
+  max-height: min(360px, 55vh); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: calc(var(--radius) - 4px);
+  box-shadow: var(--shadow);
+}
+.live-results[hidden] { display: none; }
+.live-result {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  min-height: var(--target); padding: var(--space-2) var(--space-3); cursor: pointer;
+}
+.live-result[aria-selected="true"] { background: var(--surface-2); }
+.live-result-name { font-weight: 600; }
+.live-result-lines { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; }
+.live-result-empty { padding: var(--space-3); color: var(--text-muted); }
+
+.live-lines { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); pointer-events: auto; }
+.live-line-chips { display: contents; }
+.live-lines-btn, .live-lines-clear {
+  min-height: var(--target); padding: 0 var(--space-3);
+  border: 0; border-radius: 999px; background: transparent; color: var(--text);
+  font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.live-lines-sheet { margin-top: var(--space-2); pointer-events: auto; }
+.live-lines-sheet[hidden] { display: none; }
+.live-lines-sheet p { margin: 0 0 var(--space-2); }
+.live-lines-grid { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.live-card .live-line-pick {
+  --size: var(--target); border: 0; cursor: pointer; font-size: 20px;
+  opacity: 0.35;
+}
+.live-card .live-line-pick[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--text); }
+.live-lines-clear { margin-top: var(--space-1); padding-left: 0; }
+.live-lines-clear[hidden] { display: none; }
+
+/* The open stop: its next trains. */
+.live-stop {
+  position: absolute; z-index: 2; top: var(--space-4); right: var(--gutter);
+  width: min(340px, calc(100% - 2 * var(--gutter)));
+  max-height: calc(100% - 2 * var(--space-4) - var(--target) * 2); overflow-y: auto;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--surface); color: var(--text);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.live-stop[hidden] { display: none; }
+.live-stop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.live-stop h2 { font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; }
+.live-stop-close {
+  flex: none; display: grid; place-items: center; width: var(--target); height: var(--target);
+  margin-right: calc(-1 * var(--space-2)); border: 0; border-radius: 50%;
+  background: transparent; color: var(--text); cursor: pointer;
+}
+.live-arrivals { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+.live-arrival {
+  display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-3); align-items: center;
+  min-height: var(--target);
+}
+.live-arrival .bullet { --size: 32px; grid-row: span 2; }
+.live-arrival-to { font-size: 15px; font-weight: 600; }
+.live-arrival-times { color: var(--text-muted); font-size: 15px; }
+.live-arrival-times strong { color: var(--text); }
+.live-arrival-empty { color: var(--text-muted); }
+
+/* A tapped person's trip, or a tapped train. */
+.live-detail h2 { display: flex; align-items: center; gap: var(--space-2); }
+.live-detail h2 .bullet { --size: 28px; }
+.live-detail-from { margin-top: 2px; color: var(--text-muted); font-size: 14px; }
+.live-detail-status { margin-top: var(--space-2); font-weight: 600; }
+.live-detail-legs { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
+.live-detail-legs li { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; font-size: 15px; }
+.live-detail-legs li .bullet { --size: 26px; flex: none; }
+.live-detail-legs li.is-done { color: var(--text-muted); }
+.live-detail-legs li.is-done .bullet { opacity: 0.45; }
+.live-detail-legs li[aria-current="step"] { font-weight: 700; }
+.live-detail-action {
+  margin-top: var(--space-3); min-height: var(--target); padding: 0 var(--space-4);
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  background: var(--surface-2); color: var(--text); font: inherit; font-weight: 700; cursor: pointer;
+}
+
+@media (max-width: 599px) {
+  .live-card { right: var(--gutter); max-width: none; }
+  /* Side by side, one row tall, so the stop panel sits just above them. */
+  .live-zoom { grid-auto-flow: column; }
+  .live-stop {
+    top: auto; left: var(--gutter); right: var(--gutter); width: auto;
+    bottom: calc(var(--space-4) + var(--target) + var(--space-3) + env(safe-area-inset-bottom));
+    max-height: 45vh;
+  }
 }
 
 /* The name of the train or station under the pointer, or the one tapped. */

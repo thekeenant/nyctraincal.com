@@ -57,7 +57,15 @@ pub struct LiveTrain {
     /// Unix seconds the train is due at `next_stop`.
     pub arrival: Option<i64>,
     pub motion: Motion,
+    /// The stops ahead with their predicted arrival times, `next_stop`
+    /// first: parent station id and Unix seconds. At most
+    /// `UPCOMING_STOPS`, enough for the next half hour or so at a stop.
+    pub upcoming: Vec<(String, i64)>,
 }
+
+/// How many stops ahead each train lists. More would grow every poll of
+/// `trains.json` for times too far out to show.
+pub const UPCOMING_STOPS: usize = 14;
 
 /// The `trains.json` response: every running train, and when it was read so
 /// the page can correct for its own clock.
@@ -124,6 +132,20 @@ fn trains_in(message: &FeedMessage) -> Vec<LiveTrain> {
                 .as_ref()
                 .or(next.departure.as_ref())
                 .and_then(|event| event.time);
+            let upcoming = update
+                .stop_time_update
+                .iter()
+                .filter_map(|stop| {
+                    let (station, _) = split_stop_id(stop.stop_id.as_deref()?)?;
+                    let time = stop
+                        .arrival
+                        .as_ref()
+                        .or(stop.departure.as_ref())
+                        .and_then(|event| event.time)?;
+                    Some((station.to_owned(), time))
+                })
+                .take(UPCOMING_STOPS)
+                .collect();
             Some(LiveTrain {
                 trip_id: trip_id.to_owned(),
                 route: trip.route_id.clone()?,
@@ -132,6 +154,7 @@ fn trains_in(message: &FeedMessage) -> Vec<LiveTrain> {
                 next_stop: next_stop.to_owned(),
                 arrival,
                 motion,
+                upcoming,
             })
         })
         .collect()

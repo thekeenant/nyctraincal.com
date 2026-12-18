@@ -2,98 +2,116 @@ import { describe, expect, it } from 'vitest';
 
 import { laneOffset, trackOffset } from './draw';
 import { buildMap } from './geometry';
-import { Crowd, type CarDoor } from './people';
+import { Crowd, type CarDoor, type Coming, type Trains } from './people';
 import { trackPath } from './ropes';
-import type { LiveTrain } from './trains-api';
 
-// One east-west track along y = 0, with a station at its middle.
+// One east-west line along y = 0 with three stations; trains run east.
 const map = buildMap({
-  stations: [['S', 'Station', 500, 0]],
+  stations: [
+    ['S', 'Start', 500, 0],
+    ['M', 'Middle', 1500, 0],
+    ['T', 'End', 2500, 0],
+  ],
   shapes: {
     '4..N01R': {
       route: '4',
       direction: 'N',
       trips: 1,
-      points: [0, 0, 1000, 0],
-      stops: [['S', 500]],
+      points: [0, 0, 3000, 0],
+      stops: [
+        ['S', 500],
+        ['M', 1500],
+        ['T', 2500],
+      ],
     },
   },
 });
 const shapes = [...map.shapes.values()];
 const LINE_METERS = 6;
 const CAR_METERS = LINE_METERS * 1.7;
-const shape = shapes[0];
-if (!shape) throw new Error('no shape');
-// The shape runs east, so its own track is south of its lane (y down), as
-// drawn, bends and all.
+const first = shapes[0];
+if (!first) throw new Error('no shape');
+const shape = first;
+// The train's own track, as drawn, bends and all.
 const track = trackPath(
   shape,
   LINE_METERS,
   trackOffset(shape, LINE_METERS) - laneOffset(shape, LINE_METERS),
   1,
 );
-const at500 = track.px.findIndex((x) => x >= 500);
-const TRACK_Y = track.py[at500] ?? 0;
+const trackY = (x: number): number => track.py[track.px.findIndex((px) => px >= x)] ?? 0;
 
-function door(used = 0): CarDoor {
+function door(x: number, used = 0): CarDoor {
+  const y = trackY(x);
   return {
     tripId: 't',
     car: 0,
-    x: 500,
-    y: TRACK_Y,
+    x,
+    y,
     hx: 1,
     hy: 0,
     half: CAR_METERS / 2,
     seats: [
-      [497, TRACK_Y - 2],
-      [497, TRACK_Y + 2],
-      [503, TRACK_Y - 2],
-      [503, TRACK_Y + 2],
+      [x - 3, y - 2],
+      [x - 3, y + 2],
+      [x + 3, y - 2],
+      [x + 3, y + 2],
     ],
     used,
   };
 }
 
-// A train due at the station soon, so walkers head there.
-const dueTrain: LiveTrain = {
-  tripId: 't',
-  route: '4',
-  direction: 'N',
-  shape: null,
-  nextStop: 'S',
-  arrival: 100,
-  motion: 'moving',
-};
+// A train `t` due at S in 30 seconds, doors open at `open` if given.
+function trains(open?: string, used = 0): Trains {
+  const coming: Coming = {
+    tripId: 't',
+    route: '4',
+    direction: 'N',
+    shape,
+    d: 500,
+    eta: 30,
+  };
+  return {
+    coming: (station) => (station === 'S' ? [coming] : []),
+    doors: new Map(open ? [[open, [door(open === 'S' ? 500 : 1500, used)]]] : []),
+    seatAt: () => null,
+  };
+}
 
 const stations = [{ id: 'S', x: 500, y: 0 }];
 
 function crowd(): Crowd {
-  return new Crowd(shapes, LINE_METERS, CAR_METERS);
+  return new Crowd(map, shapes, LINE_METERS, CAR_METERS);
 }
 
 describe('Crowd', () => {
   it('walls off both tracks and the gap between them', () => {
-    const c = crowd();
-    expect(c.blocked(500, TRACK_Y)).toBe(true);
-    expect(c.blocked(500, TRACK_Y - LINE_METERS)).toBe(true);
-    expect(c.blocked(500, TRACK_Y - LINE_METERS * 2)).toBe(true);
-    expect(c.blocked(500, 200)).toBe(false);
+    const { platforms } = crowd();
+    const y = trackY(500);
+    expect(platforms.blocked(500, y)).toBe(true);
+    expect(platforms.blocked(500, y - LINE_METERS)).toBe(true);
+    expect(platforms.blocked(500, y - LINE_METERS * 2)).toBe(true);
+    expect(platforms.blocked(500, 200)).toBe(false);
   });
 
-  it('keeps a crowd of 5 to 30 on the platform, never on a wall', () => {
+  it('keeps 5 to 30 waiting on the platform their train pulls in beside', () => {
     const c = crowd();
     for (let i = 0; i < 600; i++) {
-      c.step(0.1, 0, stations, [dueTrain], new Map());
-      for (const p of c.positions) expect(c.blocked(p.x, p.y)).toBe(false);
+      c.step(0.1, stations, trains());
+      for (const p of c.positions) expect(c.platforms.blocked(p.x, p.y)).toBe(false);
     }
-    const waiting = c.positions.filter((p) => p.state === 'waiting').length;
-    expect(waiting).toBeGreaterThanOrEqual(5);
-    expect(waiting).toBeLessThanOrEqual(30);
+    const waiting = c.positions.filter((p) => p.state === 'waiting');
+    expect(waiting.length).toBeGreaterThanOrEqual(5);
+    expect(waiting.length).toBeLessThanOrEqual(30);
+    // Right of an eastbound train's travel is +y: past its track.
+    for (const p of waiting) expect(p.y).toBeGreaterThan(trackY(p.x));
+    // Each is waiting for that train.
+    for (const p of waiting) expect(c.waitingFor(p.id)).toBe('t');
   });
 
   it('keeps every two waiting people apart', () => {
     const c = crowd();
-    for (let i = 0; i < 300; i++) c.step(0.1, 0, stations, [dueTrain], new Map());
+    for (let i = 0; i < 300; i++) c.step(0.1, stations, trains());
     const people = c.positions.filter((p) => p.state === 'waiting');
     for (let i = 0; i < people.length; i++) {
       for (let j = i + 1; j < people.length; j++) {
@@ -105,35 +123,46 @@ describe('Crowd', () => {
     }
   });
 
-  it('boards walkers into free seats only, each in a seat of its own', () => {
+  it('boards the same people into seats of their own, one dot each', () => {
     const c = crowd();
-    const taken = new Set<number>([0]);
-    for (let i = 0; i < 2000 && taken.size < 4; i++) {
-      // The car is drawn fresh each frame with the seats taken so far.
-      const used = [...taken].reduce((a, s) => a | (1 << s), 0);
-      const stopped = new Map([['S', [door(used)]]]);
-      for (const b of c.step(0.1, 0, stations, [dueTrain], stopped)) {
-        expect(taken.has(b.seat)).toBe(false);
-        taken.add(b.seat);
-      }
+    for (let i = 0; i < 100; i++) c.step(0.1, stations, trains());
+    const waitingIds = new Set(c.positions.filter((p) => p.state === 'waiting').map((p) => p.id));
+    for (let i = 0; i < 2000 && c.ridersOf('t').length < 4; i++) {
+      const used = c.ridersOf('t').reduce((a, r) => a | (1 << r.seat), 0);
+      c.step(0.1, stations, trains('S', used));
       // Off the platform only past the car's middle door, into the car.
       for (const p of c.positions) {
-        if (p.state === 'boarding' && c.blocked(p.x, p.y)) {
+        if (p.state === 'boarding' && c.platforms.blocked(p.x, p.y)) {
           expect(Math.abs(p.x - 500)).toBeLessThan(CAR_METERS);
         }
       }
     }
-    expect(taken.size).toBe(4);
+    const riders = c.ridersOf('t');
+    expect(riders).toHaveLength(4);
+    expect(new Set(riders.map((r) => r.seat)).size).toBe(4);
+    // Every rider is someone who was waiting, and is no longer walking.
+    for (const r of riders) {
+      expect(waitingIds.has(r.life.id)).toBe(true);
+      expect(c.where(r.life.id)).toEqual({ kind: 'riding', tripId: 't', car: 0, seat: r.seat });
+    }
   });
 
-  it('lets a rider step off through the middle door onto the platform', () => {
+  it('lets a rider off at their stop as the same person, onto the platform', () => {
     const c = crowd();
-    expect(c.stepOff(door(1), 0)).toBe(true);
-    const [start] = c.positions;
-    expect(start).toMatchObject({ x: 497, y: TRACK_Y - 2 });
-    for (let i = 0; i < 40; i++) c.step(0.1, 0, [], [], new Map());
-    const [rider] = c.positions;
-    expect(rider).toBeDefined();
-    expect(rider && c.blocked(rider.x, rider.y)).toBe(false);
+    for (let i = 0; i < 100; i++) c.step(0.1, stations, trains());
+    for (let i = 0; i < 2000 && c.ridersOf('t').length < 1; i++) {
+      c.step(0.1, stations, trains('S'));
+    }
+    const [rider] = c.ridersOf('t');
+    if (!rider) throw new Error('nobody boarded');
+    const id = rider.life.id;
+    const stop = rider.life.ride.alight;
+    expect(c.dueOff('t', stop, [stop])).toContain(rider);
+    expect(c.stepOff(door(1500, 1 << rider.seat), rider, stop)).toBe(true);
+    expect(c.ridersOf('t')).not.toContain(rider);
+    for (let i = 0; i < 40; i++) c.step(0.1, [], trains());
+    const off = c.where(id);
+    expect(off?.kind).toBe('walking');
+    if (off?.kind === 'walking') expect(c.platforms.blocked(off.x, off.y)).toBe(false);
   });
 });

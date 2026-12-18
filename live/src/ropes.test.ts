@@ -48,6 +48,7 @@ function lY(r: Ropes): number {
 function car(y: number): Car {
   return {
     line: 'A',
+    track: 'A|N',
     train: 't',
     hx: 0,
     hy: -1,

@@ -6,7 +6,8 @@
 
 import { hash } from './draw';
 import { lookOf } from './layers';
-import { Hitboxes } from './hitboxes';
+import { Hitboxes, type Box } from './hitboxes';
+import { FADED_ALPHA } from './line-picks';
 import type { Car, Ropes, Strand } from './ropes';
 import type { Theme } from './theme';
 import type { View } from './view';
@@ -36,6 +37,7 @@ export class Ink {
     ratio: number,
     cars: Car[],
     groupOf: (route: string) => string,
+    faded: (route: string) => boolean,
   ): void {
     const lines = this.lines.getContext('2d');
     if (!lines) return;
@@ -45,31 +47,46 @@ export class Ink {
     const maxY = view.worldY(view.height + MARGIN);
     const byColor = new Map<
       string,
-      { strands: [Strand, number, number][]; marker: string; station: string }
+      { strands: [Strand, number, number][]; marker: string; station: string; faded: boolean }
     >();
     for (const [strand, [lo, hi]] of ropes.stretches(minX, minY, maxX, maxY)) {
-      const key = groupOf(strand.route);
+      // Lines someone did not pick are drawn apart, faded.
+      const dim = faded(strand.route);
+      const key = `${groupOf(strand.route)}|${dim ? 'faded' : ''}`;
       const group = byColor.get(key);
       const stretch: [Strand, number, number] = [strand, lo, hi];
       if (group) group.strands.push(stretch);
       else {
         const look = lookOf(theme, strand.route);
-        byColor.set(key, { strands: [stretch], marker: look.marker, station: look.station });
+        byColor.set(key, {
+          strands: [stretch],
+          marker: look.marker,
+          station: look.station,
+          faded: dim,
+        });
       }
     }
     // Each car's hitbox, grown by the tip's radius and a gap, so the round
     // end of a line stopping there sits just clear of the car.
     const grow = width / view.scale / 2 + TIP_GAP_METERS;
-    const boxes = new Hitboxes(
-      cars.map((car) => ({
+    // A train cuts only its own track's line: the line beside it, for the
+    // other direction or another route, runs on untouched.
+    const byTrack = new Map<string, Box[]>();
+    for (const car of cars) {
+      const box: Box = {
         cx: car.cx,
         cy: car.cy,
         ux: car.hx,
         uy: car.hy,
         halfLength: car.length / 2 + grow,
         halfWidth: car.width / 2 + grow,
-      })),
-    );
+      };
+      const list = byTrack.get(car.track);
+      if (list) list.push(box);
+      else byTrack.set(car.track, [box]);
+    }
+    const boxesOf = new Map([...byTrack].map(([track, list]) => [track, new Hitboxes(list)]));
+    const none = new Hitboxes([]);
     lines.setTransform(1, 0, 0, 1, 0, 0);
     lines.clearRect(0, 0, this.lines.width, this.lines.height);
     // Every color is stroked straight onto one sheet, multiplied so crossings
@@ -79,12 +96,29 @@ export class Ink {
     lines.lineCap = 'round';
     lines.lineJoin = 'round';
     lines.globalCompositeOperation = theme.dark ? 'source-over' : 'multiply';
-    lines.globalAlpha = theme.dark ? 0.88 : 0.95;
-    for (const { strands, marker: color, station } of byColor.values()) {
+    const alpha = theme.dark ? 0.88 : 0.95;
+    for (const { strands, marker: color, station, faded: dim } of byColor.values()) {
+      lines.globalAlpha = alpha * (dim ? FADED_ALPHA : 1);
       const path = new Path2D();
       const stops = new Path2D();
+      const dots: number[] = [];
       for (const [strand, lo, hi] of strands) {
-        tracePaths(path, stops, view, ropes, strand, lo, hi, boxes, width, minX, minY, maxX, maxY);
+        tracePaths(
+          path,
+          stops,
+          view,
+          ropes,
+          strand,
+          lo,
+          hi,
+          boxesOf.get(strand.track) ?? none,
+          width,
+          minX,
+          minY,
+          maxX,
+          maxY,
+          dots,
+        );
       }
       lines.strokeStyle = color;
       lines.lineWidth = width;
@@ -129,6 +163,7 @@ function tracePaths(
   minY: number,
   maxX: number,
   maxY: number,
+  dots: number[],
 ): void {
   const n = strand.x.length;
   const xs: number[] = [];
@@ -187,9 +222,23 @@ function tracePaths(
     if (i < first || i > last) continue;
     const [x, y] = node(i);
     if (!seen(x, y) || boxes.contains(x, y)) continue;
-    stops.moveTo(view.x(x) + r, view.y(y));
-    stops.arc(view.x(x), view.y(y), r, 0, Math.PI * 2);
+    const sx = view.x(x);
+    const sy = view.y(y);
+    // Routes sharing a track (the 4, 5 and 6, and each route's variants)
+    // each list the station: one dot is drawn where they land together.
+    if (overlapsDot(dots, sx, sy, r * 1.6)) continue;
+    dots.push(sx, sy);
+    stops.moveTo(sx + r, sy);
+    stops.arc(sx, sy, r, 0, Math.PI * 2);
   }
+}
+
+function overlapsDot(dots: number[], x: number, y: number, reach: number): boolean {
+  for (let k = 0; k < dots.length; k += 2) {
+    if (Math.abs((dots[k] ?? 0) - x) < reach && Math.abs((dots[k + 1] ?? 0) - y) < reach)
+      return true;
+  }
+  return false;
 }
 
 // A smooth curve through points: quadratic pieces between midpoints, with

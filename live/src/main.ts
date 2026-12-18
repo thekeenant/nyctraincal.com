@@ -7,7 +7,14 @@ import { loadMap, type Shape, type SubwayMap } from './geometry';
 import { LineLayers, lookOf } from './layers';
 import { Ink } from './ink';
 import { Crowd } from './people';
-import { stationText, stopOptions, trainText, type PickText, type StopOption } from './picks';
+import { DetailPanel } from './detail-panel';
+import { LinePicks } from './line-picks';
+import { stationText, stopEntries, trainText, type PickText } from './picks';
+import { drawTripRoute } from './trip-route';
+import type { Life } from './people';
+import { placeHash, readPlace } from './place-link';
+import { StopPanel } from './stop-panel';
+import { StopSearch } from './stop-search';
 import { readTheme, type Theme } from './theme';
 import { Ropes } from './ropes';
 import { CAR_WIDTH_LINES, Fleet, RIDER_SIZE } from './trains';
@@ -52,7 +59,7 @@ const fleet = new Fleet();
 // With ?debug, the fleet and each frame's cars are on the window, for
 // checking motion frame by frame.
 const debug = new URLSearchParams(location.search).has('debug');
-if (debug) Object.assign(window, { liveFleet: fleet });
+if (debug) Object.assign(window, { liveFleet: fleet, liveView: view });
 let map: SubwayMap | null = null;
 let layers: LineLayers | null = null;
 let crowd: Crowd | null = null;
@@ -107,6 +114,7 @@ function resize(): void {
 }
 
 function moved(): void {
+  savePlace();
   viewMoved = true;
   viewMovedAt = performance.now();
   lastInput = viewMovedAt;
@@ -147,6 +155,7 @@ async function poll(): Promise<void> {
     const body = await fetchTrains();
     clockSkew = body.generatedAt - Date.now() / 1000;
     trains = body.trains;
+    updatePanel();
     setStatus(trains.length === 1 ? '1 train running now' : `${trains.length} trains running now`);
   } catch {
     setStatus(
@@ -193,11 +202,21 @@ function frame(time: number): void {
   const shown = layers?.shown;
   if (map && shown) {
     const now = Date.now() / 1000 + clockSkew;
-    fleet.update(map, trains, now, dt, LINE_METERS);
     const walking = peopleVisible() ? crowd : null;
+    fleet.walking = walking !== null;
+    // People are simulated on screen and a little around it.
+    const margin = 400;
+    const [x0, y0, x1, y1] = [
+      view.worldX(0) - margin,
+      view.worldY(0) - margin,
+      view.worldX(view.width) + margin,
+      view.worldY(view.height) + margin,
+    ];
+    fleet.near = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    fleet.update(map, trains, now, dt, LINE_METERS);
     // Hidden walkers stay where they are, to be there again on zooming in.
-    fleet.dwell(walking, dt);
-    if (walking) fleet.board(walking.step(dt, now, shown.stations, trains, fleet.doors));
+    fleet.dwell(dt);
+    walking?.step(dt, shown.stations, fleet);
 
     const layerView = shown.view;
     const k = view.scale / layerView.scale;
@@ -224,7 +243,12 @@ function frame(time: number): void {
       ropes.pull(cars);
       ropes.step(dt);
       const width = lineWidthAt(view.scale);
-      ink.draw(ctx, view, ropes, theme, width, ratio, cars, groupOf);
+      ink.draw(ctx, view, ropes, theme, width, ratio, cars, groupOf, picks.faded);
+    }
+    const follow = followNow();
+    const life = follow?.life;
+    if (life?.trip) {
+      drawTripRoute(ctx, view, map, life.trip.legs, life.leg, LINE_METERS, theme.ink);
     }
     const layerWidth = lineWidthAt(layerView.scale);
     const stroke = {
@@ -233,10 +257,47 @@ function frame(time: number): void {
       lineMeters: LINE_METERS,
       roped: Boolean(ropes && roped),
     };
-    fleet.draw(ctx, view, stroke, (route) => lookOf(theme, route), theme.ink, theme.ink);
+    fleet.draw(
+      ctx,
+      view,
+      stroke,
+      (route) => lookOf(theme, route),
+      theme.ink,
+      theme.ink,
+      picks.faded,
+    );
     // Walkers are the same size as the riders in the cars.
     const radius = view.scale * LINE_METERS * CAR_WIDTH_LINES * RIDER_SIZE;
     walking?.draw(ctx, view, radius, theme.ink);
+    if (follow?.at) {
+      // A ring around the person followed.
+      ctx.strokeStyle = theme.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(view.x(follow.at[0]), view.y(follow.at[1]), radius * 2.6 + 3, 0, Math.PI * 2);
+      ctx.stroke();
+      if (followCamera) {
+        const ease = Math.min(1, dt * 3);
+        view.cx += (follow.at[0] - view.cx) * ease;
+        view.cy += (follow.at[1] - view.cy) * ease;
+        viewMoved = true;
+        viewMovedAt = time;
+        savePlace();
+      }
+    }
+    if (trainShown) {
+      const hit = fleet.placed.find((t) => t.train.tripId === trainShown);
+      if (hit) {
+        detail.train(
+          trainText(map, hit.train, hit.placed.shape),
+          hit.train.route,
+          picks.picked(hit.train.route),
+        );
+      } else {
+        trainShown = null;
+        detail.close();
+      }
+    }
   }
   showLabel();
   // With reduced motion, draw only while something is changing.
@@ -272,6 +333,7 @@ canvas.addEventListener('pointermove', (event) => {
     dragged = true;
   }
   if (!dragged) return;
+  followCamera = false;
   const now = { x: event.offsetX, y: event.offsetY };
   if (pointers.size === 1) {
     panBy(now.x - last.x, now.y - last.y);
@@ -293,7 +355,7 @@ for (const type of ['pointerup', 'pointercancel'] as const) {
     pointers.delete(event.pointerId);
     pinchDistance = 0;
     if (type === 'pointerup' && pressAt && !dragged) {
-      pinned = targetAt(event.offsetX, event.offsetY);
+      tapAt(event.offsetX, event.offsetY);
       requestFrame();
     }
     pressAt = null;
@@ -347,12 +409,8 @@ type Target = { kind: 'train'; tripId: string } | { kind: 'station'; id: string 
 const labelEl = element('label', HTMLElement);
 const labelTitle = element('label-title', HTMLElement);
 const labelDetail = element('label-detail', HTMLElement);
-const searchForm = element('stop-form', HTMLFormElement);
-const searchInput = element('stop-search', HTMLInputElement);
-const stopList = element('stop-list', HTMLDataListElement);
 let hovered: Target | null = null;
 let pinned: Target | null = null;
-let stops: StopOption[] = [];
 // How close, in pixels, a pointer must be to a station to name it.
 const STATION_REACH = 12;
 // The zoom a found stop is shown at, in pixels per meter: cars and walkers
@@ -399,9 +457,13 @@ function showLabel(): void {
   let at: { x: number; y: number; text: PickText } | null = null;
   if (target && map) {
     if (target.kind === 'train') {
+      // A train whose card is open is named there.
       const hit = fleet.hits.find((h) => h.train.tripId === target.tripId);
-      if (hit) at = { x: hit.x, y: hit.y - hit.r / 2, text: trainText(map, hit.train, hit.shape) };
-    } else {
+      if (hit && target.tripId !== trainShown) {
+        at = { x: hit.x, y: hit.y - hit.r / 2, text: trainText(map, hit.train, hit.shape) };
+      }
+    } else if (target.id !== panel.stop) {
+      // The open stop's panel names it already.
       const station = map.stations.get(target.id);
       if (station) {
         const text = stationText(map, target.id);
@@ -427,52 +489,186 @@ function showLabel(): void {
   labelEl.style.top = `${Math.max(labelEl.offsetHeight + 20, at.y)}px`;
 }
 
-/** Centers the map on a stop and names it. */
+/** Opens a stop's panel and names it on the map, without moving there. */
+function openStop(id: string): void {
+  closeDetail();
+  pinned = { kind: 'station', id };
+  panel.open(id);
+  search.show(id);
+  updatePanel();
+  savePlace();
+  requestFrame();
+}
+
+/** Centers the map on a stop, zoomed in, and opens it. */
 function goToStop(id: string): void {
   const station = map?.stations.get(id);
   if (!station) return;
   view.cx = station.x;
   view.cy = station.y;
   view.scale = STOP_SCALE;
-  pinned = { kind: 'station', id };
-  history.replaceState(null, '', `#stop=${encodeURIComponent(id)}`);
+  openStop(id);
   moved();
 }
 
-function findStop(text: string, exact: boolean): StopOption | undefined {
-  const wanted = text.trim().toLowerCase();
-  if (!wanted) return undefined;
-  const same = stops.find((o) => o.label.toLowerCase() === wanted);
-  if (same || exact) return same;
-  return (
-    stops.find((o) => o.label.toLowerCase().startsWith(wanted)) ??
-    stops.find((o) => o.label.toLowerCase().includes(wanted))
-  );
+const search = new StopSearch(
+  element('stop-search', HTMLInputElement),
+  element('stop-results', HTMLUListElement),
+  element('stop-clear', HTMLButtonElement),
+  goToStop,
+);
+
+const panel = new StopPanel(
+  element('stop-panel', HTMLElement),
+  element('stop-name', HTMLElement),
+  element('stop-arrivals', HTMLElement),
+  element('stop-close', HTMLButtonElement),
+  () => {
+    if (pinned?.kind === 'station') pinned = null;
+    savePlace();
+    requestFrame();
+  },
+);
+
+function updatePanel(): void {
+  if (map) panel.update(map, trains, Date.now() / 1000 + clockSkew, picks.picked);
+}
+setInterval(() => {
+  if (!document.hidden) updatePanel();
+}, 1000);
+
+const picks = new LinePicks(
+  element('lines-open', HTMLButtonElement),
+  element('line-chips', HTMLElement),
+  element('lines-sheet', HTMLElement),
+  element('lines-grid', HTMLElement),
+  element('lines-clear', HTMLButtonElement),
+  () => {
+    // The cached lines are redrawn with the new picks.
+    viewMoved = true;
+    viewMovedAt = 0;
+    updatePanel();
+    requestFrame();
+  },
+);
+
+// ---- Following a person, showing a train ------------------------------------
+
+let followed: number | null = null;
+// Their trip, kept after they leave so the card can say they arrived.
+let followedLife: Life | null = null;
+let followCamera = false;
+let trainShown: string | null = null;
+
+const detail = new DetailPanel(
+  element('detail-panel', HTMLElement),
+  element('detail-title', HTMLElement),
+  element('detail-body', HTMLElement),
+  element('detail-close', HTMLButtonElement),
+  () => {
+    followed = null;
+    followedLife = null;
+    trainShown = null;
+    pinned = null;
+    requestFrame();
+  },
+  picks.toggle,
+);
+
+function closeDetail(): void {
+  followed = null;
+  followedLife = null;
+  trainShown = null;
+  detail.close();
 }
 
-// Picking a suggestion goes there at once; Enter takes the best match.
-searchInput.addEventListener('input', () => {
-  const stop = findStop(searchInput.value, true);
-  if (stop) goToStop(stop.id);
-});
-searchForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const stop = findStop(searchInput.value, false);
-  if (stop) {
-    searchInput.value = stop.label;
-    goToStop(stop.id);
+/** The person followed: their trip and where they are, updating the card. */
+function followNow(): { life: Life; at: [number, number] | null } | null {
+  if (followed === null || !crowd || !map) return null;
+  const where = crowd.where(followed);
+  followedLife = crowd.lifeOf(followed) ?? followedLife;
+  const life = followedLife;
+  if (!life) return null;
+  let at: [number, number] | null = null;
+  let dueIn: number | null = null;
+  if (where?.kind === 'walking') {
+    at = [where.x, where.y];
+    const waitingFor = crowd.waitingFor(followed);
+    const station = where.station;
+    if (waitingFor && station) {
+      dueIn = fleet.coming(station).find((c) => c.tripId === waitingFor)?.eta ?? null;
+    }
+  } else if (where?.kind === 'riding') {
+    at = fleet.seatAt(where.tripId, where.car, where.seat);
   }
-});
+  detail.person(map, { life, where, dueIn });
+  return { life, at };
+}
 
-function fillStops(subway: SubwayMap): void {
-  stops = stopOptions(subway);
-  stopList.replaceChildren(
-    ...stops.map((o) => {
-      const option = document.createElement('option');
-      option.value = o.label;
-      return option;
-    }),
-  );
+/** A tap: on a person to follow them, a station to open it, a train to show it. */
+function tapAt(x: number, y: number): void {
+  const person = personAt(x, y);
+  if (person !== null) {
+    panel.close();
+    pinned = null;
+    trainShown = null;
+    followed = person;
+    followedLife = null;
+    followCamera = true;
+    savePlace();
+    return;
+  }
+  const target = targetAt(x, y);
+  if (target?.kind === 'station') {
+    openStop(target.id);
+  } else if (target?.kind === 'train') {
+    panel.close();
+    followed = null;
+    followedLife = null;
+    pinned = target;
+    trainShown = target.tripId;
+    savePlace();
+  } else {
+    pinned = null;
+    if (trainShown) closeDetail();
+  }
+}
+
+// The person under a point: someone walking, or a rider in a car.
+function personAt(x: number, y: number): number | null {
+  if (!crowd || !peopleVisible()) return null;
+  const reach = Math.max(10, view.scale * LINE_METERS) / view.scale;
+  const walker = crowd.nearest(view.worldX(x), view.worldY(y), reach);
+  if (walker !== null) return walker;
+  let best: number | null = null;
+  let bestD = 10;
+  for (const hit of fleet.hits) {
+    if (Math.hypot(hit.x - x, hit.y - y) > hit.r) continue;
+    for (const r of crowd.ridersOf(hit.train.tripId)) {
+      const at = fleet.seatAt(hit.train.tripId, r.car, r.seat);
+      if (!at) continue;
+      const d = Math.hypot(view.x(at[0]) - x, view.y(at[1]) - y);
+      if (d < bestD) {
+        bestD = d;
+        best = r.life.id;
+      }
+    }
+  }
+  return best;
+}
+
+// The view and open stop go into the link a moment after they settle, so a
+// refresh or a shared link opens the same place.
+let placeTimer = 0;
+function savePlace(): void {
+  clearTimeout(placeTimer);
+  placeTimer = window.setTimeout(() => {
+    const hash = placeHash({
+      view: { x: view.cx, y: view.cy, scale: view.scale },
+      stop: panel.stop,
+    });
+    history.replaceState(null, '', hash || location.pathname);
+  }, 400);
 }
 
 // ---- Start ---------------------------------------------------------------
@@ -496,8 +692,11 @@ async function start(): Promise<void> {
   }
   trackShapes = drawnShapes(map);
   ropes = new Ropes(trackShapes, LINE_METERS, groupOf);
-  crowd = new Crowd(trackShapes, LINE_METERS, LINE_METERS * CAR_WIDTH_LINES);
+  crowd = new Crowd(map, trackShapes, LINE_METERS, LINE_METERS * CAR_WIDTH_LINES);
+  fleet.people = crowd;
+  if (debug) Object.assign(window, { liveCrowd: crowd });
   layers = new LineLayers(map, lineWidthAt);
+  layers.faded = picks.faded;
   const rect = canvas.getBoundingClientRect();
   layers.resize(rect.width, rect.height, ratio);
   const timesSquare = map.stations.get('127');
@@ -506,9 +705,18 @@ async function start(): Promise<void> {
     view.cy = timesSquare.y + 300;
   }
   view.scale = view.width < 600 ? 1.6 : 2.2;
-  fillStops(map);
-  const linked = /^#stop=(.+)$/.exec(location.hash)?.[1];
-  if (linked) goToStop(decodeURIComponent(linked));
+  search.setStops(stopEntries(map));
+  picks.setRoutes([...map.shapes.values()].map((s) => s.route));
+  const place = readPlace(location.hash);
+  if (place.view) {
+    view.cx = place.view.x;
+    view.cy = place.view.y;
+    view.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, place.view.scale));
+  }
+  if (place.stop && map.stations.has(place.stop)) {
+    if (place.view) openStop(place.stop);
+    else goToStop(place.stop);
+  }
   moved();
   await poll();
   setInterval(() => {

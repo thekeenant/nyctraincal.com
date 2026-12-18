@@ -22,7 +22,9 @@ use protobuf::Message;
 
 pub use alerts::CalendarEvent;
 pub use line::{Line, UnknownLine};
-pub use trains::{Direction, LiveTrain, LiveTrains, MTA_TRIP_FEED_URLS, Motion, live_trains};
+pub use trains::{
+    Direction, LiveTrain, LiveTrains, MTA_TRIP_FEED_URLS, Motion, UPCOMING_STOPS, live_trains,
+};
 
 /// The MTA's public GTFS-Realtime feed of subway service alerts. No API key needed.
 pub const MTA_ALERTS_URL: &str =

@@ -13,6 +13,11 @@ export interface LiveTrain {
   /** When it reaches `nextStop`, in seconds since the epoch. */
   arrival: number | null;
   motion: 'stopped' | 'moving';
+  /**
+   * The stops ahead with their predicted arrival times, `nextStop` first:
+   * station id and seconds since the epoch.
+   */
+  upcoming: [string, number][];
 }
 
 export interface LiveTrains {

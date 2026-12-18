@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildMap } from './geometry';
-import { routesAt, stationText, stopOptions, trainText } from './picks';
+import { routesAt, stationText, stopEntries, trainText } from './picks';
 
 const map = buildMap({
   stations: [
@@ -53,6 +53,7 @@ describe('picks', () => {
         nextStop: '103',
         arrival: null,
         motion: 'moving',
+        upcoming: [],
       },
       map.shapes.get('a'),
     );
@@ -60,7 +61,11 @@ describe('picks', () => {
   });
 
   it('keeps stops with the same name apart by their routes', () => {
-    const labels = stopOptions(map).map((o) => o.label);
-    expect(labels).toEqual(['86 St (1)', '86 St (Q)', 'Times Sq (1 Q)']);
+    const entries = stopEntries(map).map((o) => [o.name, o.routes.join(' ')]);
+    expect(entries).toEqual([
+      ['86 St', '1'],
+      ['86 St', 'Q'],
+      ['Times Sq', '1 Q'],
+    ]);
   });
 });

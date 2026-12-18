@@ -2,9 +2,10 @@
 // and which ones stand at a station with their doors open.
 
 import { addBlob, addCar, bendAt, riderSpots, seedOf, trackOffset } from './draw';
-import type { Car } from './ropes';
+import { trackKey, type Car } from './ropes';
 import { pointAt, placeTrain, type Placed, type Shape, type SubwayMap } from './geometry';
-import type { Boarding, CarDoor, Crowd } from './people';
+import { FADED_ALPHA } from './line-picks';
+import type { CarDoor, Coming, Riders, RiderStart } from './people';
 import type { LiveTrain } from './trains-api';
 import type { View } from './view';
 
@@ -41,6 +42,14 @@ const START_SOON_SECONDS = 90;
 // A stop holds a train only while its estimate is this close to the
 // platform.
 const HOLD_REACH_METERS = 400;
+// A train starts coming in to its next stop this far out: it brakes to a
+// stop at the platform from there.
+const APPROACH_METERS = 300;
+// Riders are put on trains coming into view, and people waiting are told
+// of trains, this many stops ahead.
+const STOPS_AHEAD = 8;
+// A train's pace between stops, for when the MTA gives no time.
+const TYPICAL_METERS_PER_SECOND = 12;
 
 /** What a train standing at a station is doing. */
 interface Dwell {
@@ -48,7 +57,8 @@ interface Dwell {
   shapeId: string;
   /** Where it stands, meters along its shape. */
   d: number;
-  phase: 'alighting' | 'boarding' | 'done';
+  // Coming in to the platform, letting riders off, letting people on.
+  phase: 'arriving' | 'alighting' | 'boarding' | 'done';
   /** Riders still to step off. */
   toAlight: number;
   /** Seconds in this phase, and since it arrived. */
@@ -126,7 +136,19 @@ export class Fleet {
       estSpeed: number;
     }
   >();
-  private readonly riders = new Map<string, number[]>();
+  /** The people riding and waiting, when there are any. */
+  people: Riders | null = null;
+  /** Whether people are shown: only then do trains stop at platforms. */
+  walking = false;
+  /**
+   * Where people are simulated: trains outside it run without stopping
+   * for them, and their riders get off unseen.
+   */
+  near: (x: number, y: number) => boolean = () => true;
+  private comingAt = new Map<string, Coming[]>();
+  // Trips that came to the end of their run: gone from the map for good,
+  // even while the MTA still lists them there.
+  private readonly finished = new Set<string>();
 
   /**
    * Places every train for `now` (seconds since the epoch): glided toward its
@@ -142,6 +164,7 @@ export class Fleet {
     for (const train of trains) {
       if (listed.has(train.tripId)) continue;
       listed.add(train.tripId);
+      if (this.finished.has(train.tripId)) continue;
       const placed = placeTrain(map, train, now);
       if (!placed) continue;
       // Trips still waiting at their first stop to start later are not out
@@ -180,15 +203,40 @@ export class Fleet {
     // track, whatever the line, nor past a platform where people are still
     // getting on and off.
     const limits = followLimits(all, lineMeters);
+    // Each train stops at each station on its way, where it is drawn: it
+    // brakes to the platform, and is held there while people get off and
+    // on. With nobody shown it runs on, and riders due off just go.
     for (const p of all) {
-      const dwell = this.dwells.get(p.train.tripId);
-      if (!dwell || dwell.phase === 'done' || dwell.shapeId !== p.placed.shape.id) continue;
-      // Held only near the platform; if the MTA has it well past there, the
-      // stop is over.
-      if (Math.abs(p.placed.d - dwell.d) > HOLD_REACH_METERS) {
+      const id = p.train.tripId;
+      const { shape } = p.placed;
+      let dwell = this.dwells.get(id);
+      if (dwell && dwell.shapeId !== shape.id) dwell = undefined;
+      if (!dwell || dwell.phase === 'done') {
+        const next = nextStopOf(shape, p.d, dwell?.station);
+        if (next && next[1] - p.d < APPROACH_METERS) {
+          dwell = {
+            station: next[0],
+            shapeId: shape.id,
+            d: next[1],
+            phase: 'arriving',
+            toAlight: 0,
+            phaseTime: 0,
+            held: 0,
+          };
+          this.dwells.set(id, dwell);
+        }
+      }
+      if (!dwell || dwell.phase === 'done') continue;
+      // If the MTA has it well past the platform, the stop is over.
+      const late = p.placed.d - dwell.d > HOLD_REACH_METERS;
+      const head = pointAt(shape, p.d);
+      const shown = this.walking && this.near(head.x, head.y);
+      if (late || (!shown && p.d >= dwell.d - 0.5)) {
+        this.people?.dropOff(id, dwell.station, stationsFrom(shape, dwell.d));
         dwell.phase = 'done';
         continue;
       }
+      if (!shown) continue;
       limits.set(p, Math.min(limits.get(p) ?? Infinity, dwell.d));
       p.placed = { ...p.placed, stoppedAt: dwell.station };
     }
@@ -203,7 +251,14 @@ export class Fleet {
         continue;
       }
       this.drive(p, m.est, m.estSpeed, limit, dt);
+      // A train at the end of its run leaves the map, so one behind it can
+      // come in; nothing ever moves backward.
+      if (p.d >= p.placed.shape.length - 1 && m.est >= p.placed.shape.length - 1) {
+        p.d = -1;
+        this.finished.add(p.train.tripId);
+      }
     }
+    for (const id of this.finished) if (!listed.has(id)) this.finished.delete(id);
     // A train pushed back past the start of its line waits off the map.
     for (let i = all.length - 1; i >= 0; i--) if ((all[i]?.d ?? 0) < 0) all.splice(i, 1);
     this.shown.clear();
@@ -218,89 +273,77 @@ export class Fleet {
         est: m?.est ?? p.d,
         estSpeed: m?.estSpeed ?? 0,
       });
-      p.stopped = p.placed.stoppedAt !== null && Math.abs(p.d - p.placed.d) < 5 && p.speed < 0.5;
       const dwell = this.dwells.get(p.train.tripId);
-      if (dwell && dwell.phase !== 'done' && Math.abs(p.d - dwell.d) < 1) p.stopped = true;
+      p.stopped =
+        dwell !== undefined &&
+        dwell.phase !== 'done' &&
+        dwell.shapeId === p.placed.shape.id &&
+        Math.abs(p.d - dwell.d) < 1 &&
+        p.speed < 0.5;
     }
     this.lineMeters = lineMeters;
     for (const id of this.dwells.keys()) if (!this.shown.has(id)) this.dwells.delete(id);
-    for (const id of this.riders.keys()) if (!this.shown.has(id)) this.riders.delete(id);
+    this.people?.forget(new Set(this.shown.keys()));
     this.placed = all;
+    this.comingAt = this.walking ? comingTo(all, this.dwells, now) : new Map<string, Coming[]>();
   }
 
   /**
-   * Runs each stop in order: riders step off one by one, then the doors
-   * open for the people waiting, then the train may leave. With no walkers
-   * on screen (`crowd` null) a stop holds nothing up.
+   * Runs each stop in order: riders due off step off one by one, then the
+   * doors open for the people waiting, then the train may leave.
    */
-  dwell(crowd: Crowd | null, dt: number): void {
+  dwell(dt: number): void {
     this.doors = new Map();
+    const people = this.people;
+    if (!people || !this.walking) return;
     for (const p of this.placed) {
       const id = p.train.tripId;
-      let dwell = this.dwells.get(id);
-      const station = p.stopped ? p.placed.stoppedAt : null;
-      if (station !== null && dwell?.station !== station) {
-        const aboard = this.ridersOf(p).reduce((a, seats) => a + seatCount(seats), 0);
-        dwell = {
-          station,
-          shapeId: p.placed.shape.id,
-          d: p.d,
-          phase: crowd ? 'alighting' : 'done',
-          toAlight: Math.min(aboard, 1 + (seedOf(id + station) % 4)),
-          phaseTime: 0,
-          held: 0,
-        };
-        this.dwells.set(id, dwell);
-      }
-      if (!dwell || dwell.phase === 'done' || station === null) continue;
-      if (!crowd) {
-        dwell.phase = 'done';
-        continue;
+      const dwell = this.dwells.get(id);
+      if (!dwell || dwell.phase === 'done' || dwell.shapeId !== p.placed.shape.id) continue;
+      const ahead = stationsFrom(p.placed.shape, dwell.d);
+      if (dwell.phase === 'arriving') {
+        if (!p.stopped) continue;
+        dwell.phase = 'alighting';
+        dwell.toAlight = people.dueOff(id, dwell.station, ahead).length;
+        dwell.phaseTime = ALIGHT_EVERY_SECONDS;
       }
       dwell.phaseTime += dt;
       dwell.held += dt;
       const doors = this.carDoors(p, this.lineMeters);
       if (dwell.phase === 'alighting') {
-        if (dwell.toAlight > 0 && dwell.phaseTime >= ALIGHT_EVERY_SECONDS && !crowd.full) {
-          this.alightOne(p, doors, crowd);
+        if (dwell.toAlight > 0 && dwell.phaseTime >= ALIGHT_EVERY_SECONDS && !people.full) {
+          const [rider] = people.dueOff(id, dwell.station, ahead);
+          const door = rider && doors[rider.car];
+          // With no clear platform beside the car, they ride on a stop.
+          if (rider && door && !people.stepOff(door, rider, dwell.station)) people.rideOn(rider);
           dwell.toAlight--;
           dwell.phaseTime = 0;
         }
-        if (dwell.toAlight === 0 || crowd.full) {
+        if (dwell.toAlight <= 0 || people.full) {
           dwell.phase = 'boarding';
           dwell.phaseTime = 0;
         }
       } else {
-        const list = this.doors.get(station);
+        const list = this.doors.get(dwell.station);
         if (list) list.push(...doors);
-        else this.doors.set(station, doors);
-        const settled = dwell.phaseTime >= BOARD_SECONDS && !crowd.boarding(id);
+        else this.doors.set(dwell.station, doors);
+        const settled = dwell.phaseTime >= BOARD_SECONDS && !people.boarding(id);
         if (settled) dwell.phase = 'done';
       }
       if (dwell.held >= MAX_HOLD_SECONDS) dwell.phase = 'done';
     }
   }
 
-  // One rider steps out of a car that has someone in it, from the last
-  // taken seat, which is theirs no more.
-  private alightOne(p: PlacedTrain, doors: CarDoor[], crowd: Crowd): void {
-    const seats = this.ridersOf(p);
-    const full = seats.flatMap((taken, car) => (taken ? [car] : []));
-    const car = full[Math.floor(Math.random() * full.length)];
-    if (car === undefined) return;
-    const door = doors[car];
-    const taken = seats[car] ?? 0;
-    if (!door || !taken) return;
-    const seat = 31 - Math.clz32(taken);
-    if (crowd.stepOff(door, seat)) seats[car] = taken & ~(1 << seat);
+  /** The trains coming to a station soon, soonest first. */
+  coming(station: string): Coming[] {
+    return this.comingAt.get(station) ?? [];
   }
 
-  /** Walkers who reached a seat ride on in that car, in that seat. */
-  board(boarded: Boarding[]): void {
-    for (const { tripId, car, seat } of boarded) {
-      const seats = this.riders.get(tripId);
-      if (seats) seats[car] = (seats[car] ?? 0) | (1 << seat);
-    }
+  /** Where a seat of a car of a train is now, in meters, if it is placed. */
+  seatAt(tripId: string, car: number, seat: number): [number, number] | null {
+    const p = this.placed.find((t) => t.train.tripId === tripId);
+    if (!p) return null;
+    return this.carDoors(p, this.lineMeters)[car]?.seats[seat] ?? null;
   }
 
   draw(
@@ -310,6 +353,7 @@ export class Fleet {
     lookOf: (route: string) => TrainLook,
     seam: string,
     ink: string,
+    faded: (route: string) => boolean = () => false,
   ): void {
     const { layerView, layerWidth, roped } = stroke;
     const k = view.scale / layerView.scale;
@@ -318,6 +362,7 @@ export class Fleet {
     const meters = roped ? stroke.lineMeters : layerWidth / layerView.scale;
     const carWidth = Math.max(3, width * CAR_WIDTH_LINES);
     const riders: [number, number, number][] = [];
+    const fadedRiders: [number, number, number][] = [];
     this.hits = [];
     const byColor = new Map<string, [number, number, number, number, number][]>();
     for (const p of this.placed) {
@@ -334,7 +379,9 @@ export class Fleet {
       // under the train as the map zooms.
       const offset = sideOf(p, meters);
       const look = lookOf(train.route);
-      const color = look.car;
+      // Trains of lines someone did not pick are drawn apart, faded.
+      const dim = faded(train.route);
+      const color = `${look.car}|${dim ? 'faded' : ''}`;
       const swingAt = swingOf(p);
       let list = byColor.get(color);
       if (!list) byColor.set(color, (list = []));
@@ -385,33 +432,45 @@ export class Fleet {
           const seats = taken[c] ?? 0;
           spots.forEach(([lx, ly], r) => {
             if (!(seats & (1 << r))) return;
-            riders.push([x + lx * cos - ly * sin, y + lx * sin + ly * cos, seed + c * 7 + r]);
+            (dim ? fadedRiders : riders).push([
+              x + lx * cos - ly * sin,
+              y + lx * sin + ly * cos,
+              seed + c * 7 + r,
+            ]);
           });
         }
       }
     }
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-    for (const [color, list] of byColor) {
+    for (const [key, list] of byColor) {
       // Just the cars, each with a faint ink outline.
+      const [color = '', dim] = key.split('|');
+      ctx.globalAlpha = dim ? FADED_ALPHA : 1;
       ctx.fillStyle = color;
       ctx.strokeStyle = seam;
       ctx.lineWidth = Math.max(0.75, carWidth * 0.05);
       ctx.beginPath();
       for (const [x, y, len, angle, seed] of list) addCar(ctx, x, y, len, carWidth, angle, seed);
       ctx.fill();
-      ctx.globalAlpha = 0.35;
+      ctx.globalAlpha *= 0.35;
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
-    if (riders.length) {
+    for (const [list, alpha] of [
+      [riders, 1],
+      [fadedRiders, FADED_ALPHA],
+    ] as const) {
+      if (!list.length) continue;
+      ctx.globalAlpha = alpha;
       ctx.fillStyle = ink;
       ctx.beginPath();
-      for (const [x, y, seed] of riders) {
+      for (const [x, y, seed] of list) {
         addBlob(ctx, x, y, carWidth * RIDER_SIZE, carWidth * RIDER_SIZE * 0.95, seed);
       }
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
   }
 
   // Moves a train on by its own speed, never by jumping: it heads for the
@@ -452,6 +511,7 @@ export class Fleet {
       for (const link of carChain(p, lineMeters)) {
         out.push({
           line: groupOf(train.route),
+          track: trackKey(groupOf(train.route), placed.shape.direction),
           train: train.tripId,
           hx: link.hx,
           hy: link.hy,
@@ -477,16 +537,10 @@ export class Fleet {
 
   // The taken seats in each car (bit k is seat k), made up once per train
   // and then kept up to date as walkers board and step off.
-  private ridersOf({ train, cars }: PlacedTrain): number[] {
-    let seats = this.riders.get(train.tripId);
-    if (!seats) {
-      seats = Array.from(
-        { length: cars },
-        (_, c) => (1 << (1 + (seedOf(`${train.tripId}:${c}`) % 6))) - 1,
-      );
-      this.riders.set(train.tripId, seats);
-    }
-    return seats;
+  // Which seats are taken in each car: riders are people, each in a seat.
+  private ridersOf(p: PlacedTrain): number[] {
+    if (!this.people) return [];
+    return this.people.seats(p.train.tripId, p.cars, () => riderStart(p));
   }
 
   // The cars of a stopped train, for walkers: middles and seats in meters on
@@ -727,8 +781,68 @@ export function carChain(p: PlacedTrain, lineMeters: number): CarLink[] {
 }
 
 // How many seats are taken, from their bits.
-function seatCount(seats: number): number {
-  let n = 0;
-  for (let s = seats; s; s &= s - 1) n++;
-  return n;
+// The first stop at or ahead of `d` (bar `skip`, the one just made).
+function nextStopOf(shape: Shape, d: number, skip?: string): [string, number] | undefined {
+  return shape.stops.find(([id, sd]) => sd >= d - 1 && id !== skip);
+}
+
+// The stations from the stop at `d` on, in order.
+function stationsFrom(shape: Shape, d: number): string[] {
+  return shape.stops.filter(([, sd]) => sd >= d - 1).map(([id]) => id);
+}
+
+// Who a train coming into view already carries: where they got on (a stop
+// or a few behind) and the stops still ahead.
+function riderStart(p: PlacedTrain): RiderStart {
+  const { stops } = p.placed.shape;
+  const next = Math.max(
+    0,
+    stops.findIndex(([, sd]) => sd >= p.d - 1),
+  );
+  const back = Math.max(0, next - 1 - (seedOf(p.train.tripId) % 4));
+  return {
+    route: p.train.route,
+    direction: p.placed.shape.direction,
+    boarded: stops[back]?.[0] ?? stops[0]?.[0] ?? '',
+    ahead: stops.slice(next, next + STOPS_AHEAD).map(([id]) => id),
+  };
+}
+
+// For each station, the trains on their way to it within a few stops, and
+// when they get there: from the MTA's times, or the distance at a typical
+// pace; a train standing there with its doors to open is due now.
+function comingTo(
+  all: PlacedTrain[],
+  dwells: Map<string, Dwell>,
+  now: number,
+): Map<string, Coming[]> {
+  const out = new Map<string, Coming[]>();
+  for (const p of all) {
+    const { shape } = p.placed;
+    const dwell = dwells.get(p.train.tripId);
+    const times = new Map(p.train.upcoming);
+    const next = shape.stops.findIndex(([, sd]) => sd >= p.d - 1);
+    if (next < 0) continue;
+    for (const [station, sd] of shape.stops.slice(next, next + STOPS_AHEAD)) {
+      const here = dwell?.station === station && dwell.phase !== 'done';
+      const at = times.get(station);
+      // Never sooner than the drawn train can get there: a late train the
+      // MTA says is due now is still on its way.
+      const drive = Math.max(0, (sd - p.d) / TYPICAL_METERS_PER_SECOND);
+      const eta = here ? 0 : Math.max(drive, at !== undefined ? at - now : 0);
+      const item: Coming = {
+        tripId: p.train.tripId,
+        route: p.train.route,
+        direction: shape.direction,
+        shape,
+        d: sd,
+        eta,
+      };
+      const list = out.get(station);
+      if (list) list.push(item);
+      else out.set(station, [item]);
+    }
+  }
+  for (const list of out.values()) list.sort((a, b) => a.eta - b.eta);
+  return out;
 }

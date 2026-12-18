@@ -234,7 +234,32 @@ export function pointAt(shape: Shape, d: number): Point {
   const t = (clamped - a0) / span;
   const dx = ((xs[hi] ?? 0) - x0) / span;
   const dy = ((ys[hi] ?? 0) - y0) / span;
-  return { x: x0 + dx * span * t, y: y0 + dy * span * t, dx, dy };
+  // The way of travel turns smoothly from one joint's to the next, so
+  // anything drawn off to the side (tracks, lanes, cars) bends with no
+  // jump where two straight pieces meet.
+  const [ax, ay] = jointWay(shape, lo);
+  const [bx, by] = jointWay(shape, hi);
+  const wx = ax + (bx - ax) * t;
+  const wy = ay + (by - ay) * t;
+  const norm = Math.hypot(wx, wy) || 1;
+  return { x: x0 + dx * span * t, y: y0 + dy * span * t, dx: wx / norm, dy: wy / norm };
+}
+
+// The way of travel at joint i: halfway between its two pieces'.
+function jointWay({ xs, ys }: Shape, i: number): [number, number] {
+  const n = xs.length;
+  const way = (a: number, b: number): [number, number] => {
+    const dx = (xs[b] ?? 0) - (xs[a] ?? 0);
+    const dy = (ys[b] ?? 0) - (ys[a] ?? 0);
+    const l = Math.hypot(dx, dy) || 1;
+    return [dx / l, dy / l];
+  };
+  if (i <= 0) return way(0, 1);
+  if (i >= n - 1) return way(n - 2, n - 1);
+  const [ax, ay] = way(i - 1, i);
+  const [bx, by] = way(i, i + 1);
+  const l = Math.hypot(ax + bx, ay + by) || 1;
+  return [(ax + bx) / l, (ay + by) / l];
 }
 
 interface Found {

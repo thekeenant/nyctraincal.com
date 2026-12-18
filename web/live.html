@@ -46,19 +46,53 @@
     <div class="live-card">
       <h1>Live trains</h1>
       <p>Placed from MTA arrival times. The walkers are made up.</p>
-      <form class="live-search" id="stop-form" role="search">
+      <div class="live-search">
         <label class="live-search-label" for="stop-search">Find your stop</label>
-        <input class="live-search-input" id="stop-search" type="search" list="stop-list"
-          placeholder="Find your stop" autocomplete="off" enterkeyhint="go">
-        <datalist id="stop-list"></datalist>
-      </form>
+        <div class="live-search-field">
+          <svg class="icon live-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+          <input class="live-search-input" id="stop-search" type="text" role="combobox"
+            aria-autocomplete="list" aria-expanded="false" aria-controls="stop-results"
+            placeholder="Find your stop" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          <button class="live-search-clear" id="stop-clear" type="button" aria-label="Clear search" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <ul class="live-results" id="stop-results" role="listbox" aria-label="Matching stops" hidden></ul>
+      </div>
+      <div class="live-lines">
+        <span class="live-line-chips" id="line-chips"></span>
+        <button class="live-lines-btn" id="lines-open" type="button" aria-expanded="false" aria-controls="lines-sheet">Pick your lines</button>
+      </div>
+      <div class="live-lines-sheet" id="lines-sheet" role="group" aria-label="Your lines" hidden>
+        <p>Your lines stand out on the map.</p>
+        <div class="live-lines-grid" id="lines-grid"></div>
+        <button class="live-lines-clear" id="lines-clear" type="button" hidden>Show all lines</button>
+      </div>
     </div>
+    <section class="live-stop" id="stop-panel" aria-labelledby="stop-name" hidden>
+      <div class="live-stop-head">
+        <h2 id="stop-name"></h2>
+        <button class="live-stop-close" id="stop-close" type="button" aria-label="Close stop">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <ul class="live-arrivals" id="stop-arrivals" aria-live="polite"></ul>
+    </section>
+    <section class="live-stop live-detail" id="detail-panel" aria-labelledby="detail-title" aria-live="polite" hidden>
+      <div class="live-stop-head">
+        <h2 id="detail-title"></h2>
+        <button class="live-stop-close" id="detail-close" type="button" aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div id="detail-body"></div>
+    </section>
     <div class="live-label" id="label" role="status" aria-live="polite" hidden>
       <strong id="label-title"></strong>
       <span id="label-detail"></span>
     </div>
     <canvas class="live-map" id="map" tabindex="0" role="img"
-      aria-label="Hand-drawn map of subway trains running now. Drag or use the arrow keys to move, plus and minus to zoom. Point at or tap a train or station to name it."></canvas>
+      aria-label="Hand-drawn map of subway trains running now. Drag or use the arrow keys to move, plus and minus to zoom. Tap a station for its next trains, a train to add its line, or a person to follow their trip."></canvas>
     <p class="live-status" id="status" role="status" aria-live="polite">Loading trains</p>
     <div class="live-zoom">
       <button class="live-btn" id="zoom-in" type="button" aria-label="Zoom in">

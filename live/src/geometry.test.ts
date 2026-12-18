@@ -34,6 +34,7 @@ function train(overrides: Partial<LiveTrain>): LiveTrain {
     nextStop: 'C',
     arrival: 1000,
     motion: 'moving',
+    upcoming: [],
     ...overrides,
   };
 }

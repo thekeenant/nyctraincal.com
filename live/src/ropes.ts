@@ -5,7 +5,7 @@
 // elastic.
 
 import { bendAt, laneOffset, lineOf, TRACK_HALF_LINES } from './draw';
-import type { Shape } from './geometry';
+import { pointAt, type Direction, type Shape } from './geometry';
 
 /** Meters between nodes. */
 export const NODE_METERS = 8;
@@ -26,6 +26,8 @@ export interface Strand {
   /** Lines drawn the same, such as N, Q, R and W: a train carries all of them. */
   line: string;
   route: string;
+  /** Its track: the line and the way trains on it run. */
+  track: string;
   /** Node positions as drawn, in meters: track, lane and bends. */
   x: Float32Array;
   y: Float32Array;
@@ -67,6 +69,8 @@ const SPREAD_NODES = 6;
 /** A car pulling on the ropes: where it is and how it moves, in meters. */
 export interface Car {
   line: string;
+  /** The track it runs on, as `trackKey` names it. */
+  track: string;
   /** Its train, and the way it faces. */
   train: string;
   hx: number;
@@ -268,6 +272,12 @@ export class Ropes {
     const strand: Strand = {
       line: this.groupOf(shape.route),
       route: shape.route,
+      // Right of a shape's travel is its own direction's track; left is
+      // the other direction's.
+      track: trackKey(
+        this.groupOf(shape.route),
+        track > 0 ? shape.direction : other(shape.direction),
+      ),
       x: Float32Array.from(px),
       y: Float32Array.from(py),
       stops: shape.stops.map(([id, d]): [string, number] => [
@@ -290,6 +300,15 @@ export class Ropes {
   }
 }
 
+/** A track's name: its line and the way trains on it run. */
+export function trackKey(line: string, direction: Direction): string {
+  return `${line}|${direction}`;
+}
+
+function other(direction: Direction): Direction {
+  return direction === 'N' ? 'S' : 'N';
+}
+
 /**
  * A shape's track as drawn: points every `step` meters, `track` meters right
  * of its lane, with the hand-drawn bends. Ropes, cars and walkers' walls all
@@ -301,31 +320,17 @@ export function trackPath(
   track: number,
   step: number,
 ): { px: number[]; py: number[] } {
-  const { xs, ys } = shape;
   const lane = laneOffset(shape, lineMeters) + track;
   const px: number[] = [];
   const py: number[] = [];
-  let total = 0;
-  let last = 0;
-  for (let i = 0; i < xs.length - 1; i++) {
-    const ax = xs[i] ?? 0;
-    const ay = ys[i] ?? 0;
-    const bx = xs[i + 1] ?? 0;
-    const by = ys[i + 1] ?? 0;
-    const length = Math.hypot(bx - ax, by - ay);
-    if (!length) continue;
-    const dx = (bx - ax) / length;
-    const dy = (by - ay) / length;
-    let t = px.length ? step - (total - last) : 0;
-    for (; t < length; t += step) {
-      const wx = ax + dx * t - dy * lane;
-      const wy = ay + dy * t + dx * lane;
-      const [bendX, bendY] = bendAt(wx, wy, 1);
-      px.push(wx + bendX);
-      py.push(wy + bendY);
-      last = total + t;
-    }
-    total += length;
+  // Sideways from the smooth way of travel, as cars are placed.
+  for (let a = 0; a < shape.length; a += step) {
+    const q = pointAt(shape, a);
+    const wx = q.x - q.dy * lane;
+    const wy = q.y + q.dx * lane;
+    const [bendX, bendY] = bendAt(wx, wy, 1);
+    px.push(wx + bendX);
+    py.push(wy + bendY);
   }
   return { px, py };
 }

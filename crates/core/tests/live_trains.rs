@@ -40,6 +40,24 @@ fn finds_running_trains_on_the_lines_in_the_feed() {
 }
 
 #[gtest]
+fn lists_each_trains_stops_ahead_in_order_from_the_next() {
+    let now = Utc.timestamp_opt(1_797_000_000, 0).unwrap();
+    let live = live_trains(&[ACE_FEED], now).unwrap();
+    expect_that!(
+        live.trains.iter().filter(|t| t.upcoming.len() > 3).count(),
+        gt(10)
+    );
+    for train in &live.trains {
+        expect_that!(train.upcoming.len(), le(nyctraincal_core::UPCOMING_STOPS));
+        if let Some((first, _)) = train.upcoming.first() {
+            expect_that!(first, eq(&train.next_stop));
+        }
+        let times: Vec<i64> = train.upcoming.iter().map(|(_, t)| *t).collect();
+        expect_that!(times.windows(2).all(|w| w[0] <= w[1]), eq(true));
+    }
+}
+
+#[gtest]
 fn rejects_bytes_that_are_not_a_feed() {
     expect_that!(
         live_trains(

@@ -2,6 +2,7 @@
 // canvas a little bigger than the screen. Drawing runs a few milliseconds a
 // frame; until it is done the last drawing slides and scales with the view.
 
+import { FADED_ALPHA } from './line-picks';
 import {
   addBlob,
   bendAt,
@@ -45,6 +46,9 @@ export class LineLayers {
     private readonly map: SubwayMap,
     private readonly lineWidthAt: (scale: number) => number,
   ) {}
+
+  /** Whether a route is drawn faded: someone picked other lines. */
+  faded: (route: string) => boolean = () => false;
 
   get busy(): boolean {
     return this.building !== null;
@@ -118,19 +122,21 @@ export class LineLayers {
     const visible = shapes.filter((s) => v.sees(s.box, 40));
     // One color at a time onto scratch, so a line never darkens itself, then
     // onto the drawing: in light mode crossings darken like real ink.
+    // Lines someone did not pick are drawn apart, faded.
     const byColor = new Map<string, Shape[]>();
     for (const s of visible) {
-      const marker = lookOf(theme, s.route).marker;
-      const list = byColor.get(marker);
+      const key = `${lookOf(theme, s.route).marker}|${this.faded(s.route) ? 'faded' : ''}`;
+      const list = byColor.get(key);
       if (list) list.push(s);
-      else byColor.set(marker, [s]);
+      else byColor.set(key, [s]);
     }
-    for (const [marker, list] of withLines ? byColor : []) {
+    for (const [key, list] of withLines ? byColor : []) {
+      const [marker = '', dim] = key.split('|');
       sc.clearRect(0, 0, v.width, v.height);
       strokeMarker(sc, markerPaths(v, list, width), marker, width);
       yield;
       out.globalCompositeOperation = theme.dark ? 'source-over' : 'multiply';
-      out.globalAlpha = theme.dark ? 0.88 : 0.95;
+      out.globalAlpha = (theme.dark ? 0.88 : 0.95) * (dim ? FADED_ALPHA : 1);
       out.drawImage(this.scratch, 0, 0, v.width, v.height);
       out.globalCompositeOperation = 'source-over';
       out.globalAlpha = 1;

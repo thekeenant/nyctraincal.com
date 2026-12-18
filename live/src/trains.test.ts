@@ -29,6 +29,7 @@ function train(swing: number, d: number, direction: 'N' | 'S' = 'N'): PlacedTrai
       nextStop: 'x',
       arrival: null,
       motion: 'moving',
+      upcoming: [],
     },
     placed: { shape, d, stoppedAt: null },
     d,
