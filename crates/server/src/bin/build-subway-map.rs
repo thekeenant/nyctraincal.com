@@ -4,8 +4,13 @@
 //! ```text
 //! curl -LO https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip
 //! unzip gtfs_subway.zip -d gtfs
-//! cargo run -p nyctraincal-server --bin build-subway-map -- gtfs
+//! curl -Lo boroughs.geojson https://data.cityofnewyork.us/resource/gthc-hcne.geojson
+//! cargo run -p nyctraincal-server --bin build-subway-map -- gtfs boroughs.geojson
 //! ```
+//!
+//! The borough outlines (NYC Open Data, "Borough Boundaries", shorelines
+//! clipped) are drawn faintly behind the lines, simplified much harder than
+//! the track.
 //!
 //! Coordinates are meters east and south of a point in Manhattan, rounded to
 //! the meter, and each shape is simplified to within a few meters. That keeps
@@ -27,6 +32,9 @@ const METERS_PER_DEGREE_LAT: f64 = 110_540.0;
 const METERS_PER_DEGREE_LON_AT_EQUATOR: f64 = 111_320.0;
 /// Points closer than this to the simplified line are dropped.
 const SIMPLIFY_METERS: f64 = 5.0;
+const LAND_SIMPLIFY_METERS: f64 = 25.0;
+/// Islands and piers smaller than this across are left out.
+const MIN_LAND_METERS: f64 = 250.0;
 
 #[derive(serde::Deserialize)]
 struct StopRow {
@@ -67,6 +75,8 @@ struct SubwayMap {
     /// `[id, name, x, y]` for every station a shape stops at.
     stations: Vec<(String, String, i64, i64)>,
     shapes: BTreeMap<String, Shape>,
+    /// Flat `[x0, y0, x1, y1, ...]` rings of the borough shorelines.
+    land: Vec<Vec<i64>>,
 }
 
 #[derive(Serialize)]
@@ -98,9 +108,11 @@ fn project(lat: f64, lon: f64) -> Point {
 
 fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt().with_target(false).init();
-    let Some(dir) = std::env::args_os().nth(1).map(PathBuf::from) else {
-        bail!("usage: build-subway-map <unzipped gtfs_subway folder>");
+    let mut args = std::env::args_os().skip(1).map(PathBuf::from);
+    let (Some(dir), Some(boroughs)) = (args.next(), args.next()) else {
+        bail!("usage: build-subway-map <unzipped gtfs_subway folder> <boroughs.geojson>");
     };
+    let land = land_outlines(&boroughs)?;
 
     let stops: Vec<StopRow> = read(&dir, "stops.txt")?;
     let trips: Vec<TripRow> = read(&dir, "trips.txt")?;
@@ -165,7 +177,10 @@ fn main() -> anyhow::Result<()> {
         };
         points.sort_by_key(|(seq, _)| *seq);
         stop_list.sort_by_key(|(seq, _)| *seq);
-        let line = simplify(&points.iter().map(|(_, p)| *p).collect::<Vec<_>>());
+        let line = simplify(
+            &points.iter().map(|(_, p)| *p).collect::<Vec<_>>(),
+            SIMPLIFY_METERS,
+        );
 
         let mut placed = Vec::new();
         let mut from_segment = 0;
@@ -200,6 +215,7 @@ fn main() -> anyhow::Result<()> {
             .map(|(id, (name, p))| (id, name, meters(p.x), meters(p.y)))
             .collect(),
         shapes,
+        land,
     })
 }
 
@@ -240,9 +256,54 @@ fn meters(value: f64) -> i64 {
     value.round() as i64
 }
 
+/// Every outer ring of the borough multipolygons, projected and simplified.
+fn land_outlines(path: &Path) -> anyhow::Result<Vec<Vec<i64>>> {
+    let text =
+        std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+    let geojson: serde_json::Value = serde_json::from_str(&text)?;
+    let Some(features) = geojson["features"].as_array() else {
+        bail!("{} has no features", path.display());
+    };
+    let mut rings = Vec::new();
+    for feature in features {
+        let Some(polygons) = feature["geometry"]["coordinates"].as_array() else {
+            continue;
+        };
+        for polygon in polygons {
+            // The first ring of each polygon is its outline; the rest are holes.
+            let Some(outer) = polygon.get(0).and_then(serde_json::Value::as_array) else {
+                continue;
+            };
+            let points: Vec<Point> = outer
+                .iter()
+                .filter_map(|p| Some(project(p.get(1)?.as_f64()?, p.get(0)?.as_f64()?)))
+                .collect();
+            let (min_x, max_x) = points.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+                (lo.min(p.x), hi.max(p.x))
+            });
+            let (min_y, max_y) = points.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+                (lo.min(p.y), hi.max(p.y))
+            });
+            if (max_x - min_x).max(max_y - min_y) < MIN_LAND_METERS {
+                continue;
+            }
+            let ring = simplify(&points, LAND_SIMPLIFY_METERS);
+            if ring.len() >= 4 {
+                rings.push(
+                    ring.iter()
+                        .flat_map(|p| [meters(p.x), meters(p.y)])
+                        .collect(),
+                );
+            }
+        }
+    }
+    info!(rings = rings.len(), "land");
+    Ok(rings)
+}
+
 /// Ramer-Douglas-Peucker: keeps the points that bend the line by more than
-/// [`SIMPLIFY_METERS`].
-fn simplify(points: &[Point]) -> Vec<Point> {
+/// `tolerance` meters.
+fn simplify(points: &[Point], tolerance: f64) -> Vec<Point> {
     if points.len() < 3 {
         return points.to_vec();
     }
@@ -258,7 +319,7 @@ fn simplify(points: &[Point]) -> Vec<Point> {
                 (farthest, distance) = (i, d);
             }
         }
-        if distance > SIMPLIFY_METERS {
+        if distance > tolerance {
             keep[farthest] = true;
             ranges.push((first, farthest));
             ranges.push((farthest, last));
