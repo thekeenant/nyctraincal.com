@@ -13,7 +13,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use chrono::Utc;
 use governor::middleware::NoOpMiddleware;
-use nyctraincal_core::{Feed, Line};
+use nyctraincal_core::{Feed, Line, MTA_ALERTS_URL, MTA_TRIP_FEED_URLS, live_trains};
 use tower::ServiceBuilder;
 use tower::limit::ConcurrencyLimitLayer;
 use tower_governor::GovernorLayer;
@@ -27,6 +27,8 @@ use crate::mta::{CachedFeed, FeedSource};
 
 /// Feeds change slowly and the server caches them for 30 seconds anyway.
 const FEED_CACHE_CONTROL: &str = "public, max-age=60";
+/// Train positions go stale fast; the page polls about this often.
+const TRAINS_CACHE_CONTROL: &str = "public, max-age=15";
 const ANALYTICS_CACHE_CONTROL: &str = "public, max-age=3600";
 const MAX_ALERTS: usize = 100;
 const MAX_CONCURRENT_API_REQUESTS: usize = 50;
@@ -89,6 +91,7 @@ pub(crate) fn router<S: FeedSource>(state: AppState<S>, rate_limit: Arc<RateLimi
     let api = Router::new()
         .route("/api/calendars/train/{line}", get(calendar::<S>))
         .route("/api/lines/{line}/alerts.json", get(alerts::<S>))
+        .route("/api/trains.json", get(trains::<S>))
         .layer(
             ServiceBuilder::new()
                 .layer(GovernorLayer::new(rate_limit))
@@ -99,6 +102,7 @@ pub(crate) fn router<S: FeedSource>(state: AppState<S>, rate_limit: Arc<RateLimi
         .route("/analytics.js", get(analytics::<S>))
         .route("/healthz", get(healthz))
         .route("/trains/{line}", get(train_page))
+        .route("/live", get(live_page))
         .merge(api)
         .fallback(get(static_file))
         .with_state(state)
@@ -109,6 +113,7 @@ pub(crate) fn router<S: FeedSource>(state: AppState<S>, rate_limit: Arc<RateLimi
 enum ApiError {
     UnknownLine,
     Upstream,
+    UpstreamTrains,
 }
 
 impl IntoResponse for ApiError {
@@ -118,6 +123,10 @@ impl IntoResponse for ApiError {
             ApiError::Upstream => (
                 StatusCode::BAD_GATEWAY,
                 "Could not load MTA alerts. Try again in a minute.\n",
+            ),
+            ApiError::UpstreamTrains => (
+                StatusCode::BAD_GATEWAY,
+                "Could not load MTA train positions. Try again in a minute.\n",
             ),
         }
         .into_response()
@@ -165,7 +174,7 @@ async fn load_feed<S: FeedSource>(
     route: FeedRoute,
     headers: &HeaderMap,
 ) -> Result<Feed, ApiError> {
-    let (bytes, cache) = state.feed.bytes().await.map_err(|err| {
+    let (bytes, cache) = state.feed.bytes(MTA_ALERTS_URL).await.map_err(|err| {
         error!(error = %err, "fetching the MTA feed failed");
         ApiError::Upstream
     })?;
@@ -214,6 +223,38 @@ async fn alerts<S: FeedSource>(
     Ok(([(CACHE_CONTROL, FEED_CACHE_CONTROL)], Json(events)).into_response())
 }
 
+/// Every running train. The eight feeds are fetched together; a feed that
+/// fails only hides its lines, so the map stays useful when one is down.
+async fn trains<S: FeedSource>(State(state): State<AppState<S>>) -> Result<Response, ApiError> {
+    let mut fetches = tokio::task::JoinSet::new();
+    for url in MTA_TRIP_FEED_URLS {
+        let feed = Arc::clone(&state.feed);
+        fetches.spawn(async move { (url, feed.bytes(url).await) });
+    }
+    let mut feeds = Vec::with_capacity(MTA_TRIP_FEED_URLS.len());
+    while let Some(joined) = fetches.join_next().await {
+        match joined {
+            Ok((_, Ok((bytes, _)))) => feeds.push(bytes),
+            Ok((url, Err(err))) => error!(url, error = %err, "fetching an MTA trip feed failed"),
+            Err(err) => error!(error = %err, "an MTA trip feed fetch did not finish"),
+        }
+    }
+    if feeds.is_empty() {
+        return Err(ApiError::UpstreamTrains);
+    }
+    let slices: Vec<&[u8]> = feeds.iter().map(AsRef::as_ref).collect();
+    let live = live_trains(&slices, Utc::now()).map_err(|err| {
+        error!(error = %err, "parsing an MTA trip feed failed");
+        ApiError::UpstreamTrains
+    })?;
+    info!(
+        trains = live.trains.len(),
+        feeds = feeds.len(),
+        "trains request"
+    );
+    Ok(([(CACHE_CONTROL, TRAINS_CACHE_CONTROL)], Json(live)).into_response())
+}
+
 async fn analytics<S: FeedSource>(State(state): State<AppState<S>>) -> Response {
     (
         [
@@ -235,6 +276,10 @@ async fn train_page(Path(line): Path<String>) -> Response {
         return not_found();
     }
     asset_response("index.html")
+}
+
+async fn live_page() -> Response {
+    asset_response("live.html")
 }
 
 async fn static_file(uri: Uri) -> Response {
@@ -291,6 +336,8 @@ mod tests {
     use crate::mta::FetchError;
 
     const FIXTURE: &[u8] = include_bytes!("../../core/tests/fixtures/subway-alerts-2025-12-15.pb");
+    const ACE_FIXTURE: &[u8] =
+        include_bytes!("../../core/tests/fixtures/subway-trips-ace-2026-12-18.pb");
     const EXPECTED_A: &str = include_str!("../../core/tests/fixtures/expected/A.ics");
 
     /// Serves the saved feed and counts how often it was asked.
@@ -299,17 +346,23 @@ mod tests {
         fetches: Arc<AtomicUsize>,
     }
 
+    /// The saved alerts and A, C, E feeds. The other trip feeds are down, so
+    /// the trains route also shows it copes with a partial outage.
     impl FeedSource for FixtureFeed {
-        async fn fetch(&self) -> std::result::Result<Bytes, FetchError> {
+        async fn fetch(&self, url: &'static str) -> std::result::Result<Bytes, FetchError> {
             self.fetches.fetch_add(1, Ordering::SeqCst);
-            Ok(Bytes::from_static(FIXTURE))
+            match url {
+                MTA_ALERTS_URL => Ok(Bytes::from_static(FIXTURE)),
+                url if url.ends_with("gtfs-ace") => Ok(Bytes::from_static(ACE_FIXTURE)),
+                _ => Err(FetchError::Status(reqwest::StatusCode::SERVICE_UNAVAILABLE)),
+            }
         }
     }
 
     struct DownFeed;
 
     impl FeedSource for DownFeed {
-        async fn fetch(&self) -> std::result::Result<Bytes, FetchError> {
+        async fn fetch(&self, _url: &'static str) -> std::result::Result<Bytes, FetchError> {
             Err(FetchError::Status(reqwest::StatusCode::SERVICE_UNAVAILABLE))
         }
     }
@@ -569,5 +622,33 @@ mod tests {
             let reply = get(app(FixtureFeed::default(), None), path).await;
             expect_that!(reply.status, eq(StatusCode::NOT_FOUND), "{path}");
         }
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn trains_lists_running_trains_from_the_trip_feeds() {
+        let reply = get(app(FixtureFeed::default(), None), "/api/trains.json").await;
+        expect_that!(reply.status, eq(StatusCode::OK));
+        expect_that!(reply.content_type, eq("application/json"));
+        expect_that!(reply.cache_control, eq("public, max-age=15"));
+        let body: serde_json::Value = serde_json::from_str(&reply.body).unwrap();
+        let trains = body["trains"].as_array().unwrap();
+        expect_that!(trains.len(), gt(20));
+        expect_that!(body["generatedAt"].as_i64(), some(gt(0)));
+        expect_that!(
+            trains[0]["direction"].as_str(),
+            some(any![eq("N"), eq("S")])
+        );
+        expect_that!(
+            trains[0]["motion"].as_str(),
+            some(any![eq("stopped"), eq("moving")])
+        );
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn trains_is_a_bad_gateway_when_every_feed_is_down() {
+        let reply = get(app(DownFeed, None), "/api/trains.json").await;
+        expect_that!(reply.status, eq(StatusCode::BAD_GATEWAY));
     }
 }
