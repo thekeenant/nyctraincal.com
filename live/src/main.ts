@@ -49,8 +49,10 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const view = new View(0, 0, 1, 0, 0);
 const fleet = new Fleet();
-// With ?debug, the fleet is on the window for checking motion by hand.
-if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { liveFleet: fleet });
+// With ?debug, the fleet and each frame's cars are on the window, for
+// checking motion frame by frame.
+const debug = new URLSearchParams(location.search).has('debug');
+if (debug) Object.assign(window, { liveFleet: fleet });
 let map: SubwayMap | null = null;
 let layers: LineLayers | null = null;
 let crowd: Crowd | null = null;
@@ -191,8 +193,7 @@ function frame(time: number): void {
   const shown = layers?.shown;
   if (map && shown) {
     const now = Date.now() / 1000 + clockSkew;
-    const ease = reducedMotion.matches ? 1 : Math.min(1, dt * 2.5);
-    fleet.update(map, trains, now, dt, ease, LINE_METERS);
+    fleet.update(map, trains, now, dt, LINE_METERS);
     const walking = peopleVisible() ? crowd : null;
     // Hidden walkers stay where they are, to be there again on zooming in.
     fleet.dwell(walking, dt);
@@ -219,6 +220,7 @@ function frame(time: number): void {
     }
     if (ropes && roped) {
       const cars = fleet.cars(view, LINE_METERS, groupOf);
+      if (debug) Object.assign(window, { liveCars: cars });
       ropes.pull(cars);
       ropes.step(dt);
       const width = lineWidthAt(view.scale);

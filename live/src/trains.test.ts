@@ -38,8 +38,6 @@ function train(swing: number, d: number, direction: 'N' | 'S' = 'N'): PlacedTrai
     stopped: false,
     speed: Math.sqrt(swing),
     swing,
-    was: d,
-    fresh: true,
   };
 }
 

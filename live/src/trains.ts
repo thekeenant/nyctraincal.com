@@ -38,10 +38,6 @@ const BOARD_SECONDS = 2.5;
 const MAX_HOLD_SECONDS = 25;
 // A train at its first stop shows only once it leaves within this long.
 const START_SOON_SECONDS = 90;
-// The fastest a train glides to catch up with its estimate.
-const CATCH_UP_METERS_PER_SECOND = 25;
-// An estimate this far behind a train holds it still; further, it glides back.
-const BACK_HOLD_METERS = 400;
 // A stop holds a train only while its estimate is this close to the
 // platform.
 const HOLD_REACH_METERS = 400;
@@ -88,10 +84,6 @@ export interface PlacedTrain {
   speed: number;
   /** How hard the train swings its line out on curves, eased. */
   swing: number;
-  /** Where it stood last frame, meters along its shape: it never backs up. */
-  was: number;
-  /** Whether it came into view this frame, so has no place to glide from. */
-  fresh: boolean;
 }
 
 /** Colors for one line: its marker stroke and its cars. */
@@ -125,7 +117,14 @@ export class Fleet {
   private lineMeters = 9;
   private readonly shown = new Map<
     string,
-    { shapeId: string; d: number; speed: number; swing: number }
+    {
+      shapeId: string;
+      d: number;
+      speed: number;
+      swing: number;
+      est: number;
+      estSpeed: number;
+    }
   >();
   private readonly riders = new Map<string, number[]>();
 
@@ -134,15 +133,9 @@ export class Fleet {
    * estimate, and pushed back from the train ahead on the same shape so two
    * never sit on each other.
    */
-  update(
-    map: SubwayMap,
-    trains: LiveTrain[],
-    now: number,
-    dt: number,
-    ease: number,
-    lineMeters: number,
-  ): void {
+  update(map: SubwayMap, trains: LiveTrain[], now: number, dt: number, lineMeters: number): void {
     const all: PlacedTrain[] = [];
+    const moving = new Map<string, { est: number; estSpeed: number; fresh: boolean }>();
     // The MTA's feeds sometimes list a trip twice, at different stops; one
     // train is drawn once, from its first listing.
     const listed = new Set<string>();
@@ -156,70 +149,80 @@ export class Fleet {
       const waiting = train.arrival !== null && train.arrival - now > START_SOON_SECONDS;
       if (placed.d < 1 && waiting) continue;
       const last = this.shown.get(train.tripId);
-      let d = placed.d;
-      let speed = 0;
-      let swing = 0;
-      const was = last?.shapeId === placed.shape.id ? last.d : d;
-      if (last?.shapeId === placed.shape.id && Math.abs(last.d - d) < 2500) {
-        // Trains only go forward: an estimate that moves back holds the
-        // train where it is until the estimate catches up, unless it is far
-        // back, when it glides there.
-        const back = d < last.d && last.d - d < BACK_HOLD_METERS;
-        // Catching up glides no faster than a fast train, never a jump.
-        const glide = Math.min((d - last.d) * ease, CATCH_UP_METERS_PER_SECOND * dt);
-        d = back ? last.d : last.d + glide;
-        const step = dt > 0 ? (d - last.d) / dt : 0;
-        speed = last.speed + (step - last.speed) * Math.min(1, dt * SWING_EASE);
-        swing = last.swing + (speed * speed - last.swing) * Math.min(1, dt * SWING_EASE);
-      }
+      // The same train as last frame, near where it was: it moves on from
+      // there. Anything else (new, rerouted, or the estimate far off after a
+      // sleeping tab) starts where the estimate is.
+      const same = last?.shapeId === placed.shape.id && Math.abs(last.d - placed.d) < SNAP_METERS;
       const [cars, carMeters] = trainSize(train.route);
       const length = cars * (carMeters + CAR_GAP_METERS);
+      const est = placed.d;
+      // How fast the estimate itself is moving, smoothed: the MTA's times
+      // move it in steps.
+      const estSpeed =
+        same && dt > 0
+          ? last.estSpeed +
+            (Math.max(0, (est - last.est) / dt) - last.estSpeed) * Math.min(1, dt * EST_EASE)
+          : 0;
       all.push({
         train,
         placed,
-        d,
+        d: same ? last.d : est,
         cars,
         carMeters,
         length,
         stopped: false,
-        speed,
-        swing,
-        was,
-        fresh: last?.shapeId !== placed.shape.id,
+        speed: same ? last.speed : 0,
+        swing: same ? last.swing : 0,
       });
+      moving.set(train.tripId, { est, estSpeed, fresh: !same });
     }
-    spaceOut(all, dt, lineMeters);
+    // How far each train may go this frame: not into the train ahead on its
+    // track, whatever the line, nor past a platform where people are still
+    // getting on and off.
+    const limits = followLimits(all, lineMeters);
+    for (const p of all) {
+      const dwell = this.dwells.get(p.train.tripId);
+      if (!dwell || dwell.phase === 'done' || dwell.shapeId !== p.placed.shape.id) continue;
+      // Held only near the platform; if the MTA has it well past there, the
+      // stop is over.
+      if (Math.abs(p.placed.d - dwell.d) > HOLD_REACH_METERS) {
+        dwell.phase = 'done';
+        continue;
+      }
+      limits.set(p, Math.min(limits.get(p) ?? Infinity, dwell.d));
+      p.placed = { ...p.placed, stoppedAt: dwell.station };
+    }
+    for (const p of all) {
+      const m = moving.get(p.train.tripId);
+      if (!m) continue;
+      // No train runs off the end of its track.
+      const limit = Math.min(limits.get(p) ?? Infinity, p.placed.shape.length);
+      if (m.fresh) {
+        // A train coming into view is put where it may be at once.
+        p.d = Math.min(p.d, limit);
+        continue;
+      }
+      this.drive(p, m.est, m.estSpeed, limit, dt);
+    }
     // A train pushed back past the start of its line waits off the map.
     for (let i = all.length - 1; i >= 0; i--) if ((all[i]?.d ?? 0) < 0) all.splice(i, 1);
     this.shown.clear();
     this.doors = new Map();
     for (const p of all) {
+      const m = moving.get(p.train.tripId);
       this.shown.set(p.train.tripId, {
         shapeId: p.placed.shape.id,
         d: p.d,
         speed: p.speed,
         swing: p.swing,
+        est: m?.est ?? p.d,
+        estSpeed: m?.estSpeed ?? 0,
       });
-      p.stopped = p.placed.stoppedAt !== null && Math.abs(p.d - p.placed.d) < 5;
+      p.stopped = p.placed.stoppedAt !== null && Math.abs(p.d - p.placed.d) < 5 && p.speed < 0.5;
+      const dwell = this.dwells.get(p.train.tripId);
+      if (dwell && dwell.phase !== 'done' && Math.abs(p.d - dwell.d) < 1) p.stopped = true;
     }
     this.lineMeters = lineMeters;
-    // A train still letting people off or on stays at its platform, even
-    // when the MTA's times say it has left; it catches up after.
-    for (const p of all) {
-      const dwell = this.dwells.get(p.train.tripId);
-      if (!dwell || dwell.phase === 'done' || dwell.shapeId !== p.placed.shape.id) continue;
-      // Held only near the platform; if the MTA has it well past there, the
-      // stop is over and it glides on from where it stands.
-      if (Math.abs(p.placed.d - dwell.d) > HOLD_REACH_METERS) {
-        dwell.phase = 'done';
-        continue;
-      }
-      p.d = dwell.d;
-      p.placed = { ...p.placed, stoppedAt: dwell.station };
-      p.stopped = true;
-      const last = this.shown.get(p.train.tripId);
-      if (last) last.d = dwell.d;
-    }
     for (const id of this.dwells.keys()) if (!this.shown.has(id)) this.dwells.delete(id);
     for (const id of this.riders.keys()) if (!this.shown.has(id)) this.riders.delete(id);
     this.placed = all;
@@ -411,6 +414,26 @@ export class Fleet {
     }
   }
 
+  // Moves a train on by its own speed, never by jumping: it heads for the
+  // estimate at the estimate's pace plus a share of the gap, speeds up and
+  // brakes gently, never backs up, and stops short of `limit`.
+  private drive(p: PlacedTrain, est: number, estSpeed: number, limit: number, dt: number): void {
+    if (dt <= 0) return;
+    const d = p.d;
+    let want = Math.max(0, Math.min(MAX_SPEED, estSpeed + FOLLOW_RATE * (est - d)));
+    // Slow enough to stop by the limit.
+    want = Math.min(want, Math.sqrt(2 * BRAKE * Math.max(0, limit - d)));
+    const v =
+      want > p.speed
+        ? Math.min(want, p.speed + ACCEL * dt)
+        : Math.max(want, p.speed - HARD_BRAKE * dt);
+    let next = d + v * dt;
+    if (next > limit) next = Math.max(d, limit);
+    p.d = next;
+    p.speed = (next - d) / dt;
+    p.swing += (p.speed * p.speed - p.swing) * Math.min(1, dt * SWING_EASE);
+  }
+
   /**
    * Each car of the trains near the view, for the ropes: where it sits on
    * its drawn line, where it holds that line, and how it moves.
@@ -548,59 +571,58 @@ export function sideOf(p: PlacedTrain, lineMeters: number): number {
 // Trains going the same way on one drawn line, even on different routes,
 // keep this many meters apart.
 const FOLLOW_METERS = 20;
-const SPACING_PASSES = 2;
-// How fast a train too close behind another glides back to its place.
-const BACK_UP_METERS_PER_SECOND = 30;
+// How a train drives: its top speed, how fast it speeds up and brakes (and
+// brakes hard when it must), in m/s and m/s², how much of the gap to its
+// estimate it closes each second, and how fast its sense of the estimate's
+// pace follows the estimate. Further off than SNAP_METERS, it starts over
+// at the estimate.
+const MAX_SPEED = 25;
+const ACCEL = 2.5;
+const BRAKE = 2;
+const HARD_BRAKE = 6;
+const FOLLOW_RATE = 0.3;
+const EST_EASE = 0.7;
+const SNAP_METERS = 600;
 
 /**
  * Pushes back any train that runs into the one ahead of it on the same
  * drawn line and direction, whatever its route, so no two sit on each other.
  */
-export function spaceOut(all: PlacedTrain[], dt = 1, lineMeters = 6): void {
-  // Every train against every other, whatever its line: two trains heading
-  // the same way on one track, or on tracks that merge, keep a gap. Trains on
-  // tracks that cross, or that run side by side, are left alone.
+export function followLimits(all: PlacedTrain[], lineMeters = 6): Map<PlacedTrain, number> {
   // Where each train's head is drawn, on its own track: trains whose drawn
   // bodies would touch are kept apart, whatever their routes' shapes say.
-  const drawnHead = (p: PlacedTrain): { x: number; y: number; dx: number; dy: number } => {
+  // Trains on tracks that cross, or that run side by side, are left alone.
+  const heads = all.map((p) => {
     const q = pointAt(p.placed.shape, p.d);
     const off = sideOf(p, lineMeters);
     return { x: q.x - q.dy * off, y: q.y + q.dx * off, dx: q.dx, dy: q.dy };
-  };
+  });
   const touching = lineMeters * CAR_WIDTH_LINES + 1;
-  for (let pass = 0; pass < SPACING_PASSES; pass++) {
-    const heads = all.map(drawnHead);
-    for (let i = 0; i < all.length; i++) {
-      for (let j = i + 1; j < all.length; j++) {
-        const a = all[i];
-        const b = all[j];
-        const ha = heads[i];
-        const hb = heads[j];
-        if (!a || !b || !ha || !hb) continue;
-        const reach = Math.max(a.length, b.length) + FOLLOW_METERS;
-        if (Math.abs(ha.x - hb.x) > reach || Math.abs(ha.y - hb.y) > reach) continue;
-        if (ha.dx * hb.dx + ha.dy * hb.dy < 0.9) continue;
-        const ax = hb.x - ha.x;
-        const ay = hb.y - ha.y;
-        const across = Math.abs(ax * -ha.dy + ay * ha.dx);
-        if (across > touching) continue;
-        // The one further along leads; a tie goes by trip, the same way
-        // every frame.
-        const ahead = ax * ha.dx + ay * ha.dy;
-        const bLeads = ahead > 0 || (ahead === 0 && b.train.tripId < a.train.tripId);
-        const [lead, follow] = bLeads ? [b, a] : [a, b];
-        const gap = Math.abs(ahead);
-        const need = lead.length + FOLLOW_METERS;
-        if (gap >= need) continue;
-        // Back behind the leader's tail: at once for a train just come into
-        // view, otherwise gliding back no faster than a train moves.
-        const target = follow.d - (need - gap);
-        const slowest = follow.was - BACK_UP_METERS_PER_SECOND * dt;
-        follow.d = follow.fresh ? target : Math.max(target, Math.min(follow.d, slowest));
-        heads[bLeads ? i : j] = drawnHead(follow);
-      }
+  const limits = new Map<PlacedTrain, number>();
+  for (let i = 0; i < all.length; i++) {
+    for (let j = i + 1; j < all.length; j++) {
+      const a = all[i];
+      const b = all[j];
+      const ha = heads[i];
+      const hb = heads[j];
+      if (!a || !b || !ha || !hb) continue;
+      const reach = Math.max(a.length, b.length) + FOLLOW_METERS;
+      if (Math.abs(ha.x - hb.x) > reach || Math.abs(ha.y - hb.y) > reach) continue;
+      if (ha.dx * hb.dx + ha.dy * hb.dy < 0.9) continue;
+      const ax = hb.x - ha.x;
+      const ay = hb.y - ha.y;
+      if (Math.abs(ax * -ha.dy + ay * ha.dx) > touching) continue;
+      // The one further along leads; a tie goes by trip, the same way
+      // every frame.
+      const ahead = ax * ha.dx + ay * ha.dy;
+      const bLeads = ahead > 0 || (ahead === 0 && b.train.tripId < a.train.tripId);
+      const [lead, follow] = bLeads ? [b, a] : [a, b];
+      // The follower's head may come up to the leader's tail and a gap.
+      const most = follow.d + Math.abs(ahead) - (lead.length + FOLLOW_METERS);
+      limits.set(follow, Math.min(limits.get(follow) ?? Infinity, most));
     }
   }
+  return limits;
 }
 
 /** A car of a train, where it is drawn, in meters. */
@@ -695,9 +717,11 @@ export function carChain(p: PlacedTrain, lineMeters: number): CarLink[] {
     const fy = prev ? (prev.y + link.y) / 2 : first.y;
     const bx = next ? (next.x + link.x) / 2 : last.x;
     const by = next ? (next.y + link.y) / 2 : last.y;
-    const length = Math.hypot(fx - bx, fy - by) || 1;
-    link.hx = (fx - bx) / length;
-    link.hy = (fy - by) / length;
+    const length = Math.hypot(fx - bx, fy - by);
+    // Couplings on one spot (the very end of a track): the track's way.
+    const way = pointAt(shape, link.along);
+    link.hx = length > 0.5 ? (fx - bx) / length : way.dx;
+    link.hy = length > 0.5 ? (fy - by) / length : way.dy;
   });
   return links;
 }
