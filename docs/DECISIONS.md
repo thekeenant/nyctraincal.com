@@ -110,6 +110,18 @@ edit.
 - **The live map draws lines once per view and moves only trains and
   people** (2026-12-18). The owner asked for a smooth, steady drawing, not
   a stop-motion shake. Bends are fixed to the ground in meters, so they
-  keep their shape as the map zooms, with small screen-sized wiggles on top
-  so far-out views still look hand-drawn. Each color is one path and one
+  keep their shape as the map zooms, smaller bends on top, also in meters. Each color is one path and one
   stroke, which is what makes a redraw after zooming fast.
+
+- **Zoomed in, the live map's lines are ropes that trains carry** (2026-12-18).
+  The owner asked for the look and feel of the reference drawing, studied
+  frame by frame: a train is its line where it is, with paper between its
+  cars and every line under it gone; lines are elastic, so a train drags
+  lines it crosses and they spring back; cars are about twice the line's
+  width. Once a line is 4 px wide, each track is a string of nodes 8 m
+  apart on damped springs (`live/src/ropes.ts`), drawn every frame
+  (`live/src/ink.ts`) and cut at each train's outline, so lines end exactly
+  at trains at the frame rate. Routes on one drawn line (N, Q, R and W) are
+  grouped: their trains space out, and opposing trains move to their right
+  to pass. Zoomed out the cached drawing stays, since there trains are too
+  small to move lines.

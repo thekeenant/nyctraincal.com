@@ -23,6 +23,29 @@
 .live-card h1 { font-size: 22px; line-height: 1.15; letter-spacing: -0.02em; }
 .live-card p { margin-top: 2px; font-size: 14px; color: var(--text-muted); }
 
+.live-search { margin-top: var(--space-3); pointer-events: auto; }
+.live-search-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.live-search-input {
+  width: 100%; min-height: var(--target); padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong); border-radius: calc(var(--radius) - 4px);
+  background: var(--surface-2); color: var(--text); font: inherit; font-size: 16px;
+}
+
+/* The name of the train or station under the pointer, or the one tapped. */
+.live-label {
+  position: absolute; z-index: 2; max-width: 260px;
+  display: grid; gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface); color: var(--text);
+  border-radius: calc(var(--radius) - 4px); box-shadow: var(--shadow);
+  font-size: 14px; pointer-events: none;
+  transform: translate(-50%, calc(-100% - 12px));
+}
+.live-label[hidden] { display: none; }
+.live-label span { color: var(--text-muted); }
+
 .live-status {
   position: absolute; z-index: 1; left: var(--gutter); bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
   margin: 0; padding: var(--space-2) var(--space-3);

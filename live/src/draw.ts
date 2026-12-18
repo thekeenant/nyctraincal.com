@@ -34,17 +34,13 @@ const LANES: Record<string, number> = {
   S: 1,
   SI: 0,
 };
-// How far a train sits off its line's center, so the two directions pass
-// side by side. In line widths.
-const DIRECTION_SIDE = 0.3;
-// The big bends are fixed to the ground, this many meters apart and up to
-// this far off, so they keep their shape as the map zooms.
+// The bends are fixed to the ground in meters, so they keep their shape as
+// the map zooms: long ones this far apart and up to this far off, and
+// smaller ones on top.
 const BEND_METERS = 160;
 const BEND_DEPTH_METERS = 4;
-// Small wiggles on top, in screen pixels, so a line still looks hand-drawn
-// zoomed far out where the big bends are too small to see.
-const WIGGLE_PIXELS = 70;
-const WIGGLE_DEPTH_PIXELS = 1.6;
+const WIGGLE_METERS = 45;
+const WIGGLE_DEPTH_METERS = 1.2;
 
 /**
  * Route ids in the feeds to the bullet whose color they use (`7X` is the
@@ -60,21 +56,16 @@ export function lineOf(route: string): string {
  * How far a shape's line is drawn off its track, in the units of `width`.
  * Southbound shapes run the other way, so their sign flips to stay in lane.
  */
+// Lines that share a street run this many line widths apart, so their
+// trains, about twice as wide as a line, sit side by side.
+const LANE_LINES = 2;
+
 export function laneOffset(shape: Pick<Shape, 'route' | 'direction'>, width: number): number {
   const lane = LANES[lineOf(shape.route)] ?? 0;
-  return lane * width * 1.02 * (shape.direction === 'S' ? -1 : 1);
+  return lane * width * LANE_LINES * (shape.direction === 'S' ? -1 : 1);
 }
 
-/**
- * Like laneOffset, plus the train's side of the line. The offset is to the
- * left of travel, and the two directions travel opposite ways, so the same
- * sign already puts them on opposite sides and they pass each other.
- */
-export function trainOffset(shape: Pick<Shape, 'route' | 'direction'>, width: number): number {
-  return laneOffset(shape, width) + width * DIRECTION_SIDE;
-}
-
-function hash(x: number, y: number, seed: number): number {
+export function hash(x: number, y: number, seed: number): number {
   let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 982451653);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
@@ -110,11 +101,15 @@ export function seedOf(text: string): number {
 export function bendAt(wx: number, wy: number, scale: number, pass = 0): [number, number] {
   const bx = wx / BEND_METERS;
   const by = wy / BEND_METERS;
-  const depth = BEND_DEPTH_METERS * scale;
-  const wf = scale / WIGGLE_PIXELS;
+  const sx = wx / WIGGLE_METERS;
+  const sy = wy / WIGGLE_METERS;
   return [
-    noise(bx, by, 500 + pass) * depth + noise(wx * wf, wy * wf, 700 + pass) * WIGGLE_DEPTH_PIXELS,
-    noise(bx, by, 900 + pass) * depth + noise(wx * wf, wy * wf, 1100 + pass) * WIGGLE_DEPTH_PIXELS,
+    (noise(bx, by, 500 + pass) * BEND_DEPTH_METERS +
+      noise(sx, sy, 700 + pass) * WIGGLE_DEPTH_METERS) *
+      scale,
+    (noise(bx, by, 900 + pass) * BEND_DEPTH_METERS +
+      noise(sx, sy, 1100 + pass) * WIGGLE_DEPTH_METERS) *
+      scale,
   ];
 }
 
@@ -189,7 +184,7 @@ function wobblyPath(view: View, shape: Shape, width: number, pass: number): numb
  * one path and one stroke, which is what keeps redrawing fast.
  */
 export function addShapePath(
-  ctx: CanvasRenderingContext2D,
+  ctx: CanvasRenderingContext2D | Path2D,
   view: View,
   shape: Shape,
   width: number,
@@ -210,21 +205,31 @@ export function addShapePath(
  */
 export function strokeMarker(
   ctx: CanvasRenderingContext2D,
-  view: View,
-  shapes: Shape[],
+  paths: Path2D[],
   color: string,
   width: number,
 ): void {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = color;
-  const passes = width < 5 ? 1 : 2;
-  for (let pass = 0; pass < passes; pass++) {
-    ctx.beginPath();
-    for (const shape of shapes) addShapePath(ctx, view, shape, width, pass * 7);
-    ctx.lineWidth = pass ? width * 0.9 : width;
-    ctx.stroke();
-  }
+  paths.forEach((path, pass) => {
+    ctx.lineWidth = (pass ? 0.9 : 1) * width;
+    ctx.stroke(path);
+  });
+}
+
+/** The marker's paths for shapes: one per pass, each along its own bends. */
+export function markerPaths(view: View, shapes: Shape[], width: number): Path2D[] {
+  return markerBends(width).map((bend) => {
+    const path = new Path2D();
+    for (const shape of shapes) addShapePath(path, view, shape, width, bend);
+    return path;
+  });
+}
+
+/** The bend seed of each marker pass; thin lines get one pass. */
+export function markerBends(width: number): number[] {
+  return width < 5 ? [0] : [0, 7];
 }
 
 /** A shoreline: a thin, shaky pencil line, closed. */

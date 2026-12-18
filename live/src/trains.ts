@@ -1,7 +1,8 @@
 // The trains: where each one is drawn this frame, the riders in its cars,
 // and which ones stand at a station with their doors open.
 
-import { addBlob, addCar, bendAt, laneOffset, riderSpots, seedOf, trainOffset } from './draw';
+import { addBlob, addCar, bendAt, laneOffset, lineOf, riderSpots, seedOf } from './draw';
+import type { Car } from './ropes';
 import { pointAt, placeTrain, type Placed, type Shape, type SubwayMap } from './geometry';
 import type { Boarding, CarDoor, Crowd } from './people';
 import type { LiveTrain } from './trains-api';
@@ -25,16 +26,41 @@ const TRAIN_SIZES: Record<string, [number, number]> = {
   SI: [4, 23],
 };
 const CAR_GAP_METERS = 2.5;
-// Cars are drawn this many line widths wide: wider than the line, as in a
-// drawing, and a train is one solid body over it, so no line shows through.
-export const CAR_WIDTH_LINES = 1.3;
+// Cars are drawn this many line widths wide: about twice the line, as in
+// the drawing the map follows. A train sits on its line and replaces that
+// stretch of it.
+export const CAR_WIDTH_LINES = 1.9;
+// Opposing trains on one line move apart this soon before they meet, in
+// meters between their ends, and ease there at this rate per second.
+const PASS_LEAD_METERS = 120;
+const PASS_EASE = 3;
+// At a stop, riders step off one at a time this often (seconds), then the
+// doors stay open for boarding at least this long, and the train leaves
+// once nobody is still getting on, or after the longest hold.
+const ALIGHT_EVERY_SECONDS = 0.35;
+const BOARD_SECONDS = 2.5;
+const MAX_HOLD_SECONDS = 25;
+
+/** What a train standing at a station is doing. */
+interface Dwell {
+  station: string;
+  shapeId: string;
+  /** Where it stands, meters along its shape. */
+  d: number;
+  phase: 'alighting' | 'boarding' | 'done';
+  /** Riders still to step off. */
+  toAlight: number;
+  /** Seconds in this phase, and since it arrived. */
+  phaseTime: number;
+  held: number;
+}
 // Riders a car can show; riderSpots has this many seats.
 const SEATS = 8;
 // How far a train's momentum swings its line out on a curve: meters of
 // swing per (meter a second)² of speed times curvature (one over the
 // curve's radius in meters), at most SWING_MAX_METERS.
 const SWING_PER_FORCE = 9;
-const SWING_MAX_METERS = 7;
+const SWING_MAX_METERS = 4;
 // How fast the swing follows a change in speed, per second: the line eases
 // out and back instead of jumping.
 const SWING_EASE = 1.5;
@@ -57,6 +83,11 @@ export interface PlacedTrain {
   speed: number;
   /** How hard the train swings its line out on curves, eased. */
   swing: number;
+  /**
+   * How far it has moved off its line's middle to pass an opposing train,
+   * as a share (0 to 1) of half a car's width each side.
+   */
+  pass: number;
 }
 
 /** Colors for one line: its marker stroke and its cars. */
@@ -76,14 +107,23 @@ export interface Stroke {
 }
 
 export class Fleet {
+  /**
+   * `groupOf` names the drawn line a route runs on (N, Q, R and W share
+   * one), so trains on it keep apart and pass each other.
+   */
+  constructor(private readonly groupOf: (route: string) => string = lineOf) {}
+
   placed: PlacedTrain[] = [];
-  /** Station id to the cars of the train standing there. */
+  /** Station id to the cars of trains standing there with doors open. */
   doors = new Map<string, CarDoor[]>();
+  private readonly dwells = new Map<string, Dwell>();
+  /** Where each car was drawn last frame, in screen pixels, for labels. */
+  hits: { train: LiveTrain; shape: Shape; x: number; y: number; r: number }[] = [];
+  private lineMeters = 9;
   private readonly shown = new Map<
     string,
-    { shapeId: string; d: number; speed: number; swing: number }
+    { shapeId: string; d: number; speed: number; swing: number; pass: number }
   >();
-  private readonly stoodAt = new Map<string, string | null>();
   private readonly riders = new Map<string, number[]>();
 
   /**
@@ -107,6 +147,7 @@ export class Fleet {
       let d = placed.d;
       let speed = 0;
       let swing = 0;
+      const pass = last?.pass ?? 0;
       if (last?.shapeId === placed.shape.id && Math.abs(last.d - d) < 2500) {
         d = last.d + (d - last.d) * ease;
         const step = dt > 0 ? (d - last.d) / dt : 0;
@@ -115,22 +156,10 @@ export class Fleet {
       }
       const [cars, carMeters] = trainSize(train.route);
       const length = cars * (carMeters + CAR_GAP_METERS);
-      all.push({ train, placed, d, cars, carMeters, length, stopped: false, speed, swing });
+      all.push({ train, placed, d, cars, carMeters, length, stopped: false, speed, swing, pass });
     }
-    const byShape = new Map<string, PlacedTrain[]>();
-    for (const p of all) {
-      const list = byShape.get(p.placed.shape.id);
-      if (list) list.push(p);
-      else byShape.set(p.placed.shape.id, [p]);
-    }
-    for (const list of byShape.values()) {
-      list.sort((a, b) => b.d - a.d);
-      for (let i = 1; i < list.length; i++) {
-        const ahead = list[i - 1];
-        const p = list[i];
-        if (ahead && p) p.d = Math.min(p.d, ahead.d - ahead.length - 20);
-      }
-    }
+    spaceOut(all, this.groupOf);
+    passApart(all, Math.min(1, dt * PASS_EASE), this.groupOf);
     this.shown.clear();
     this.doors = new Map();
     for (const p of all) {
@@ -139,41 +168,92 @@ export class Fleet {
         d: p.d,
         speed: p.speed,
         swing: p.swing,
+        pass: p.pass,
       });
       p.stopped = p.placed.stoppedAt !== null && Math.abs(p.d - p.placed.d) < 5;
-      if (p.stopped && p.placed.stoppedAt !== null) {
-        this.doors.set(p.placed.stoppedAt, this.carDoors(p, lineMeters));
-      }
     }
+    this.lineMeters = lineMeters;
+    // A train still letting people off or on stays at its platform, even
+    // when the MTA's times say it has left; it catches up after.
+    for (const p of all) {
+      const dwell = this.dwells.get(p.train.tripId);
+      if (!dwell || dwell.phase === 'done' || dwell.shapeId !== p.placed.shape.id) continue;
+      p.d = dwell.d;
+      p.placed = { ...p.placed, stoppedAt: dwell.station };
+      p.stopped = true;
+      const last = this.shown.get(p.train.tripId);
+      if (last) last.d = dwell.d;
+    }
+    for (const id of this.dwells.keys()) if (!this.shown.has(id)) this.dwells.delete(id);
     for (const id of this.riders.keys()) if (!this.shown.has(id)) this.riders.delete(id);
     this.placed = all;
   }
 
   /**
-   * When a train has just stopped, a few of its riders step off and walk
-   * away; when it was already standing there, nothing changes.
+   * Runs each stop in order: riders step off one by one, then the doors
+   * open for the people waiting, then the train may leave. With no walkers
+   * on screen (`crowd` null) a stop holds nothing up.
    */
-  letOff(crowd: Crowd | null): void {
+  dwell(crowd: Crowd | null, dt: number): void {
+    this.doors = new Map();
     for (const p of this.placed) {
+      const id = p.train.tripId;
+      let dwell = this.dwells.get(id);
       const station = p.stopped ? p.placed.stoppedAt : null;
-      const before = this.stoodAt.get(p.train.tripId);
-      this.stoodAt.set(p.train.tripId, station);
-      if (!crowd || station === null || before === station) continue;
-      const doors = this.doors.get(station);
-      const counts = this.ridersOf(p);
-      if (!doors) continue;
-      let leaving = 1 + (seedOf(p.train.tripId + station) % 4);
-      for (let tries = 0; leaving > 0 && tries < 12 && !crowd.full; tries++) {
-        const car = Math.floor(Math.random() * counts.length);
-        const door = doors[car];
-        const count = counts[car] ?? 0;
-        if (!door || count === 0) continue;
-        counts[car] = count - 1;
-        crowd.stepOff(door, count - 1);
-        leaving--;
+      if (station !== null && dwell?.station !== station) {
+        const counts = this.ridersOf(p);
+        const aboard = counts.reduce((a, b) => a + b, 0);
+        dwell = {
+          station,
+          shapeId: p.placed.shape.id,
+          d: p.d,
+          phase: crowd ? 'alighting' : 'done',
+          toAlight: Math.min(aboard, 1 + (seedOf(id + station) % 4)),
+          phaseTime: 0,
+          held: 0,
+        };
+        this.dwells.set(id, dwell);
       }
+      if (!dwell || dwell.phase === 'done' || station === null) continue;
+      if (!crowd) {
+        dwell.phase = 'done';
+        continue;
+      }
+      dwell.phaseTime += dt;
+      dwell.held += dt;
+      const doors = this.carDoors(p, this.lineMeters);
+      if (dwell.phase === 'alighting') {
+        if (dwell.toAlight > 0 && dwell.phaseTime >= ALIGHT_EVERY_SECONDS && !crowd.full) {
+          this.alightOne(p, doors, crowd);
+          dwell.toAlight--;
+          dwell.phaseTime = 0;
+        }
+        if (dwell.toAlight === 0 || crowd.full) {
+          dwell.phase = 'boarding';
+          dwell.phaseTime = 0;
+        }
+      } else {
+        const list = this.doors.get(station);
+        if (list) list.push(...doors);
+        else this.doors.set(station, doors);
+        const settled = dwell.phaseTime >= BOARD_SECONDS && !crowd.boarding(id);
+        if (settled) dwell.phase = 'done';
+      }
+      if (dwell.held >= MAX_HOLD_SECONDS) dwell.phase = 'done';
     }
-    for (const id of this.stoodAt.keys()) if (!this.shown.has(id)) this.stoodAt.delete(id);
+  }
+
+  // One rider steps out of a car that has someone in it.
+  private alightOne(p: PlacedTrain, doors: CarDoor[], crowd: Crowd): void {
+    const counts = this.ridersOf(p);
+    const full = counts.flatMap((count, car) => (count > 0 ? [car] : []));
+    const car = full[Math.floor(Math.random() * full.length)];
+    if (car === undefined) return;
+    const door = doors[car];
+    const count = counts[car] ?? 0;
+    if (!door) return;
+    counts[car] = count - 1;
+    crowd.stepOff(door, count - 1);
   }
 
   /** Walkers who reached a seat ride on in that car. */
@@ -197,9 +277,8 @@ export class Fleet {
     const width = layerWidth * k;
     const carWidth = Math.max(3, width * CAR_WIDTH_LINES);
     const riders: [number, number, number][] = [];
+    this.hits = [];
     const byColor = new Map<string, [number, number, number, number, number][]>();
-    // Each train's spine, front to back, to fill the gaps between its cars.
-    const bodies = new Map<string, [number, number][][]>();
     for (const p of this.placed) {
       const { train, placed, d, cars: count, carMeters, length } = p;
       const { shape } = placed;
@@ -212,17 +291,12 @@ export class Fleet {
       }
       // Lane offsets are pixels of the drawn line; in meters they stay put
       // under the train as the map zooms.
-      const offset = trainOffset(shape, layerWidth) / layerView.scale;
+      const offset = sideOf(p, layerWidth / layerView.scale);
       const look = lookOf(train.route);
       const color = look.car;
       const swingAt = swingOf(p);
-      // The train is the line where it is: its stretch of line is redrawn
-      // swung out by its momentum, and the train rides on that.
-      this.carryLine(ctx, view, stroke, p, swingAt, look.marker);
       let list = byColor.get(color);
       if (!list) byColor.set(color, (list = []));
-      let spines = bodies.get(color);
-      if (!spines) bodies.set(color, (spines = []));
       const seed = seedOf(train.tripId);
       // Zoomed out, a train is one pill as long as the real train.
       const whole = carMeters * view.scale < 4;
@@ -240,14 +314,6 @@ export class Fleet {
         const [dx, dy] = bendAt(wx, wy, layerView.scale);
         return [view.x(wx) + dx * k, view.y(wy) + dy * k];
       };
-      // The spine runs from the front of the first car to the back of the
-      // last, through the gaps, so the train is one body.
-      const spine: [number, number][] = [];
-      const inset = whole ? 0 : CAR_GAP_METERS / 2 + carMeters * 0.3;
-      const steps = whole ? 6 : count * 2;
-      for (let i = 0; i <= steps; i++)
-        spine.push(onStroke(d - inset - ((length - 2 * inset) * i) / steps));
-      spines.push(spine);
       for (let c = 0; c < pieces; c++) {
         const center = d - (c + 0.5) * pitch;
         const [x, y] = onStroke(center);
@@ -257,6 +323,7 @@ export class Fleet {
         const [bx, by] = onStroke(center - pitch / 2);
         const angle = Math.atan2(fy - by, fx - bx);
         list.push([x, y, pieceLength, angle, seed + c * 31]);
+        this.hits.push({ train, shape, x, y, r: Math.max(pieceLength, carWidth) / 2 + 4 });
         if (!whole && carWidth >= 7) {
           const cos = Math.cos(angle);
           const sin = Math.sin(angle);
@@ -270,19 +337,7 @@ export class Fleet {
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     for (const [color, list] of byColor) {
-      // The body first: a thick stroke along each spine, a little narrower
-      // than the cars so their rounded outlines still read.
-      ctx.strokeStyle = color;
-      ctx.lineWidth = carWidth * 0.86;
-      ctx.beginPath();
-      for (const spine of bodies.get(color) ?? []) {
-        spine.forEach(([x, y], i) => {
-          if (i) ctx.lineTo(x, y);
-          else ctx.moveTo(x, y);
-        });
-      }
-      ctx.stroke();
-      // Then the cars, with a faint ink seam between them.
+      // Just the cars, each with a faint ink outline.
       ctx.fillStyle = color;
       ctx.strokeStyle = seam;
       ctx.lineWidth = Math.max(0.75, carWidth * 0.05);
@@ -303,58 +358,50 @@ export class Fleet {
     }
   }
 
-  // Erases the train's stretch of line from the drawing on screen and draws
-  // it again swung out by the train's momentum. The swing fades to nothing
-  // at both ends, so the redrawn stretch meets the rest of the line.
-  private carryLine(
-    ctx: CanvasRenderingContext2D,
-    view: View,
-    stroke: Stroke,
-    p: PlacedTrain,
-    swingAt: (along: number) => number,
-    marker: string,
-  ): void {
-    const { layerView, layerWidth } = stroke;
-    const k = view.scale / layerView.scale;
-    const { shape } = p.placed;
-    const reach = swingReach(p);
-    const middle = p.d - p.length / 2;
-    const from = middle + reach * 2.2;
-    const to = middle - reach * 2.2;
-    let most = 0;
-    const steps = 28;
-    const original: [number, number][] = [];
-    const swung: [number, number][] = [];
-    const lane = laneOffset(shape, layerWidth) / layerView.scale;
-    for (let i = 0; i <= steps; i++) {
-      const along = from + ((to - from) * i) / steps;
-      const q = pointAt(shape, along);
-      const swing = swingAt(along);
-      most = Math.max(most, Math.abs(swing));
-      for (const [list, out] of [
-        [original, lane],
-        [swung, lane + swing],
-      ] as const) {
-        const wx = q.x - q.dy * out;
-        const wy = q.y + q.dx * out;
-        const [dx, dy] = bendAt(wx, wy, layerView.scale);
-        list.push([view.x(wx) + dx * k, view.y(wy) + dy * k]);
+  /**
+   * Each car of the trains near the view, for the ropes: where it sits on
+   * its drawn line, where it holds that line, and how it moves.
+   */
+  cars(view: View, lineMeters: number, groupOf: (route: string) => string): Car[] {
+    const out: Car[] = [];
+    const margin = 200;
+    const minX = view.worldX(0) - margin;
+    const maxX = view.worldX(view.width) + margin;
+    const minY = view.worldY(0) - margin;
+    const maxY = view.worldY(view.height) + margin;
+    for (const p of this.placed) {
+      const { placed, d, cars: count, carMeters, train } = p;
+      const head = pointAt(placed.shape, d);
+      if (head.x < minX || head.x > maxX || head.y < minY || head.y > maxY) continue;
+      const lane = laneOffset(placed.shape, lineMeters);
+      const side = sideOf(p, lineMeters);
+      const swingAt = swingOf(p);
+      const pitch = carMeters + CAR_GAP_METERS;
+      for (let c = 0; c < count; c++) {
+        const q = pointAt(placed.shape, d - (c + 0.5) * pitch);
+        const nx = -q.dy;
+        const ny = q.dx;
+        const wx = q.x + nx * lane;
+        const wy = q.y + ny * lane;
+        const [bx, by] = bendAt(wx, wy, 1);
+        const push = side - lane + swingAt(d - (c + 0.5) * pitch);
+        out.push({
+          line: groupOf(train.route),
+          train: train.tripId,
+          hx: q.dx,
+          hy: q.dy,
+          x: wx + bx,
+          y: wy + by,
+          ox: nx * push,
+          oy: ny * push,
+          vx: q.dx * p.speed,
+          vy: q.dy * p.speed,
+          half: pitch / 2 + 1,
+          side: (lineMeters * CAR_WIDTH_LINES) / 2,
+        });
       }
     }
-    // Too small to see: leave the line as drawn.
-    if (most * view.scale < 0.6) return;
-    const width = layerWidth * k;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.lineWidth = width * 1.25;
-    tracePath(ctx, original);
-    ctx.stroke();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.strokeStyle = marker;
-    ctx.lineWidth = width;
-    tracePath(ctx, swung);
-    ctx.stroke();
+    return out;
   }
 
   // Riders in each car, made up once per train and then kept up to date as
@@ -372,7 +419,7 @@ export class Fleet {
   // the train's side of the line, and the way out to that side.
   private carDoors(p: PlacedTrain, lineMeters: number): CarDoor[] {
     const { placed, d, cars, carMeters, train } = p;
-    const offset = trainOffset(placed.shape, lineMeters);
+    const offset = sideOf(p, lineMeters);
     const counts = this.ridersOf(p);
     const doors: CarDoor[] = [];
     for (let c = 0; c < cars; c++) {
@@ -400,14 +447,6 @@ export class Fleet {
 /** A rider's radius, in car widths; walkers are drawn the same size. */
 export const RIDER_SIZE = 0.11;
 
-function tracePath(ctx: CanvasRenderingContext2D, points: [number, number][]): void {
-  ctx.beginPath();
-  points.forEach(([x, y], i) => {
-    if (i) ctx.lineTo(x, y);
-    else ctx.moveTo(x, y);
-  });
-}
-
 // How far along the line a train's swing spreads either side of its middle.
 function swingReach(p: PlacedTrain): number {
   return Math.max(60, p.length * 0.7);
@@ -415,7 +454,7 @@ function swingReach(p: PlacedTrain): number {
 
 /**
  * The sideways swing of a train's line at each point along its shape, in
- * meters to the left of travel: outward on curves, by speed squared times
+ * meters to the right of travel: outward on curves, by speed squared times
  * curvature, fading away from the train's middle.
  */
 export function swingOf(p: PlacedTrain): (along: number) => number {
@@ -437,4 +476,89 @@ function curvature(shape: Shape, along: number): number {
   const b = pointAt(shape, along + 20);
   const turn = Math.atan2(a.dx * b.dy - a.dy * b.dx, a.dx * b.dx + a.dy * b.dy);
   return turn / 40;
+}
+
+/** Half a car's width plus a clear gap, as a share of a line width. */
+const PASS_SIDE_LINES = CAR_WIDTH_LINES / 2 + 0.3;
+
+/**
+ * Where a train runs across its line, in meters right of travel at a line
+ * width of `lineMeters`: on the line's middle, or moved to its own right to
+ * pass, as on an American road. The two directions travel opposite ways, so
+ * the same sign puts them on opposite sides.
+ */
+export function sideOf(p: PlacedTrain, lineMeters: number): number {
+  return laneOffset(p.placed.shape, lineMeters) + p.pass * PASS_SIDE_LINES * lineMeters;
+}
+
+/**
+ * Eases each train toward its side of the line when a train going the other
+ * way on the same line is about to pass it, and back to the middle after.
+ */
+export function passApart(
+  all: PlacedTrain[],
+  ease: number,
+  groupOf: (route: string) => string = lineOf,
+): void {
+  const byLine = new Map<string, PlacedTrain[]>();
+  for (const p of all) {
+    const key = groupOf(p.train.route);
+    const list = byLine.get(key);
+    if (list) list.push(p);
+    else byLine.set(key, [p]);
+  }
+  for (const list of byLine.values()) {
+    const middles = list.map((p) => pointAt(p.placed.shape, p.d - p.length / 2));
+    list.forEach((p, i) => {
+      let target = 0;
+      const m = middles[i];
+      list.forEach((q, j) => {
+        const n = middles[j];
+        if (q.train.direction === p.train.direction || !m || !n) return;
+        const gap = Math.hypot(m.x - n.x, m.y - n.y) - (p.length + q.length) / 2;
+        const t = Math.max(0, Math.min(1, 1 - gap / PASS_LEAD_METERS));
+        target = Math.max(target, t * t * (3 - 2 * t));
+      });
+      p.pass += (target - p.pass) * ease;
+    });
+  }
+}
+
+// Trains going the same way on one drawn line, even on different routes,
+// keep this many meters apart.
+const FOLLOW_METERS = 20;
+
+/**
+ * Pushes back any train that runs into the one ahead of it on the same
+ * drawn line and direction, whatever its route, so no two sit on each other.
+ */
+export function spaceOut(all: PlacedTrain[], groupOf: (route: string) => string = lineOf): void {
+  const byLine = new Map<string, PlacedTrain[]>();
+  for (const p of all) {
+    const key = `${groupOf(p.train.route)} ${p.train.direction}`;
+    const list = byLine.get(key);
+    if (list) list.push(p);
+    else byLine.set(key, [p]);
+  }
+  for (const list of byLine.values()) {
+    if (list.length < 2) continue;
+    for (let round = 0; round < 2; round++) {
+      for (const p of list) {
+        const head = pointAt(p.placed.shape, p.d);
+        for (const q of list) {
+          if (q === p) continue;
+          // q's head, measured along p's heading from p's head.
+          const qh = pointAt(q.placed.shape, q.d);
+          const ax = qh.x - head.x;
+          const ay = qh.y - head.y;
+          const along = ax * head.dx + ay * head.dy;
+          const across = Math.abs(ax * -head.dy + ay * head.dx);
+          if (across > 15 || along >= 0) continue;
+          // q is behind p: its head must stay behind p's tail.
+          const need = p.length + FOLLOW_METERS;
+          if (-along < need) q.d -= need + along;
+        }
+      }
+    }
+  }
 }

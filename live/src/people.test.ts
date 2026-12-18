@@ -17,7 +17,7 @@ const map = buildMap({
     },
   },
 });
-const LINE_METERS = 12;
+const LINE_METERS = 9;
 
 function door(): CarDoor {
   return {
@@ -50,7 +50,7 @@ describe('Crowd', () => {
   it('treats the line and a margin around it as blocked', () => {
     const crowd = new Crowd(map.shapes.values(), LINE_METERS);
     expect(crowd.blocked(500, 0)).toBe(true);
-    expect(crowd.blocked(500, 8)).toBe(true);
+    expect(crowd.blocked(500, 6)).toBe(true);
     expect(crowd.blocked(500, 40)).toBe(false);
   });
 

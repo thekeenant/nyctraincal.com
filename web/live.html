@@ -46,9 +46,19 @@
     <div class="live-card">
       <h1>Live trains</h1>
       <p>Placed from MTA arrival times. The walkers are made up.</p>
+      <form class="live-search" id="stop-form" role="search">
+        <label class="live-search-label" for="stop-search">Find your stop</label>
+        <input class="live-search-input" id="stop-search" type="search" list="stop-list"
+          placeholder="Find your stop" autocomplete="off" enterkeyhint="go">
+        <datalist id="stop-list"></datalist>
+      </form>
+    </div>
+    <div class="live-label" id="label" role="status" aria-live="polite" hidden>
+      <strong id="label-title"></strong>
+      <span id="label-detail"></span>
     </div>
     <canvas class="live-map" id="map" tabindex="0" role="img"
-      aria-label="Hand-drawn map of subway trains running now. Drag or use the arrow keys to move, plus and minus to zoom."></canvas>
+      aria-label="Hand-drawn map of subway trains running now. Drag or use the arrow keys to move, plus and minus to zoom. Point at or tap a train or station to name it."></canvas>
     <p class="live-status" id="status" role="status" aria-live="polite">Loading trains</p>
     <div class="live-zoom">
       <button class="live-btn" id="zoom-in" type="button" aria-label="Zoom in">

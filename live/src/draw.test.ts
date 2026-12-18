@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { laneOffset, lineOf, riderSpots, trainOffset } from './draw';
+import { laneOffset, lineOf, riderSpots } from './draw';
 
-describe('trainOffset', () => {
-  // Offsets are to the left of travel: along (-dy, dx). A north shape here
-  // travels up the screen, (0, -1), so left is +x; a south one travels down,
-  // so left is -x.
+describe('laneOffset', () => {
+  // Offsets are to the right of travel: along (-dy, dx), with y down the
+  // screen. A north shape here travels up the screen, (0, -1), so right is
+  // +x; a south one travels down, so right is -x.
   const xOf = (direction: 'N' | 'S', offset: number): number =>
     direction === 'N' ? offset : -offset;
 
@@ -13,14 +13,6 @@ describe('trainOffset', () => {
     const north = xOf('N', laneOffset({ route: 'A', direction: 'N' }, 10));
     const south = xOf('S', laneOffset({ route: 'A', direction: 'S' }, 10));
     expect(north).toBeCloseTo(south);
-  });
-
-  it('puts the two directions on opposite sides of the line, so they pass', () => {
-    const line = xOf('N', laneOffset({ route: 'A', direction: 'N' }, 10));
-    const north = xOf('N', trainOffset({ route: 'A', direction: 'N' }, 10)) - line;
-    const south = xOf('S', trainOffset({ route: 'A', direction: 'S' }, 10)) - line;
-    expect(Math.sign(north)).toBe(-Math.sign(south));
-    expect(north).not.toBe(0);
   });
 });
 

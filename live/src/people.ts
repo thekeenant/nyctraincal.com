@@ -8,9 +8,12 @@ import type { Shape } from './geometry';
 import type { LiveTrain } from './trains-api';
 import type { View } from './view';
 
-const MAX_PEOPLE = 60;
-const MAX_WAIT_SECONDS = 20;
-const MAX_WAITING_PER_STATION = 4;
+const MAX_PEOPLE = 140;
+// People arrive a few at a time and wait for their train, so a crowd builds
+// up at a station before a train comes, instead of walkers popping up.
+const MAX_WAIT_SECONDS = 120;
+const MAX_WAITING_PER_STATION = 10;
+const ARRIVALS_PER_STATION_SECOND = 0.06;
 // Walkers head mostly for stations with a train due within this long.
 const DUE_SOON_SECONDS = 180;
 // Walking pace in meters a second, sped up so it reads at a glance.
@@ -154,6 +157,11 @@ export class Crowd {
     return this.people.map(({ walk, state }) => ({ x: walk.x, y: walk.y, state }));
   }
 
+  /** Whether anyone is still walking into a car of this train. */
+  boarding(tripId: string): boolean {
+    return this.people.some((p) => p.state === 'boarding' && p.door.tripId === tripId);
+  }
+
   /** Whether there is no room for another walker. */
   get full(): boolean {
     return this.people.length >= MAX_PEOPLE;
@@ -198,15 +206,15 @@ export class Crowd {
     for (const p of this.people) {
       if (p.state !== 'leaving') waiting.set(p.station, (waiting.get(p.station) ?? 0) + 1);
     }
-    const perSecond = Math.min(4, stations.length * 0.3);
+    const perSecond = Math.min(1.5, stations.length * ARRIVALS_PER_STATION_SECOND);
     const count = Math.floor(perSecond * dt + Math.random());
     for (let i = 0; i < count; i++) {
       const s = stations[Math.floor(Math.random() * stations.length)];
       if (!s) continue;
-      if (!dueSoon.has(s.id) && Math.random() < 0.85) continue;
+      if (!dueSoon.has(s.id) && Math.random() < 0.95) continue;
       if ((waiting.get(s.id) ?? 0) >= MAX_WAITING_PER_STATION) continue;
       const start = this.clearSpot(s.x, s.y, 60, 120);
-      const spot = this.clearSpot(s.x, s.y, 15, 35);
+      const spot = this.crowdSpot(s.id, s.x, s.y);
       if (!start || !spot) continue;
       waiting.set(s.id, (waiting.get(s.id) ?? 0) + 1);
       this.add({
@@ -216,6 +224,20 @@ export class Crowd {
         walk: { x: start[0], y: start[1], tx: spot[0], ty: spot[1], seed: randomSeed() },
       });
     }
+  }
+
+  // A place in the station's crowd: each station's people gather on one
+  // side of it, close together, like a platform.
+  private crowdSpot(id: string, x: number, y: number): [number, number] | null {
+    const side = hashText(id) * Math.PI * 2;
+    for (let tries = 0; tries < 10; tries++) {
+      const angle = side + (Math.random() - 0.5) * 1.2;
+      const dist = 12 + Math.random() * 14;
+      const px = x + Math.cos(angle) * dist;
+      const py = y + Math.sin(angle) * dist;
+      if (!this.blocked(px, py)) return [px, py];
+    }
+    return this.clearSpot(x, y, 15, 35);
   }
 
   // A random point `min` to `max` meters from (x, y) that is off the lines.
@@ -314,4 +336,11 @@ function nearest(doors: CarDoor[], x: number, y: number): CarDoor | undefined {
     }
   }
   return best;
+}
+
+// A number in 0..1 from a station id, the same every time.
+function hashText(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return (h >>> 0) / 4294967295;
 }

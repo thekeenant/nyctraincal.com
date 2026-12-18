@@ -2,7 +2,16 @@
 // canvas a little bigger than the screen. Drawing runs a few milliseconds a
 // frame; until it is done the last drawing slides and scales with the view.
 
-import { addBlob, bendAt, laneOffset, lineOf, seedOf, strokeMarker, strokeOutline } from './draw';
+import {
+  addBlob,
+  bendAt,
+  laneOffset,
+  lineOf,
+  markerPaths,
+  seedOf,
+  strokeMarker,
+  strokeOutline,
+} from './draw';
 import { pointAt, type Shape, type SubwayMap } from './geometry';
 import type { StationSpot } from './people';
 import type { Look, Theme } from './theme';
@@ -15,6 +24,8 @@ interface Drawing {
   view: View;
   canvas: HTMLCanvasElement;
   stations: StationSpot[];
+  /** Whether the lines are in it; zoomed in, the ropes draw them. */
+  withLines: boolean;
 }
 
 interface Job {
@@ -51,7 +62,7 @@ export class LineLayers {
   }
 
   /** Starts drawing for `view`, dropping any drawing in progress. */
-  start(view: View, theme: Theme, shapes: Shape[]): void {
+  start(view: View, theme: Theme, shapes: Shape[], withLines: boolean): void {
     const m = 1 + 2 * MARGIN;
     const canvas = this.canvases.find((c) => c !== this.shown?.canvas);
     if (!canvas) return;
@@ -59,8 +70,9 @@ export class LineLayers {
       view: new View(view.cx, view.cy, view.scale, view.width * m, view.height * m),
       canvas,
       stations: [],
+      withLines,
     };
-    this.building = { drawing, steps: this.draw(drawing, theme, shapes) };
+    this.building = { drawing, steps: this.draw(drawing, theme, shapes, withLines) };
   }
 
   /** Runs the drawing for a few milliseconds; the first one to the end. */
@@ -79,7 +91,14 @@ export class LineLayers {
 
   // Draws lines and stations for one view, yielding after each color so the
   // work spreads over animation frames.
-  private *draw(drawing: Drawing, theme: Theme, shapes: Shape[]): Generator<undefined, void> {
+  // Zoomed in, the ropes draw the lines every frame: this draws only the
+  // shoreline and finds the stations.
+  private *draw(
+    drawing: Drawing,
+    theme: Theme,
+    shapes: Shape[],
+    withLines: boolean,
+  ): Generator<undefined, void> {
     const { view: v, canvas, stations } = drawing;
     const out = canvas.getContext('2d');
     const sc = this.scratch.getContext('2d');
@@ -106,9 +125,9 @@ export class LineLayers {
       if (list) list.push(s);
       else byColor.set(marker, [s]);
     }
-    for (const [marker, list] of byColor) {
+    for (const [marker, list] of withLines ? byColor : []) {
       sc.clearRect(0, 0, v.width, v.height);
-      strokeMarker(sc, v, list, marker, width);
+      strokeMarker(sc, markerPaths(v, list, width), marker, width);
       yield;
       out.globalCompositeOperation = theme.dark ? 'source-over' : 'multiply';
       out.globalAlpha = theme.dark ? 0.88 : 0.95;
@@ -133,7 +152,7 @@ export class LineLayers {
         const y = v.y(wy);
         if (x < -20 || y < -20 || x > v.width + 20 || y > v.height + 20) continue;
         const [dx, dy] = bendAt(wx, wy, v.scale);
-        addBlob(out, x + dx, y + dy, width * 0.34, width * 0.34, seedOf(key));
+        if (withLines) addBlob(out, x + dx, y + dy, width * 0.34, width * 0.34, seedOf(key));
         stations.push({ id, x: p.x, y: p.y });
       }
       out.fill();
