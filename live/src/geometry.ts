@@ -97,6 +97,49 @@ export async function loadMap(): Promise<SubwayMap> {
   return buildMap((await response.json()) as RawMap);
 }
 
+// Corners of the track are rounded into smooth curves, cutting at most this
+// far back from each corner on each pass, so straight runs stay straight.
+const CORNER_CUTS_METERS = [24, 12, 6];
+
+/**
+ * Rounds a track's corners into curves: corner cutting (Chaikin's
+ * algorithm, which converges to a quadratic B-spline, a chain of Bézier
+ * curves), with each cut no longer than a corner needs.
+ */
+export function smoothCorners(flat: number[]): number[] {
+  let points = flat;
+  for (const most of CORNER_CUTS_METERS) {
+    const n = points.length / 2;
+    if (n < 3) return points;
+    const out: number[] = [points[0] ?? 0, points[1] ?? 0];
+    for (let i = 0; i < n - 1; i++) {
+      const ax = points[2 * i] ?? 0;
+      const ay = points[2 * i + 1] ?? 0;
+      const bx = points[2 * i + 2] ?? 0;
+      const by = points[2 * i + 3] ?? 0;
+      const length = Math.hypot(bx - ax, by - ay);
+      if (!length) continue;
+      const cut = Math.min(0.25, most / length);
+      if (i > 0) out.push(ax + (bx - ax) * cut, ay + (by - ay) * cut);
+      if (i < n - 2) out.push(bx - (bx - ax) * cut, by - (by - ay) * cut);
+    }
+    out.push(points[2 * n - 2] ?? 0, points[2 * n - 1] ?? 0);
+    points = out;
+  }
+  return points;
+}
+
+function pathLength(flat: number[]): number {
+  let total = 0;
+  for (let i = 2; i < flat.length; i += 2) {
+    total += Math.hypot(
+      (flat[i] ?? 0) - (flat[i - 2] ?? 0),
+      (flat[i + 1] ?? 0) - (flat[i - 1] ?? 0),
+    );
+  }
+  return total;
+}
+
 export function buildMap(raw: RawMap): SubwayMap {
   const stations = new Map<string, Station>();
   for (const [id, name, x, y] of raw.stations) stations.set(id, { id, name, x, y });
@@ -105,19 +148,22 @@ export function buildMap(raw: RawMap): SubwayMap {
   const byRouteDirection = new Map<string, Shape[]>();
   const byStation = new Map<string, Shape[]>();
   for (const [id, s] of Object.entries(raw.shapes)) {
-    const count = s.points.length / 2;
+    const points = smoothCorners(s.points);
+    const count = points.length / 2;
     const xs = new Float64Array(count);
     const ys = new Float64Array(count);
     const along = new Float64Array(count);
     for (let i = 0; i < count; i++) {
-      xs[i] = s.points[2 * i] ?? 0;
-      ys[i] = s.points[2 * i + 1] ?? 0;
+      xs[i] = points[2 * i] ?? 0;
+      ys[i] = points[2 * i + 1] ?? 0;
       if (i > 0) {
         along[i] =
           (along[i - 1] ?? 0) +
           Math.hypot((xs[i] ?? 0) - (xs[i - 1] ?? 0), (ys[i] ?? 0) - (ys[i - 1] ?? 0));
       }
     }
+    // Smoothing shortens a shape a little; its stops keep their share of it.
+    const stretch = (along[count - 1] ?? 0) / (pathLength(s.points) || 1);
     const shape: Shape = {
       id,
       route: s.route,
@@ -127,7 +173,7 @@ export function buildMap(raw: RawMap): SubwayMap {
       ys,
       along,
       length: along[count - 1] ?? 0,
-      stops: s.stops,
+      stops: s.stops.map(([station, d]): [string, number] => [station, d * stretch]),
       box: boxOf(xs, ys),
     };
     shapes.set(id, shape);

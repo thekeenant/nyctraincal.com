@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { laneOffset } from './draw';
 import { buildMap, pointAt } from './geometry';
-import { passApart, sideOf, swingOf, type PlacedTrain } from './trains';
+import { sideOf, swingOf, type PlacedTrain } from './trains';
 
 // A track that runs east, then curves north through a quarter circle of
 // radius 200 m around (-200, -200), sampled every 5 degrees.
@@ -37,7 +38,8 @@ function train(swing: number, d: number, direction: 'N' | 'S' = 'N'): PlacedTrai
     stopped: false,
     speed: Math.sqrt(swing),
     swing,
-    pass: 0,
+    was: d,
+    fresh: true,
   };
 }
 
@@ -68,41 +70,13 @@ describe('swingOf', () => {
   });
 });
 
-describe('passApart', () => {
-  it('moves opposing trains on one line to opposite sides as they meet', () => {
-    const north = train(0, 300, 'N');
-    const south = train(0, 300, 'S');
-    for (let i = 0; i < 60; i++) passApart([north, south], 0.2);
-    expect(north.pass).toBeGreaterThan(0.95);
-    expect(south.pass).toBeGreaterThan(0.95);
-    // Same shape here, so opposite sides show as opposite signs of offset
-    // once each is measured along its own direction of travel.
-    const lane = sideOf({ ...north, pass: 0 }, 9);
-    expect(sideOf(north, 9) - lane).toBeGreaterThan(0);
-  });
-
-  it('leaves trains far apart on the middle of the line', () => {
-    const north = train(0, 100, 'N');
-    const south = train(0, 1400, 'S');
-    for (let i = 0; i < 60; i++) passApart([north, south], 0.2);
-    expect(north.pass).toBeLessThan(0.01);
-  });
-
-  it('never moves trains going the same way', () => {
-    const a = train(0, 300, 'N');
-    const b = train(0, 300, 'N');
-    for (let i = 0; i < 60; i++) passApart([a, b], 0.2);
-    expect(a.pass).toBe(0);
-  });
-});
-
 describe('sideOf', () => {
-  it('passes on the right of travel', () => {
-    // The test track runs up the screen (y down), so right is +x.
-    const north = { ...train(0, 900, 'N'), pass: 1 };
+  it('runs each train on the track to the right of its travel', () => {
+    // The test track runs up the screen (y down) here, so right is +x.
+    const north = train(0, 900, 'N');
     const q = pointAt(north.placed.shape, 900);
-    const out = sideOf(north, 9) - sideOf({ ...north, pass: 0 }, 9);
     expect(q.dy).toBeLessThan(0);
-    expect(-q.dy * out).toBeGreaterThan(0);
+    const track = sideOf(north, 6) - laneOffset(north.placed.shape, 6);
+    expect(-q.dy * track).toBeGreaterThan(0);
   });
 });

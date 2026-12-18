@@ -48,7 +48,9 @@ const ctx = context;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const view = new View(0, 0, 1, 0, 0);
-const fleet = new Fleet(groupOf);
+const fleet = new Fleet();
+// With ?debug, the fleet is on the window for checking motion by hand.
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { liveFleet: fleet });
 let map: SubwayMap | null = null;
 let layers: LineLayers | null = null;
 let crowd: Crowd | null = null;
@@ -220,19 +222,19 @@ function frame(time: number): void {
       ropes.pull(cars);
       ropes.step(dt);
       const width = lineWidthAt(view.scale);
-      const carWidth = width * CAR_WIDTH_LINES;
-      ink.draw(ctx, view, ropes, theme, width, ratio, cars, groupOf, carWidth);
+      ink.draw(ctx, view, ropes, theme, width, ratio, cars, groupOf);
     }
     const layerWidth = lineWidthAt(layerView.scale);
     const stroke = {
       layerView,
       layerWidth,
       lineMeters: LINE_METERS,
+      roped: Boolean(ropes && roped),
     };
     fleet.draw(ctx, view, stroke, (route) => lookOf(theme, route), theme.ink, theme.ink);
     // Walkers are the same size as the riders in the cars.
-    const radius = layerWidth * k * CAR_WIDTH_LINES * RIDER_SIZE;
-    walking?.draw(ctx, view, layerView.scale, radius, theme.ink);
+    const radius = view.scale * LINE_METERS * CAR_WIDTH_LINES * RIDER_SIZE;
+    walking?.draw(ctx, view, radius, theme.ink);
   }
   showLabel();
   // With reduced motion, draw only while something is changing.
@@ -492,7 +494,7 @@ async function start(): Promise<void> {
   }
   trackShapes = drawnShapes(map);
   ropes = new Ropes(trackShapes, LINE_METERS, groupOf);
-  crowd = new Crowd(map.shapes.values(), LINE_METERS);
+  crowd = new Crowd(trackShapes, LINE_METERS, LINE_METERS * CAR_WIDTH_LINES);
   layers = new LineLayers(map, lineWidthAt);
   const rect = canvas.getBoundingClientRect();
   layers.resize(rect.width, rect.height, ratio);

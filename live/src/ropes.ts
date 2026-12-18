@@ -4,7 +4,7 @@
 // was drawn, with a little overshoot, so the lines move smoothly, like
 // elastic.
 
-import { bendAt, laneOffset, lineOf } from './draw';
+import { bendAt, laneOffset, lineOf, TRACK_HALF_LINES } from './draw';
 import type { Shape } from './geometry';
 
 /** Meters between nodes. */
@@ -52,15 +52,30 @@ interface Motion {
   held: Uint8Array;
   tx: Float32Array;
   ty: Float32Array;
+  /**
+   * The nodes that are moving or pulled, first to last: only these and a
+   * few either side are worked out, not the whole line across the city.
+   */
+  lo: number;
+  hi: number;
 }
+
+// Nodes either side of the moving stretch that are worked out with it, so a
+// wave can spread along the line.
+const SPREAD_NODES = 6;
 
 /** A car pulling on the ropes: where it is and how it moves, in meters. */
 export interface Car {
   line: string;
-  /** Its train, and the way the train heads, for drawing its outline. */
+  /** Its train, and the way it faces. */
   train: string;
   hx: number;
   hy: number;
+  /** Its hitbox: where it is drawn, and its length and width, in meters. */
+  cx: number;
+  cy: number;
+  length: number;
+  width: number;
   /** Its middle on the drawn line, without its push. */
   x: number;
   y: number;
@@ -85,7 +100,10 @@ export class Ropes {
     lineMeters: number,
     private readonly groupOf: (route: string) => string = lineOf,
   ) {
-    for (const shape of shapes) this.add(shape, lineMeters);
+    // Two tracks per line, one each side of its middle.
+    for (const shape of shapes) {
+      for (const side of [-1, 1]) this.add(shape, lineMeters, side * TRACK_HALF_LINES * lineMeters);
+    }
   }
 
   /** The node's offset from the drawn line, in meters. */
@@ -116,6 +134,8 @@ export class Ropes {
           if (distance > car.half) return;
           const m = this.wake(s);
           m.held[i] = 1;
+          m.lo = Math.min(m.lo, i);
+          m.hi = Math.max(m.hi, i);
           m.tx[i] = car.ox;
           m.ty[i] = car.oy;
           this.holding.push((s << 20) | i);
@@ -126,6 +146,8 @@ export class Ropes {
         m.fx[i] = (m.fx[i] ?? 0) + car.vx * w;
         m.fy[i] = (m.fy[i] ?? 0) + car.vy * w;
         m.fd[i] = (m.fd[i] ?? 0) + w;
+        m.lo = Math.min(m.lo, i);
+        m.hi = Math.max(m.hi, i);
       });
     }
   }
@@ -138,15 +160,47 @@ export class Ropes {
       const strand = this.strands[s];
       const m = strand?.motion;
       if (!strand || !m) continue;
-      for (let k = 0; k < steps; k++) settle(m, h);
-      m.fx.fill(0);
-      m.fy.fill(0);
-      m.fd.fill(0);
-      if (still(m)) {
+      const n = m.ox.length;
+      const lo = Math.max(0, m.lo - SPREAD_NODES);
+      const hi = Math.min(n - 1, m.hi + SPREAD_NODES);
+      for (let k = 0; k < steps; k++) settle(m, h, lo, hi);
+      m.fx.fill(0, lo, hi + 1);
+      m.fy.fill(0, lo, hi + 1);
+      m.fd.fill(0, lo, hi + 1);
+      [m.lo, m.hi] = movingRange(m, lo, hi);
+      if (m.hi < m.lo) {
         strand.motion = null;
         this.moving.delete(s);
       }
     }
+  }
+
+  /**
+   * Strands with nodes in the box, in meters, each with the first and last
+   * of those nodes: only that stretch needs drawing.
+   */
+  stretches(minX: number, minY: number, maxX: number, maxY: number): Map<Strand, [number, number]> {
+    const out = new Map<Strand, [number, number]>();
+    const c0 = Math.floor(minX / CELL_METERS);
+    const c1 = Math.floor(maxX / CELL_METERS);
+    const r0 = Math.floor(minY / CELL_METERS);
+    const r1 = Math.floor(maxY / CELL_METERS);
+    for (let c = c0; c <= c1; c++) {
+      for (let r = r0; r <= r1; r++) {
+        for (const packed of this.grid.get(cellKey(c, r)) ?? []) {
+          const strand = this.strands[packed >> 20];
+          if (!strand) continue;
+          const i = packed & 0xfffff;
+          const range = out.get(strand);
+          if (!range) out.set(strand, [i, i]);
+          else {
+            if (i < range[0]) range[0] = i;
+            if (i > range[1]) range[1] = i;
+          }
+        }
+      }
+    }
+    return out;
   }
 
   /** Strands with any node in the box, in meters. */
@@ -173,6 +227,8 @@ export class Ropes {
         held: new Uint8Array(n),
         tx: f(),
         ty: f(),
+        lo: n,
+        hi: -1,
       };
     }
     this.moving.add(s);
@@ -203,34 +259,10 @@ export class Ropes {
     }
   }
 
-  // Resamples a shape every NODE_METERS, in its lane and bends.
-  private add(shape: Shape, lineMeters: number): void {
-    const { xs, ys } = shape;
-    const lane = laneOffset(shape, lineMeters);
-    const px: number[] = [];
-    const py: number[] = [];
-    const along: number[] = [];
-    let total = 0;
-    for (let i = 0; i < xs.length - 1; i++) {
-      const ax = xs[i] ?? 0;
-      const ay = ys[i] ?? 0;
-      const bx = xs[i + 1] ?? 0;
-      const by = ys[i + 1] ?? 0;
-      const length = Math.hypot(bx - ax, by - ay);
-      if (!length) continue;
-      const dx = (bx - ax) / length;
-      const dy = (by - ay) / length;
-      let t = px.length ? NODE_METERS - (total - (along[along.length - 1] ?? 0)) : 0;
-      for (; t < length; t += NODE_METERS) {
-        const wx = ax + dx * t - dy * lane;
-        const wy = ay + dy * t + dx * lane;
-        const [bendX, bendY] = bendAt(wx, wy, 1);
-        px.push(wx + bendX);
-        py.push(wy + bendY);
-        along.push(total + t);
-      }
-      total += length;
-    }
+  // Resamples a shape every NODE_METERS, in its lane, `track` meters right
+  // of it, and bends.
+  private add(shape: Shape, lineMeters: number, track: number): void {
+    const { px, py } = trackPath(shape, lineMeters, track, NODE_METERS);
     if (px.length < 2) return;
     const s = this.strands.length;
     const strand: Strand = {
@@ -258,16 +290,56 @@ export class Ropes {
   }
 }
 
+/**
+ * A shape's track as drawn: points every `step` meters, `track` meters right
+ * of its lane, with the hand-drawn bends. Ropes, cars and walkers' walls all
+ * come from this, so they agree to the centimeter.
+ */
+export function trackPath(
+  shape: Shape,
+  lineMeters: number,
+  track: number,
+  step: number,
+): { px: number[]; py: number[] } {
+  const { xs, ys } = shape;
+  const lane = laneOffset(shape, lineMeters) + track;
+  const px: number[] = [];
+  const py: number[] = [];
+  let total = 0;
+  let last = 0;
+  for (let i = 0; i < xs.length - 1; i++) {
+    const ax = xs[i] ?? 0;
+    const ay = ys[i] ?? 0;
+    const bx = xs[i + 1] ?? 0;
+    const by = ys[i + 1] ?? 0;
+    const length = Math.hypot(bx - ax, by - ay);
+    if (!length) continue;
+    const dx = (bx - ax) / length;
+    const dy = (by - ay) / length;
+    let t = px.length ? step - (total - last) : 0;
+    for (; t < length; t += step) {
+      const wx = ax + dx * t - dy * lane;
+      const wy = ay + dy * t + dx * lane;
+      const [bendX, bendY] = bendAt(wx, wy, 1);
+      px.push(wx + bendX);
+      py.push(wy + bendY);
+      last = total + t;
+    }
+    total += length;
+  }
+  return { px, py };
+}
+
 function cellKey(c: number, r: number): number {
   return (c + 4096) * 8192 + (r + 4096);
 }
 
 // One small step of the springs: held nodes go where their train holds
 // them; the rest spring back, follow their neighbors and feel the drag.
-function settle(m: Motion, h: number): void {
+function settle(m: Motion, h: number, lo: number, hi: number): void {
   const { ox, oy, vx, vy, fx, fy, fd, held, tx, ty } = m;
   const n = ox.length;
-  for (let i = 0; i < n; i++) {
+  for (let i = lo; i <= hi; i++) {
     if (held[i]) {
       vx[i] = ((tx[i] ?? 0) - (ox[i] ?? 0)) / h;
       vy[i] = ((ty[i] ?? 0) - (oy[i] ?? 0)) / h;
@@ -288,7 +360,7 @@ function settle(m: Motion, h: number): void {
     vx[i] = (vx[i] ?? 0) + ax * h;
     vy[i] = (vy[i] ?? 0) + ay * h;
   }
-  for (let i = 0; i < n; i++) {
+  for (let i = lo; i <= hi; i++) {
     let x = (ox[i] ?? 0) + (vx[i] ?? 0) * h;
     let y = (oy[i] ?? 0) + (vy[i] ?? 0) * h;
     const length = Math.hypot(x, y);
@@ -303,11 +375,16 @@ function settle(m: Motion, h: number): void {
   }
 }
 
-function still(m: Motion): boolean {
-  for (let i = 0; i < m.ox.length; i++) {
-    if (m.held[i]) return false;
-    if (Math.abs(m.ox[i] ?? 0) + Math.abs(m.oy[i] ?? 0) > 0.02) return false;
-    if (Math.abs(m.vx[i] ?? 0) + Math.abs(m.vy[i] ?? 0) > 0.02) return false;
-  }
-  return true;
+// The first and last nodes from lo to hi still held, bent or moving; an
+// empty range (hi below lo) when the stretch is at rest.
+function movingRange(m: Motion, lo: number, hi: number): [number, number] {
+  const moving = (i: number): boolean =>
+    Boolean(m.held[i]) ||
+    Math.abs(m.ox[i] ?? 0) + Math.abs(m.oy[i] ?? 0) > 0.02 ||
+    Math.abs(m.vx[i] ?? 0) + Math.abs(m.vy[i] ?? 0) > 0.02;
+  let first = lo;
+  while (first <= hi && !moving(first)) first++;
+  let last = hi;
+  while (last >= first && !moving(last)) last--;
+  return [first, last];
 }

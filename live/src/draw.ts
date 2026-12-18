@@ -56,13 +56,26 @@ export function lineOf(route: string): string {
  * How far a shape's line is drawn off its track, in the units of `width`.
  * Southbound shapes run the other way, so their sign flips to stay in lane.
  */
-// Lines that share a street run this many line widths apart, so their
-// trains, about twice as wide as a line, sit side by side.
-const LANE_LINES = 2;
+// Each line is two tracks, one per direction, this many line widths either
+// side of its middle, so trains going opposite ways pass side by side as in
+// the drawing the map follows. Lines that share a street run this many line
+// widths apart, room for both their tracks.
+export const TRACK_HALF_LINES = 1;
+// Wide enough for a platform strip between neighbors' tracks, where crowds
+// wait.
+const LANE_LINES = 6;
 
 export function laneOffset(shape: Pick<Shape, 'route' | 'direction'>, width: number): number {
   const lane = LANES[lineOf(shape.route)] ?? 0;
   return lane * width * LANE_LINES * (shape.direction === 'S' ? -1 : 1);
+}
+
+/**
+ * Where a train's own track runs, in the units of `width` right of its
+ * travel: its line's lane, then its direction's side, on the right.
+ */
+export function trackOffset(shape: Pick<Shape, 'route' | 'direction'>, width: number): number {
+  return laneOffset(shape, width) + width * TRACK_HALF_LINES;
 }
 
 export function hash(x: number, y: number, seed: number): number {
@@ -292,7 +305,7 @@ export function addBlob(
  * uneven outline.
  */
 export function addCar(
-  ctx: CanvasRenderingContext2D,
+  ctx: CanvasRenderingContext2D | Path2D,
   cx: number,
   cy: number,
   length: number,

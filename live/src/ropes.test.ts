@@ -17,14 +17,29 @@ function ropes(): Ropes {
   return new Ropes(map.shapes.values(), 6);
 }
 
-// The L strand's largest offset, in meters, and its direction.
+// The L tracks' largest offset, in meters, and its direction.
 function bow(r: Ropes): [number, number] {
+  let best: [number, number] = [0, 0];
+  for (const l of r.strands.filter((s) => s.line === 'L')) {
+    for (let i = 0; i < l.x.length; i++) {
+      const o = r.offset(l, i);
+      if (Math.hypot(...o) > Math.hypot(...best)) best = o;
+    }
+  }
+  return best;
+}
+
+// Where the L's tracks run across x = 0, in y: lanes and bends move them.
+function lY(r: Ropes): number {
   const l = r.strands.find((s) => s.line === 'L');
   if (!l) throw new Error('no L');
-  let best: [number, number] = [0, 0];
+  let best = 0;
+  let bestX = Infinity;
   for (let i = 0; i < l.x.length; i++) {
-    const o = r.offset(l, i);
-    if (Math.hypot(...o) > Math.hypot(...best)) best = o;
+    if (Math.abs(l.x[i] ?? 0) < bestX) {
+      bestX = Math.abs(l.x[i] ?? 0);
+      best = l.y[i] ?? 0;
+    }
   }
   return best;
 }
@@ -36,6 +51,10 @@ function car(y: number): Car {
     train: 't',
     hx: 0,
     hy: -1,
+    cx: 0,
+    cy: y,
+    length: 20,
+    width: 11,
     x: 0,
     y,
     ox: 0,
@@ -52,8 +71,9 @@ describe('Ropes', () => {
     const r = ropes();
     // 9 m/s for 6 seconds, as a real train, over the crossing.
     let most = 0;
+    const y = lY(r);
     for (let t = 0; t < 180; t++) {
-      r.pull([car(-460 - t * 0.3)]);
+      r.pull([car(y + 30 - t * 0.3)]);
       r.step(1 / 30);
       most = Math.min(most, bow(r)[1]);
     }
@@ -62,8 +82,9 @@ describe('Ropes', () => {
 
   it('springs every line back once the train has gone', () => {
     const r = ropes();
+    const y = lY(r);
     for (let t = 0; t < 30; t++) {
-      r.pull([car(-460 - t * 3)]);
+      r.pull([car(y + 40 - t * 3)]);
       r.step(1 / 30);
     }
     for (let t = 0; t < 300; t++) {
