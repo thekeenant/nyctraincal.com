@@ -6,6 +6,8 @@ import { paperTile, trackOffset } from './draw';
 import { loadMap, type Shape, type SubwayMap } from './geometry';
 import { LineLayers, lookOf } from './layers';
 import { Ink } from './ink';
+import { Pencil } from './pencil';
+import { setUpThemeToggle } from './theme-toggle';
 import { Crowd } from './people';
 import { DetailPanel } from './detail-panel';
 import { LinePicks } from './line-picks';
@@ -77,6 +79,7 @@ function groupOf(route: string): string {
   return group;
 }
 const ink = new Ink();
+const pencil = new Pencil();
 let trains: LiveTrain[] = [];
 let clockSkew = 0; // server seconds minus this device's
 let theme: Theme = readTheme();
@@ -236,6 +239,12 @@ function frame(time: number): void {
     // the lines and the view is zoomed out, so nothing snaps on a zoom.
     const roped =
       ropes !== null && (lineWidthAt(view.scale) >= ROPE_LINE_PIXELS || !shown.withLines);
+    // A followed person's trip lies under the lines and the trains.
+    const follow = followNow();
+    const life = follow?.life;
+    if (life?.trip) {
+      drawTripRoute(ctx, view, map, life.trip.legs, life.leg, LINE_METERS, theme.ink);
+    }
     if (!roped || !shown.withLines) {
       ctx.drawImage(
         shown.canvas,
@@ -253,11 +262,6 @@ function frame(time: number): void {
       const width = lineWidthAt(view.scale);
       ink.draw(ctx, view, ropes, theme, width, ratio, cars, groupOf, picks.faded);
     }
-    const follow = followNow();
-    const life = follow?.life;
-    if (life?.trip) {
-      drawTripRoute(ctx, view, map, life.trip.legs, life.leg, LINE_METERS, theme.ink);
-    }
     const layerWidth = lineWidthAt(layerView.scale);
     const stroke = {
       layerView,
@@ -265,18 +269,11 @@ function frame(time: number): void {
       lineMeters: LINE_METERS,
       roped: Boolean(ropes && roped),
     };
-    fleet.draw(
-      ctx,
-      view,
-      stroke,
-      (route) => lookOf(theme, route),
-      theme.ink,
-      theme.ink,
-      picks.faded,
-    );
     // Walkers are the same size as the riders in the cars.
     const radius = view.scale * LINE_METERS * CAR_WIDTH_LINES * RIDER_SIZE;
-    walking?.draw(ctx, view, radius, theme.ink);
+    pencil.frame(view, ratio);
+    fleet.draw(ctx, view, stroke, (route) => lookOf(theme, route), pencil, theme.ink, picks.faded);
+    walking?.draw(ctx, view, pencil, radius, theme.ink);
     const hoverRing =
       hoveredPerson !== null && hoveredPerson !== followed ? personPoint(hoveredPerson) : null;
     if (hoverRing) {
@@ -731,6 +728,7 @@ function savePlace(): void {
 // ---- Start ---------------------------------------------------------------
 
 async function start(): Promise<void> {
+  setUpThemeToggle();
   applyTheme();
   new ResizeObserver(resize).observe(canvas);
   new MutationObserver(applyTheme).observe(document.documentElement, {

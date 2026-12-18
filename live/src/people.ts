@@ -15,6 +15,7 @@
 // - People keep room from each other, and grow in and shrink out, so no
 //   dot pops or lands on another.
 
+import { softenEdges, type Pencil } from './pencil';
 import { addBlob } from './draw';
 import type { Direction, Shape, SubwayMap } from './geometry';
 import { Platforms, type CarDoor } from './platforms';
@@ -387,10 +388,15 @@ export class Crowd implements Riders {
     this.makeRoom(dt);
   }
 
-  draw(ctx: CanvasRenderingContext2D, view: View, radius: number, color: string): void {
+  draw(
+    ctx: CanvasRenderingContext2D,
+    view: View,
+    pencil: Pencil,
+    radius: number,
+    color: string,
+  ): void {
     this.drawBridges(ctx, view, color);
     if (!this.walkers.length) return;
-    ctx.fillStyle = color;
     ctx.beginPath();
     for (const { walk, life } of this.walkers) {
       const x = view.x(walk.x);
@@ -401,7 +407,8 @@ export class Crowd implements Riders {
       const r = radius * easeOut(walk.size);
       addBlob(ctx, x, y, r, r * 0.95, life.seed);
     }
-    ctx.fill();
+    pencil.shade(ctx, color);
+    softenEdges(ctx, radius * 0.5);
   }
 
   // A footbridge: a pale deck over the tracks between two inked rails,

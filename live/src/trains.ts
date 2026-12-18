@@ -6,6 +6,7 @@ import { trackKey, type Car } from './ropes';
 import { pointAt, placeTrain, type Placed, type Shape, type SubwayMap } from './geometry';
 import { FADED_ALPHA } from './line-picks';
 import type { CarDoor, Coming, Riders, RiderStart } from './people';
+import { softenEdges, type Pencil } from './pencil';
 import type { LiveTrain } from './trains-api';
 import type { View } from './view';
 
@@ -366,7 +367,7 @@ export class Fleet {
     view: View,
     stroke: Stroke,
     lookOf: (route: string) => TrainLook,
-    seam: string,
+    pencil: Pencil,
     ink: string,
     faded: (route: string) => boolean = () => false,
   ): void {
@@ -461,28 +462,25 @@ export class Fleet {
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
     for (const [key, list] of byColor) {
-      // Just the cars, each with a faint ink outline.
+      // Just the cars, shaded in their color with no outline, their edges
+      // rubbed lighter so they fade out the way a pencil's do.
       const [color = '', alpha = '1'] = key.split('|');
       ctx.globalAlpha = Number(alpha);
-      ctx.fillStyle = color;
-      ctx.strokeStyle = seam;
-      ctx.lineWidth = Math.max(0.75, carWidth * 0.05);
       ctx.beginPath();
       for (const [x, y, len, angle, seed] of list) addCar(ctx, x, y, len, carWidth, angle, seed);
-      ctx.fill();
-      ctx.globalAlpha *= 0.35;
-      ctx.stroke();
+      pencil.shade(ctx, color);
+      softenEdges(ctx, carWidth * 0.18);
       ctx.globalAlpha = 1;
     }
     for (const [alpha, list] of riderLists) {
       if (!list.length) continue;
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = ink;
       ctx.beginPath();
       for (const [x, y, seed] of list) {
         addBlob(ctx, x, y, carWidth * RIDER_SIZE, carWidth * RIDER_SIZE * 0.95, seed);
       }
-      ctx.fill();
+      // Over the car's color, which shows through the tooth.
+      pencil.shade(ctx, ink, false);
     }
     ctx.globalAlpha = 1;
   }
