@@ -94,6 +94,8 @@ export interface PlacedTrain {
   speed: number;
   /** How hard the train swings its line out on curves, eased. */
   swing: number;
+  /** From 0 to 1 as a train placed afresh fades in. */
+  appear: number;
 }
 
 /** Colors for one line: its marker stroke and its cars. */
@@ -132,6 +134,7 @@ export class Fleet {
       d: number;
       speed: number;
       swing: number;
+      appear: number;
       est: number;
       estSpeed: number;
     }
@@ -145,6 +148,10 @@ export class Fleet {
    * for them, and their riders get off unseen.
    */
   near: (x: number, y: number) => boolean = () => true;
+  /** Whether a point is on screen; trains found there come in empty. */
+  inView: (x: number, y: number) => boolean = () => false;
+  // Seconds since the first trains came, when the first view fills in.
+  private age = 0;
   private comingAt = new Map<string, Coming[]>();
   // Trips that came to the end of their run: gone from the map for good,
   // even while the MTA still lists them there.
@@ -156,6 +163,7 @@ export class Fleet {
    * never sit on each other.
    */
   update(map: SubwayMap, trains: LiveTrain[], now: number, dt: number, lineMeters: number): void {
+    if (trains.length) this.age += dt;
     const all: PlacedTrain[] = [];
     const moving = new Map<string, { est: number; estSpeed: number; fresh: boolean }>();
     // The MTA's feeds sometimes list a trip twice, at different stops; one
@@ -196,6 +204,7 @@ export class Fleet {
         stopped: false,
         speed: same ? last.speed : 0,
         swing: same ? last.swing : 0,
+        appear: same ? last.appear : 0,
       });
       moving.set(train.tripId, { est, estSpeed, fresh: !same });
     }
@@ -248,9 +257,10 @@ export class Fleet {
       if (m.fresh) {
         // A train coming into view is put where it may be at once.
         p.d = Math.min(p.d, limit);
+        p.appear = Math.min(1, p.appear + dt / APPEAR_SECONDS);
         continue;
       }
-      this.drive(p, m.est, m.estSpeed, limit, dt);
+      drive(p, m.est, m.estSpeed, limit, dt);
       // A train at the end of its run leaves the map, so one behind it can
       // come in; nothing ever moves backward.
       if (p.d >= p.placed.shape.length - 1 && m.est >= p.placed.shape.length - 1) {
@@ -270,6 +280,7 @@ export class Fleet {
         d: p.d,
         speed: p.speed,
         swing: p.swing,
+        appear: p.appear,
         est: m?.est ?? p.d,
         estSpeed: m?.estSpeed ?? 0,
       });
@@ -312,12 +323,16 @@ export class Fleet {
       const doors = this.carDoors(p, this.lineMeters);
       if (dwell.phase === 'alighting') {
         if (dwell.toAlight > 0 && dwell.phaseTime >= ALIGHT_EVERY_SECONDS && !people.full) {
-          const [rider] = people.dueOff(id, dwell.station, ahead);
+          // One at a time through each car's door.
+          const due = people.dueOff(id, dwell.station, ahead);
+          const rider = due.find((r) => !people.carBusy(id, r.car));
           const door = rider && doors[rider.car];
-          // With no clear platform beside the car, they ride on a stop.
-          if (rider && door && !people.stepOff(door, rider, dwell.station)) people.rideOn(rider);
-          dwell.toAlight--;
-          dwell.phaseTime = 0;
+          if (rider && door) {
+            // With no clear platform beside the car, they ride on a stop.
+            if (!people.stepOff(door, rider, dwell.station)) people.rideOn(rider);
+            dwell.toAlight--;
+            dwell.phaseTime = 0;
+          }
         }
         if (dwell.toAlight <= 0 || people.full) {
           dwell.phase = 'boarding';
@@ -361,8 +376,8 @@ export class Fleet {
     // Meters per line width of the lines the cars sit on.
     const meters = roped ? stroke.lineMeters : layerWidth / layerView.scale;
     const carWidth = Math.max(3, width * CAR_WIDTH_LINES);
-    const riders: [number, number, number][] = [];
-    const fadedRiders: [number, number, number][] = [];
+    // Riders by how opaque their train is drawn.
+    const riderLists = new Map<number, [number, number, number][]>();
     this.hits = [];
     const byColor = new Map<string, [number, number, number, number, number][]>();
     for (const p of this.placed) {
@@ -381,7 +396,10 @@ export class Fleet {
       const look = lookOf(train.route);
       // Trains of lines someone did not pick are drawn apart, faded.
       const dim = faded(train.route);
-      const color = `${look.car}|${dim ? 'faded' : ''}`;
+      // Faded lines and trains fading in, in steps of a tenth.
+      const alpha = Math.round((dim ? FADED_ALPHA : 1) * p.appear * 10) / 10;
+      if (alpha <= 0) continue;
+      const color = `${look.car}|${String(alpha)}`;
       const swingAt = swingOf(p);
       let list = byColor.get(color);
       if (!list) byColor.set(color, (list = []));
@@ -432,11 +450,10 @@ export class Fleet {
           const seats = taken[c] ?? 0;
           spots.forEach(([lx, ly], r) => {
             if (!(seats & (1 << r))) return;
-            (dim ? fadedRiders : riders).push([
-              x + lx * cos - ly * sin,
-              y + lx * sin + ly * cos,
-              seed + c * 7 + r,
-            ]);
+            // Riders fade in with their train, never popping in after it.
+            let list = riderLists.get(alpha);
+            if (!list) riderLists.set(alpha, (list = []));
+            list.push([x + lx * cos - ly * sin, y + lx * sin + ly * cos, seed + c * 7 + r]);
           });
         }
       }
@@ -445,8 +462,8 @@ export class Fleet {
     ctx.lineCap = 'round';
     for (const [key, list] of byColor) {
       // Just the cars, each with a faint ink outline.
-      const [color = '', dim] = key.split('|');
-      ctx.globalAlpha = dim ? FADED_ALPHA : 1;
+      const [color = '', alpha = '1'] = key.split('|');
+      ctx.globalAlpha = Number(alpha);
       ctx.fillStyle = color;
       ctx.strokeStyle = seam;
       ctx.lineWidth = Math.max(0.75, carWidth * 0.05);
@@ -457,10 +474,7 @@ export class Fleet {
       ctx.stroke();
       ctx.globalAlpha = 1;
     }
-    for (const [list, alpha] of [
-      [riders, 1],
-      [fadedRiders, FADED_ALPHA],
-    ] as const) {
+    for (const [alpha, list] of riderLists) {
       if (!list.length) continue;
       ctx.globalAlpha = alpha;
       ctx.fillStyle = ink;
@@ -471,26 +485,6 @@ export class Fleet {
       ctx.fill();
     }
     ctx.globalAlpha = 1;
-  }
-
-  // Moves a train on by its own speed, never by jumping: it heads for the
-  // estimate at the estimate's pace plus a share of the gap, speeds up and
-  // brakes gently, never backs up, and stops short of `limit`.
-  private drive(p: PlacedTrain, est: number, estSpeed: number, limit: number, dt: number): void {
-    if (dt <= 0) return;
-    const d = p.d;
-    let want = Math.max(0, Math.min(MAX_SPEED, estSpeed + FOLLOW_RATE * (est - d)));
-    // Slow enough to stop by the limit.
-    want = Math.min(want, Math.sqrt(2 * BRAKE * Math.max(0, limit - d)));
-    const v =
-      want > p.speed
-        ? Math.min(want, p.speed + ACCEL * dt)
-        : Math.max(want, p.speed - HARD_BRAKE * dt);
-    let next = d + v * dt;
-    if (next > limit) next = Math.max(d, limit);
-    p.d = next;
-    p.speed = (next - d) / dt;
-    p.swing += (p.speed * p.speed - p.swing) * Math.min(1, dt * SWING_EASE);
   }
 
   /**
@@ -540,7 +534,10 @@ export class Fleet {
   // Which seats are taken in each car: riders are people, each in a seat.
   private ridersOf(p: PlacedTrain): number[] {
     if (!this.people) return [];
-    return this.people.seats(p.train.tripId, p.cars, () => riderStart(p));
+    return this.people.seats(p.train.tripId, p.cars, () => {
+      const head = pointAt(p.placed.shape, p.d);
+      return { ...riderStart(p), watched: this.age > 2 && this.inView(head.x, head.y) };
+    });
   }
 
   // The cars of a stopped train, for walkers: middles and seats in meters on
@@ -636,7 +633,50 @@ const BRAKE = 2;
 const HARD_BRAKE = 6;
 const FOLLOW_RATE = 0.3;
 const EST_EASE = 0.7;
-const SNAP_METERS = 600;
+const SNAP_METERS = 5000;
+// A train far behind its estimate zooms to catch up: its top speed and
+// how hard it speeds up and brakes grow with the gap (per meter of gap),
+// up to CATCH_MAX_SPEED, then ease back to normal as it closes in.
+const CATCH_SPEED_PER_METER = 0.15;
+const CATCH_MAX_SPEED = 160;
+const CATCH_ACCEL_PER_METER = 0.02;
+// A train placed afresh fades in over this many seconds.
+const APPEAR_SECONDS = 0.6;
+
+/**
+ * Moves a train on by its own speed, never by jumping: it heads for the
+ * estimate at the estimate's pace plus a share of the gap, speeds up and
+ * brakes gently, never backs up, and stops short of `limit`. Far behind,
+ * it zooms: faster, with harder speeding up and braking, until caught up.
+ */
+export function drive(
+  p: PlacedTrain,
+  est: number,
+  estSpeed: number,
+  limit: number,
+  dt: number,
+): void {
+  if (dt <= 0) return;
+  const d = p.d;
+  const gap = Math.max(0, est - d);
+  const top = Math.max(MAX_SPEED, Math.min(CATCH_MAX_SPEED, gap * CATCH_SPEED_PER_METER));
+  // Braking from a zoom is as hard as it needs to be to ease out smoothly.
+  const accel = ACCEL + gap * CATCH_ACCEL_PER_METER;
+  const brake = HARD_BRAKE + Math.max(0, p.speed - MAX_SPEED) * FOLLOW_RATE;
+  let want = Math.max(0, Math.min(top, estSpeed + FOLLOW_RATE * (est - d)));
+  // Slow enough to stop by the limit.
+  want = Math.min(want, Math.sqrt(2 * Math.max(BRAKE, brake / 2) * Math.max(0, limit - d)));
+  const v =
+    want > p.speed ? Math.min(want, p.speed + accel * dt) : Math.max(want, p.speed - brake * dt);
+  let next = d + v * dt;
+  if (next > limit) next = Math.max(d, limit);
+  p.d = next;
+  p.speed = (next - d) / dt;
+  // The line's swing on curves is that of a train at normal speed.
+  const swingSpeed = Math.min(p.speed, MAX_SPEED);
+  p.swing += (swingSpeed * swingSpeed - p.swing) * Math.min(1, dt * SWING_EASE);
+  p.appear = Math.min(1, p.appear + dt / APPEAR_SECONDS);
+}
 
 /**
  * Pushes back any train that runs into the one ahead of it on the same
@@ -805,6 +845,7 @@ function riderStart(p: PlacedTrain): RiderStart {
     direction: p.placed.shape.direction,
     boarded: stops[back]?.[0] ?? stops[0]?.[0] ?? '',
     ahead: stops.slice(next, next + STOPS_AHEAD).map(([id]) => id),
+    watched: false,
   };
 }
 

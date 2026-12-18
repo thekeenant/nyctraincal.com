@@ -117,6 +117,14 @@
 .live-detail-legs li.is-done { color: var(--text-muted); }
 .live-detail-legs li.is-done .bullet { opacity: 0.45; }
 .live-detail-legs li[aria-current="step"] { font-weight: 700; }
+.live-detail-stops { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; }
+.live-detail-stops li {
+  display: flex; justify-content: space-between; gap: var(--space-3);
+  min-height: 36px; align-items: center; font-size: 15px; border-bottom: 1px solid var(--border);
+}
+.live-detail-stops li:first-child { font-weight: 700; }
+.live-detail-stops li span { color: var(--text-muted); white-space: nowrap; }
+.live-detail-action[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
 .live-detail-action {
   margin-top: var(--space-3); min-height: var(--target); padding: 0 var(--space-4);
   border: 1px solid var(--border-strong); border-radius: 999px;
@@ -167,3 +175,8 @@
   background: var(--surface); color: var(--text); box-shadow: var(--shadow);
 }
 .live-btn:hover { background: var(--surface-2); }
+
+/* Credit for the map's idea and look. */
+.live-credit { pointer-events: auto; margin-top: var(--space-1); color: var(--text-muted); font-size: 13px; }
+.live-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+

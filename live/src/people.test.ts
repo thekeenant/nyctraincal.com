@@ -130,6 +130,16 @@ describe('Crowd', () => {
     for (let i = 0; i < 2000 && c.ridersOf('t').length < 4; i++) {
       const used = c.ridersOf('t').reduce((a, r) => a | (1 << r.seat), 0);
       c.step(0.1, stations, trains('S', used));
+      // A seat is drawn taken only once its person sits in it: no dot shows
+      // in the car before someone walks in.
+      const drawn = c.seats('t', 1, () => ({
+        route: 'A',
+        direction: 'S',
+        boarded: '',
+        ahead: [],
+        watched: true,
+      }))[0];
+      expect((drawn ?? 0).toString(2).replaceAll('0', '').length).toBe(c.ridersOf('t').length);
       // Off the platform only past the car's middle door, into the car.
       for (const p of c.positions) {
         if (p.state === 'boarding' && c.platforms.blocked(p.x, p.y)) {

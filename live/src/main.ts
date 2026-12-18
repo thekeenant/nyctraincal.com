@@ -2,7 +2,7 @@
 // the hand-drawn lines once per view, with trains and people gliding over
 // them every frame.
 
-import { paperTile } from './draw';
+import { paperTile, trackOffset } from './draw';
 import { loadMap, type Shape, type SubwayMap } from './geometry';
 import { LineLayers, lookOf } from './layers';
 import { Ink } from './ink';
@@ -213,6 +213,14 @@ function frame(time: number): void {
       view.worldY(view.height) + margin,
     ];
     fleet.near = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+    // A train's whole length past the edge still counts as in view.
+    const [v0, w0, v1, w1] = [
+      view.worldX(0) - 200,
+      view.worldY(0) - 200,
+      view.worldX(view.width) + 200,
+      view.worldY(view.height) + 200,
+    ];
+    fleet.inView = (x, y) => x >= v0 && x <= v1 && y >= w0 && y <= w1;
     fleet.update(map, trains, now, dt, LINE_METERS);
     // Hidden walkers stay where they are, to be there again on zooming in.
     fleet.dwell(dt);
@@ -269,6 +277,17 @@ function frame(time: number): void {
     // Walkers are the same size as the riders in the cars.
     const radius = view.scale * LINE_METERS * CAR_WIDTH_LINES * RIDER_SIZE;
     walking?.draw(ctx, view, radius, theme.ink);
+    const hoverRing =
+      hoveredPerson !== null && hoveredPerson !== followed ? personPoint(hoveredPerson) : null;
+    if (hoverRing) {
+      ctx.strokeStyle = theme.ink;
+      ctx.globalAlpha = 0.6;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(view.x(hoverRing[0]), view.y(hoverRing[1]), radius * 2.2 + 3, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     if (follow?.at) {
       // A ring around the person followed.
       ctx.strokeStyle = theme.ink;
@@ -280,18 +299,31 @@ function frame(time: number): void {
         const ease = Math.min(1, dt * 3);
         view.cx += (follow.at[0] - view.cx) * ease;
         view.cy += (follow.at[1] - view.cy) * ease;
-        viewMoved = true;
-        viewMovedAt = time;
+        // Following never holds the line layer back: it redraws a moment
+        // after each move, so it is never left stretched from another zoom.
+        if (!viewMoved) {
+          viewMoved = true;
+          viewMovedAt = time;
+        }
         savePlace();
       }
     }
     if (trainShown) {
       const hit = fleet.placed.find((t) => t.train.tripId === trainShown);
       if (hit) {
+        const now = Date.now() / 1000 + clockSkew;
+        const stops = hit.train.upcoming
+          .filter(([, at]) => at >= now - 30)
+          .slice(0, 5)
+          .map(([id, at]): [string, number] => [
+            map?.stations.get(id)?.name ?? id,
+            Math.max(0, at - now),
+          ]);
         detail.train(
           trainText(map, hit.train, hit.placed.shape),
           hit.train.route,
           picks.picked(hit.train.route),
+          stops,
         );
       } else {
         trainShown = null;
@@ -366,6 +398,7 @@ for (const type of ['pointerup', 'pointercancel'] as const) {
 
 canvas.addEventListener('pointerleave', () => {
   hovered = null;
+  hoveredPerson = null;
   requestFrame();
 });
 
@@ -441,11 +474,23 @@ function targetAt(x: number, y: number): Target | null {
 }
 
 function hoverAt(x: number, y: number): void {
-  const next = targetAt(x, y);
-  if (JSON.stringify(next) === JSON.stringify(hovered)) return;
+  // People first, as a tap picks them first.
+  const person = personAt(x, y);
+  const next = person === null ? targetAt(x, y) : null;
+  const same = JSON.stringify(next) === JSON.stringify(hovered) && person === hoveredPerson;
+  if (same) return;
   hovered = next;
-  canvas.style.cursor = next ? 'pointer' : '';
+  hoveredPerson = person;
+  canvas.style.cursor = next || person !== null ? 'pointer' : '';
   requestFrame();
+}
+
+// Where someone is on the map: on foot, or in their seat.
+function personPoint(id: number): [number, number] | null {
+  const where = crowd?.where(id);
+  if (where?.kind === 'walking') return [where.x, where.y];
+  if (where?.kind === 'riding') return fleet.seatAt(where.tripId, where.car, where.seat);
+  return null;
 }
 
 let labelShown = '';
@@ -555,6 +600,8 @@ const picks = new LinePicks(
 // ---- Following a person, showing a train ------------------------------------
 
 let followed: number | null = null;
+// The person under the mouse, ringed so it is plain they can be clicked.
+let hoveredPerson: number | null = null;
 // Their trip, kept after they leave so the card can say they arrived.
 let followedLife: Life | null = null;
 let followCamera = false;
@@ -573,6 +620,13 @@ const detail = new DetailPanel(
     requestFrame();
   },
   picks.toggle,
+  () => {
+    // A toggle: the map keeps them in the middle, or lets them go.
+    followCamera = !followCamera;
+    // Close enough to see people, if zoomed out since.
+    if (followCamera && !peopleVisible()) view.scale = Math.max(view.scale, STOP_SCALE);
+    moved();
+  },
 );
 
 function closeDetail(): void {
@@ -599,9 +653,12 @@ function followNow(): { life: Life; at: [number, number] | null } | null {
       dueIn = fleet.coming(station).find((c) => c.tripId === waitingFor)?.eta ?? null;
     }
   } else if (where?.kind === 'riding') {
-    at = fleet.seatAt(where.tripId, where.car, where.seat);
+    at = personPoint(followed);
+    const train = fleet.placed.find((t) => t.train.tripId === where.tripId)?.train;
+    const off = train?.upcoming.find(([id]) => id === life.ride.alight)?.[1];
+    if (off !== undefined) dueIn = Math.max(0, off - (Date.now() / 1000 + clockSkew));
   }
-  detail.person(map, { life, where, dueIn });
+  detail.person(map, { life, where, dueIn, following: followCamera });
   return { life, at };
 }
 
@@ -694,7 +751,7 @@ async function start(): Promise<void> {
   ropes = new Ropes(trackShapes, LINE_METERS, groupOf);
   crowd = new Crowd(map, trackShapes, LINE_METERS, LINE_METERS * CAR_WIDTH_LINES);
   fleet.people = crowd;
-  if (debug) Object.assign(window, { liveCrowd: crowd });
+  if (debug) Object.assign(window, { liveCrowd: crowd, liveTrackOffset: trackOffset });
   layers = new LineLayers(map, lineWidthAt);
   layers.faded = picks.faded;
   const rect = canvas.getBoundingClientRect();

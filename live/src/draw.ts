@@ -331,9 +331,19 @@ export function addCar(
   ctx.closePath();
 }
 
+// A rider's radius in car widths (trains.ts draws them this size), and the
+// least gap kept between two riders, so a full car reads as people packed
+// shoulder to shoulder, never as one dot on another.
+const SEAT_RADIUS = 0.11;
+const SEAT_GAP = 0.04;
+// Rows sit this far either side of the car's middle line, in car widths:
+// the aisle between them is clear for someone walking down it.
+const ROW_OFFSET = 0.27;
+
 /**
- * Where `count` riders sit in a car of `length` by `width`, from its middle:
- * two rows, kept inside the car's edge.
+ * Where `count` riders (up to 8) sit in a car of `length` by `width`, from
+ * its middle: two rows of seats, none in the middle of the car, where the
+ * doors are. Each seat wobbles a little, never so far that two touch.
  */
 export function riderSpots(
   count: number,
@@ -341,13 +351,18 @@ export function riderSpots(
   width: number,
   seed: number,
 ): [number, number][] {
+  const pitch = length / 5.4;
+  const room = Math.max(0, (pitch - width * (2 * SEAT_RADIUS + SEAT_GAP)) / 2);
+  const rowRoom = Math.max(0, (ROW_OFFSET - SEAT_RADIUS - SEAT_GAP) * width * 0.3);
   const spots: [number, number][] = [];
   for (let k = 0; k < count; k++) {
-    const col = (k >> 1) - 1.5;
-    const row = (k & 1) - 0.5;
-    const jx = noise(k, 1, seed) * 0.08;
-    const jy = noise(k + 9, 1, seed) * 0.06;
-    spots.push([(col / 4.6 + jx) * length, (row * 0.42 + jy) * width]);
+    // Columns at -2, -1, 1 and 2 pitches: the middle stays open.
+    const c = k >> 1;
+    const col = c < 2 ? c - 2 : c - 1;
+    const row = k & 1 ? 1 : -1;
+    const jx = noise(k, 1, seed) * room;
+    const jy = noise(k + 9, 1, seed) * rowRoom;
+    spots.push([col * pitch + jx, row * ROW_OFFSET * width + jy]);
   }
   return spots;
 }

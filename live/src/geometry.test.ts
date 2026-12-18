@@ -81,3 +81,35 @@ describe('placeTrain', () => {
     expect(placeTrain(map, train({ nextStop: 'Z' }), 1000)).toBeNull();
   });
 });
+
+describe('pointAt sideways', () => {
+  // Up 400 m, a hairpin, back down 400 m beside it, then a gentle bend.
+  const bent = buildMap({
+    stations: [],
+    shapes: {
+      'H..N': {
+        route: 'H',
+        direction: 'N',
+        trips: 1,
+        points: [0, 0, 0, -400, 20, -400, 20, 0, 40, 300],
+        stops: [],
+      },
+    },
+  }).shapes.get('H..N');
+
+  it('keeps a long piece straight beside a sharp corner', () => {
+    if (!bent) throw new Error('no shape');
+    for (const d of [100, 200, 300]) expect(pointAt(bent, d)).toMatchObject({ dx: 0, dy: -1 });
+  });
+
+  it('turns smoothly through a gentle bend', () => {
+    if (!bent) throw new Error('no shape');
+    const corner = bent.along[3] ?? 0;
+    let last = pointAt(bent, corner - 20);
+    for (let d = corner - 20; d <= corner + 20; d += 1) {
+      const q = pointAt(bent, d);
+      expect(Math.hypot(q.dx - last.dx, q.dy - last.dy)).toBeLessThan(0.1);
+      last = q;
+    }
+  });
+});

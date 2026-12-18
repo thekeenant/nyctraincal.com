@@ -324,10 +324,22 @@ export function trackPath(
   const px: number[] = [];
   const py: number[] = [];
   // Sideways from the smooth way of travel, as cars are placed.
+  // Where the track doubles back tighter than the lane's offset, the
+  // inside lane would fold back on itself: there it waits at the last
+  // point until the track comes past, so it turns at a plain corner
+  // instead of a hook. Points stay one every `step`, as callers count.
+  let lx = NaN;
+  let ly = NaN;
   for (let a = 0; a < shape.length; a += step) {
     const q = pointAt(shape, a);
-    const wx = q.x - q.dy * lane;
-    const wy = q.y + q.dx * lane;
+    let wx = q.x - q.dy * lane;
+    let wy = q.y + q.dx * lane;
+    if ((wx - lx) * q.dx + (wy - ly) * q.dy < 0) {
+      wx = lx;
+      wy = ly;
+    }
+    lx = wx;
+    ly = wy;
     const [bendX, bendY] = bendAt(wx, wy, 1);
     px.push(wx + bendX);
     py.push(wy + bendY);

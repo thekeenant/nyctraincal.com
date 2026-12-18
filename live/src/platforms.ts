@@ -10,8 +10,10 @@ import { trackPath } from './ropes';
 const EDGE_METERS = 0.6;
 // A platform runs this far back from where a train's head stops, as long
 // as a train; its crowd stands along it, this deep from the tracks' edge.
-const PLATFORM_METERS = 150;
-const PLATFORM_DEPTH_METERS = 5;
+const PLATFORM_METERS = 165;
+const PLATFORM_DEPTH_METERS = 9;
+// How far either way of a stop a footbridge's landing is looked for.
+const LANDING_SEARCH_METERS = 250;
 const WALL_STEP_METERS = 4;
 const CELL_METERS = 50;
 
@@ -106,8 +108,37 @@ export class Platforms {
       if (!edge) continue;
       const ground = this.firstClear(shape, along);
       if (ground === null) continue;
-      const spot = this.trackSide(shape, along, ground + 0.8 + random() * PLATFORM_DEPTH_METERS);
+      const spot = this.trackSide(
+        shape,
+        along,
+        ground + 0.8 + random() ** 1.6 * PLATFORM_DEPTH_METERS,
+      );
       if (spot && this.clearPath(spot[0], spot[1], edge[0], edge[1])) return spot;
+    }
+    return null;
+  }
+
+  /**
+   * Where a footbridge from `from` lands on the platform beside `shape`'s
+   * track near `d`: straight across, at the point of the track nearest
+   * `from`, or within a few meters of it if that is not clear ground.
+   */
+  landing(shape: Shape, d: number, from: [number, number]): [number, number] | null {
+    let best = d;
+    let bestDistance = Infinity;
+    for (let along = d - LANDING_SEARCH_METERS; along <= d + LANDING_SEARCH_METERS; along += 2) {
+      const q = pointAt(shape, along);
+      const distance = Math.hypot(q.x - from[0], q.y - from[1]);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = along;
+      }
+    }
+    for (const shift of [0, 4, -4, 8, -8, 12, -12, 16, -16, 20, -20]) {
+      const along = best + shift;
+      const ground = this.firstClear(shape, along);
+      const spot = ground === null ? null : this.trackSide(shape, along, ground + 0.8);
+      if (spot) return spot;
     }
     return null;
   }

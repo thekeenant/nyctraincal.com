@@ -34,4 +34,27 @@ describe('riderSpots', () => {
       expect(Math.abs(y) + radius).toBeLessThan(width / 2);
     }
   });
+
+  it('never puts two riders on each other, and leaves the aisle and door clear', () => {
+    for (const [length, width] of [
+      [18, 10.2],
+      [23, 10.2],
+      [40, 22],
+    ] as const) {
+      const radius = width * 0.11;
+      for (let seed = 0; seed < 200; seed++) {
+        const spots = riderSpots(8, length, width, seed);
+        for (let a = 0; a < spots.length; a++) {
+          const [ax, ay] = spots[a] ?? [0, 0];
+          // Clear of someone walking down the aisle, or through the door.
+          expect(Math.abs(ay)).toBeGreaterThan(2 * radius);
+          expect(Math.abs(ax)).toBeGreaterThan(2 * radius);
+          for (let b = a + 1; b < spots.length; b++) {
+            const [bx, by] = spots[b] ?? [0, 0];
+            expect(Math.hypot(ax - bx, ay - by)).toBeGreaterThan(2 * radius);
+          }
+        }
+      }
+    }
+  });
 });

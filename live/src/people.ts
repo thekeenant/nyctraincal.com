@@ -6,8 +6,10 @@
 // The rules hold by construction:
 // - People wait on the platform their train pulls in beside (platforms.ts)
 //   and never walk through a track: the only way past one is the middle
-//   door of their own train's car. A change to a platform they cannot walk
-//   to is by the stairs: they shrink away and grow in on the other side.
+//   door of their own train's car. To a platform across the tracks they
+//   walk over a footbridge, which appears by the middle of the station
+//   while anyone needs it; further off, by the stairs: they shrink away
+//   and grow in on the other side.
 // - A person is one record from coming in to going: riders are people in
 //   a seat, not a count, so the same dot gets off that got on.
 // - People keep room from each other, and grow in and shrink out, so no
@@ -45,6 +47,11 @@ const ROOM_METERS = 2.8;
 const ROOM_PUSH_PER_SECOND = 6;
 // How fast a dot grows in or shrinks out, in its size per second.
 const GROW_PER_SECOND = 3;
+// Footbridges: the longest one drawn, half the deck's width, and how long
+// one takes to fade in or out.
+const BRIDGE_MAX_METERS = 90;
+const BRIDGE_HALF_METERS = 2.2;
+const BRIDGE_FADE_SECONDS = 0.8;
 const ARRIVED_METERS = 0.01;
 // The farthest a waiting person walks for a door.
 const DOOR_REACH_METERS = 200;
@@ -76,6 +83,8 @@ export interface RiderStart {
   direction: Direction;
   boarded: string;
   ahead: string[];
+  /** In plain view: it shows up empty, and fills only through its doors. */
+  watched: boolean;
 }
 
 /** One person's trip, whatever part they are on. */
@@ -106,6 +115,7 @@ export interface Riders {
   dropOff(tripId: string, station: string, ahead: string[]): void;
   forget(alive: Set<string>): void;
   boarding(tripId: string): boolean;
+  carBusy(tripId: string, car: number): boolean;
   readonly full: boolean;
 }
 
@@ -113,6 +123,18 @@ export interface StationSpot {
   id: string;
   x: number;
   y: number;
+}
+
+/** A footbridge over the tracks, faded in while anyone is crossing. */
+export interface Bridge {
+  ax: number;
+  ay: number;
+  bx: number;
+  by: number;
+  /** People heading for it or on it. */
+  users: number;
+  /** 0 to 1 as it fades in and out. */
+  shown: number;
 }
 
 interface Walk {
@@ -129,6 +151,8 @@ type Walker = { life: Life; walk: Walk } & (
       state: 'arriving' | 'waiting';
       station: string;
       tripId: string | null;
+      /** Their train is in but they found no free seat they can reach. */
+      stuck?: boolean;
       home: [number, number];
       rest: number;
       waited: number;
@@ -136,7 +160,18 @@ type Walker = { life: Life; walk: Walk } & (
   // To a car's middle door, then through it to a seat.
   | { state: 'boarding'; station: string; tripId: string; car: number; seat: number }
   // From a seat out through the middle door to the platform.
-  | { state: 'exiting'; station: string }
+  | { state: 'exiting'; station: string; tripId: string; car: number }
+  // Over a footbridge to a platform across the tracks: to its near end,
+  // over, then to their spot.
+  | {
+      state: 'crossing';
+      station: string;
+      to: [number, number];
+      tripId: string | null;
+      bridge: Bridge;
+      /** At the bridge or on it: counted among its users. */
+      onBridge: boolean;
+    }
   // Down the stairs here and up them on another platform.
   | { state: 'stairs'; station: string; to: [number, number]; tripId: string | null; up: boolean }
   | { state: 'leaving'; gone: boolean }
@@ -151,6 +186,8 @@ export class Crowd implements Riders {
   readonly platforms: Platforms;
   readonly router: Router;
   private walkers: Walker[] = [];
+  // Footbridges up now, by their two ends.
+  private readonly bridges = new Map<string, Bridge>();
   private readonly aboard = new Map<string, Rider[]>();
   private readonly seen = new Set<string>();
   private nextId = 1;
@@ -181,7 +218,11 @@ export class Crowd implements Riders {
 
   // ---- Riders: what the trains ask ----------------------------------------
 
-  /** Which seats of each car are taken; a train new to the map gets riders. */
+  /**
+   * Which seats of each car have someone in them, as drawn; a train new to
+   * the map gets riders. A seat someone is walking to is empty until they
+   * sit down (board() keeps it for them).
+   */
   seats(tripId: string, cars: number, start: () => RiderStart): number[] {
     let riders = this.aboard.get(tripId);
     if (!riders) {
@@ -190,12 +231,6 @@ export class Crowd implements Riders {
     }
     const seats = Array.from({ length: cars }, () => 0);
     for (const r of riders) seats[r.car] = (seats[r.car] ?? 0) | (1 << r.seat);
-    // Seats promised to people on their way in are taken too.
-    for (const w of this.walkers) {
-      if (w.state === 'boarding' && w.tripId === tripId) {
-        seats[w.car] = (seats[w.car] ?? 0) | (1 << w.seat);
-      }
-    }
     return seats;
   }
 
@@ -222,9 +257,18 @@ export class Crowd implements Riders {
     this.unseat(door.tripId, rider);
     this.walkers.push({
       life: rider.life,
-      walk: { x: seat[0], y: seat[1], path: [doorOf(door), edge], size: 1 },
+      // Down the aisle to the middle of the car, out its door, and a step
+      // clear of the door, so nobody waiting there is walked into.
+      walk: {
+        x: seat[0],
+        y: seat[1],
+        path: [aisleBeside(door, seat), [door.x, door.y], doorOf(door), edge, stepOut(door, edge)],
+        size: 1,
+      },
       state: 'exiting',
       station,
+      tripId: door.tripId,
+      car: door.car,
     });
     return true;
   }
@@ -243,8 +287,32 @@ export class Crowd implements Riders {
     for (const id of this.aboard.keys()) if (!alive.has(id)) this.aboard.delete(id);
   }
 
+  /**
+   * Whether someone is walking inside a car, or through its door: then
+   * nobody else goes in or out of it.
+   */
+  carBusy(tripId: string, car: number, self?: Walker): boolean {
+    return this.walkers.some(
+      (o) =>
+        o !== self &&
+        ((o.state === 'boarding' &&
+          o.tripId === tripId &&
+          o.car === car &&
+          o.walk.path.length < BOARD_PATH - 1) ||
+          (o.state === 'exiting' &&
+            o.tripId === tripId &&
+            o.car === car &&
+            o.walk.path.length > 1)),
+    );
+  }
+
   boarding(tripId: string): boolean {
-    return this.walkers.some((w) => w.state === 'boarding' && w.tripId === tripId);
+    return this.walkers.some(
+      (w) =>
+        (w.state === 'boarding' || w.state === 'waiting' || w.state === 'arriving') &&
+        w.tripId === tripId &&
+        (w.state === 'boarding' || !w.stuck),
+    );
   }
 
   // ---- People: one at a time ----------------------------------------------
@@ -307,12 +375,20 @@ export class Crowd implements Riders {
    * which trains are coming where, and which stand with doors open.
    */
   step(dt: number, stations: StationSpot[], trains: Trains): void {
+    // Bridges fade in while anyone needs one, and away after the last.
+    for (const [key, b] of this.bridges) {
+      b.shown = Math.max(0, Math.min(1, b.shown + (b.users > 0 ? dt : -dt) / BRIDGE_FADE_SECONDS));
+      // Kept while anyone is on the way to it, so they all share it.
+      const awaited = this.walkers.some((w) => w.state === 'crossing' && w.bridge === b);
+      if (b.users <= 0 && b.shown <= 0 && !awaited) this.bridges.delete(key);
+    }
     this.spawn(dt, stations, trains);
     this.walkers = this.walkers.filter((w) => this.move(w, dt, trains));
     this.makeRoom(dt);
   }
 
   draw(ctx: CanvasRenderingContext2D, view: View, radius: number, color: string): void {
+    this.drawBridges(ctx, view, color);
     if (!this.walkers.length) return;
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -328,6 +404,51 @@ export class Crowd implements Riders {
     ctx.fill();
   }
 
+  // A footbridge: a pale deck over the tracks between two inked rails,
+  // with a few planks, faded by how far it has appeared.
+  private drawBridges(ctx: CanvasRenderingContext2D, view: View, color: string): void {
+    const half = BRIDGE_HALF_METERS * view.scale;
+    for (const b of this.bridges.values()) {
+      if (b.shown <= 0) continue;
+      const ax = view.x(b.ax);
+      const ay = view.y(b.ay);
+      const bx = view.x(b.bx);
+      const by = view.y(b.by);
+      const length = Math.hypot(bx - ax, by - ay) || 1;
+      // Sideways, and a little past each end onto the platforms.
+      const nx = (-(by - ay) / length) * half;
+      const ny = ((bx - ax) / length) * half;
+      const ex = ((bx - ax) / length) * half;
+      const ey = ((by - ay) / length) * half;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = 0.16 * b.shown;
+      ctx.lineWidth = half * 2;
+      ctx.beginPath();
+      ctx.moveTo(ax - ex, ay - ey);
+      ctx.lineTo(bx + ex, by + ey);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(1, half * 0.18);
+      ctx.beginPath();
+      for (const side of [1, -1]) {
+        ctx.moveTo(ax - ex + nx * side, ay - ey + ny * side);
+        ctx.lineTo(bx + ex + nx * side, by + ey + ny * side);
+      }
+      const planks = Math.max(2, Math.floor(length / Math.max(4, half * 1.4)));
+      for (let k = 1; k < planks; k++) {
+        const t = k / planks;
+        const px = ax + (bx - ax) * t;
+        const py = ay + (by - ay) * t;
+        ctx.moveTo(px + nx * 0.8, py + ny * 0.8);
+        ctx.lineTo(px - nx * 0.8, py - ny * 0.8);
+      }
+      ctx.globalAlpha = 0.35 * b.shown;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   // ---- Inside ------------------------------------------------------------
 
   private newLife(ride: Leg, trip: Trip | null): Life {
@@ -339,7 +460,7 @@ export class Crowd implements Riders {
   // when it is needed.
   private seed(tripId: string, cars: number, start: RiderStart): Rider[] {
     const riders: Rider[] = [];
-    if (start.ahead.length === 0) return riders;
+    if (start.ahead.length === 0 || start.watched) return riders;
     for (let car = 0; car < cars; car++) {
       const count = Math.floor(hashText(`${tripId}:${String(car)}`) * MAX_SEEDED_PER_CAR) + 1;
       for (let seat = 0; seat < count; seat++) {
@@ -444,11 +565,21 @@ export class Crowd implements Riders {
       if (walk.size >= 1) this.becomeWaiting(w, w.station, w.tripId, w.to);
       return true;
     }
+    // At the near end of the bridge, they wait for it to be there.
+    // It appears when they get there, not before.
+    if (w.state === 'crossing' && walk.path.length === 2) {
+      if (!w.onBridge) {
+        w.onBridge = true;
+        w.bridge.users++;
+      }
+      if (w.bridge.shown < 1) return true;
+    }
     if (w.state === 'waiting') {
       if (this.wait(w, dt, trains)) return true;
     }
-    if (w.state === 'boarding' && walk.path.length === 3) {
+    if (w.state === 'boarding' && walk.path.length >= BOARD_PATH - 1) {
       // Still on the platform: if their train has gone, wait for the next.
+      // Beside the door, they wait while someone else is inside the car.
       const door = trains.doors
         .get(w.station)
         ?.find((d) => d.tripId === w.tripId && d.car === w.car);
@@ -457,6 +588,7 @@ export class Crowd implements Riders {
         walk.path = [];
         return true;
       }
+      if (walk.path.length === BOARD_PATH - 1 && this.carBusy(w.tripId, w.car, w)) return true;
     }
     let budget = (w.state === 'waiting' ? SHUFFLE_PACE : PACE) * dt;
     for (;;) {
@@ -469,7 +601,11 @@ export class Crowd implements Riders {
       const nx = left > 0 ? walk.x + (dx / left) * stride : walk.x;
       const ny = left > 0 ? walk.y + (dy / left) * stride : walk.y;
       // Through a door is the only way past a wall: everyone else checks.
-      const throughDoor = w.state === 'exiting' || (w.state === 'boarding' && walk.path.length < 3);
+      const throughDoor =
+        w.state === 'exiting' ||
+        (w.state === 'boarding' && walk.path.length < BOARD_PATH - 1) ||
+        // Over the tracks only on the bridge itself.
+        (w.state === 'crossing' && walk.path.length === 2);
       if (!throughDoor && this.platforms.blocked(nx, ny)) {
         const slid = w.state === 'leaving' ? this.platforms.slideOff(nx, ny) : null;
         if (slid) {
@@ -496,9 +632,20 @@ export class Crowd implements Riders {
   // next one if theirs went; off home if none comes. True if they are now
   // doing something else this frame.
   private wait(w: Walker & { state: 'arriving' | 'waiting' }, dt: number, trains: Trains): boolean {
-    const doors = (trains.doors.get(w.station) ?? []).filter((d) => d.tripId === w.tripId);
-    if (doors.length && this.board(w, doors)) return true;
     const coming = trains.coming(w.station);
+    // Any train at the platform that serves their next leg will do, not
+    // only the one they were waiting for.
+    const here = new Set(
+      coming.filter((c) => c.eta === 0 && fits(c, w.life.ride)).map((c) => c.tripId),
+    );
+    if (w.tripId !== null) here.add(w.tripId);
+    const doors = (trains.doors.get(w.station) ?? []).filter((d) => here.has(d.tripId));
+    if (doors.length) {
+      if (this.board(w, doors)) return true;
+      w.stuck = true;
+    } else {
+      w.stuck = false;
+    }
     if (w.tripId !== null && !coming.some((c) => c.tripId === w.tripId)) w.tripId = null;
     if (w.tripId === null) {
       const next = coming.find((c) => c.eta < DUE_SOON_SECONDS && fits(c, w.life.ride));
@@ -544,6 +691,10 @@ export class Crowd implements Riders {
       case 'waiting':
       case 'stairs':
         return true;
+      case 'crossing':
+        if (w.onBridge) w.bridge.users--;
+        this.becomeWaiting(w, w.station, w.tripId, w.to);
+        return true;
     }
   }
 
@@ -557,6 +708,7 @@ export class Crowd implements Riders {
       this.leave(w);
       return;
     }
+    const came = trip.legs[life.leg];
     life.leg += 1;
     life.ride = leg;
     // Their next train, if one is due, else any of its route that stops here.
@@ -578,9 +730,56 @@ export class Crowd implements Riders {
       Object.assign(w, { state: 'arriving' });
       w.walk.path = [spot];
     } else {
-      Object.assign(w, { state: 'stairs', station: leg.board, to: spot, tripId, up: false });
-      w.walk.path = [];
+      const bridge =
+        came && shape && d !== undefined ? this.bridgeFor(w, came, shape, d, spot) : null;
+      if (bridge) {
+        Object.assign(w, {
+          state: 'crossing',
+          station: leg.board,
+          to: spot,
+          tripId,
+          bridge,
+          onBridge: false,
+        });
+        w.walk.path = [[bridge.ax, bridge.ay], [bridge.bx, bridge.by], spot];
+      } else {
+        Object.assign(w, { state: 'stairs', station: leg.board, to: spot, tripId, up: false });
+        w.walk.path = [];
+      }
     }
+  }
+
+  // The footbridge from the platform they got off on to the one of their
+  // next train, by the middle of the station: the same bridge for everyone
+  // making that change. Null if it would be long, or either end cannot be
+  // walked to.
+  private bridgeFor(
+    w: Walker,
+    came: Leg,
+    shape: Shape,
+    d: number,
+    spot: [number, number],
+  ): Bridge | null {
+    const from = (this.map.byStation.get(came.alight) ?? []).find(
+      (s) => s.route === came.route && s.direction === came.direction,
+    );
+    const fromD = from?.stops.find(([id]) => id === came.alight)?.[1];
+    if (!from || fromD === undefined) return null;
+    // From near the middle of their platform, straight across.
+    const a = nearMiddle(this.platforms, from, fromD);
+    const b = a && this.platforms.landing(shape, d, a);
+    if (!a || !b || Math.hypot(b[0] - a[0], b[1] - a[1]) > BRIDGE_MAX_METERS) return null;
+    if (!this.platforms.clearPath(w.walk.x, w.walk.y, a[0], a[1])) return null;
+    if (!this.platforms.clearPath(b[0], b[1], spot[0], spot[1])) return null;
+    const key = [a, b]
+      .map(([x, y]) => `${String(Math.round(x))},${String(Math.round(y))}`)
+      .join('|');
+    let bridge = this.bridges.get(key);
+    if (!bridge) {
+      bridge = { ax: a[0], ay: a[1], bx: b[0], by: b[1], users: 0, shown: 0 };
+      this.bridges.set(key, bridge);
+    }
+    return bridge;
   }
 
   private becomeWaiting(
@@ -618,9 +817,19 @@ export class Crowd implements Riders {
     }
     if (!best) return false;
     const { door, edge } = best;
-    const seat = firstFreeSeat(door);
+    const seat = randomFreeSeat(door, w.life.seed);
     door.used |= 1 << seat;
-    walk.path = [edge, doorOf(door), door.seats[seat] ?? [door.x, door.y]];
+    // Beside the door, to the door, into the middle of the car, down the
+    // aisle and into the seat: the aisle and door are clear of every seat.
+    const to = door.seats[seat] ?? [door.x, door.y];
+    walk.path = [
+      besideDoor(door, edge, walk),
+      edge,
+      doorOf(door),
+      [door.x, door.y],
+      aisleBeside(door, to),
+      to,
+    ];
     Object.assign(w, { state: 'boarding', tripId: door.tripId, car: door.car, seat });
     return true;
   }
@@ -646,7 +855,7 @@ export class Crowd implements Riders {
         w.state === 'waiting' ||
         (w.state === 'leaving' && !w.gone) ||
         (w.state === 'stairs' && w.up) ||
-        (w.state === 'boarding' && w.walk.path.length === 3),
+        (w.state === 'boarding' && w.walk.path.length >= BOARD_PATH - 1),
     );
     const cells = new Map<number, Walker[]>();
     const key = (c: number, r: number): number => (c + 65536) * 131072 + (r + 65536);
@@ -693,10 +902,52 @@ function fits(c: Coming, leg: Leg): boolean {
   return c.route === leg.route && c.direction === leg.direction;
 }
 
+// The open platform nearest the middle of a station, where a footbridge
+// lands: the same spot every time, a little along if the middle is taken
+// by another track.
+function nearMiddle(platforms: Platforms, shape: Shape, d: number): [number, number] | null {
+  for (const r of [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4]) {
+    const spot = platforms.spotFor(shape, d, () => r);
+    if (spot) return spot;
+  }
+  return null;
+}
+
+// Steps on a boarder's walk: beside the door, the edge, the door, the
+// car's middle, the aisle, the seat.
+const BOARD_PATH = 6;
+
+// The point of the aisle (the car's middle line) level with a seat.
+function aisleBeside(door: CarDoor, seat: [number, number]): [number, number] {
+  const along = (seat[0] - door.x) * door.hx + (seat[1] - door.y) * door.hy;
+  return [door.x + door.hx * along, door.y + door.hy * along];
+}
+
+// Where a boarder waits: on the platform edge a little to the side of the
+// door they came from, out of the way of anyone getting off.
+function besideDoor(door: CarDoor, edge: [number, number], from: Walk): [number, number] {
+  const side = (from.x - edge[0]) * door.hx + (from.y - edge[1]) * door.hy >= 0 ? 1 : -1;
+  const aside = door.half * 0.7 * side;
+  return [edge[0] + door.hx * aside, edge[1] + door.hy * aside];
+}
+
+// A step out from the platform edge, away from the car.
+function stepOut(door: CarDoor, edge: [number, number]): [number, number] {
+  const out = 2.5;
+  return [edge[0] - door.hy * out, edge[1] + door.hx * out];
+}
+
 // The middle of a car's right side: its door.
 function doorOf(door: CarDoor): [number, number] {
   const out = door.half - 0.3;
   return [door.x - door.hy * out, door.y + door.hx * out];
+}
+
+// A free seat picked by the person's own seed, so cars fill in no order.
+function randomFreeSeat(door: CarDoor, seed: number): number {
+  const free: number[] = [];
+  for (let k = 0; k < door.seats.length; k++) if (!(door.used & (1 << k))) free.push(k);
+  return free[Math.floor(hashText(String(seed)) * free.length)] ?? -1;
 }
 
 function firstFreeSeat(door: CarDoor): number {

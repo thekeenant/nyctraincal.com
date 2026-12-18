@@ -1,6 +1,6 @@
 // A followed person's trip drawn on the map: each train ridden as a soft
 // band along its track from where they board to where they get off, with
-// a ring at each change of train.
+// a small dot where they get on and off each one.
 
 import { trackOffset } from './draw';
 import { pointAt, type Shape, type SubwayMap } from './geometry';
@@ -41,14 +41,14 @@ export function drawTripRoute(
       if (d >= to) break;
     }
     ctx.stroke();
-    // A ring where they get on each train after the first.
-    if (k > 0) {
-      const q = pointAt(shape, from);
-      ctx.globalAlpha = 0.9;
-      ctx.lineWidth = Math.max(2, width * 0.25);
+    // A small dot where they get on and off each train.
+    ctx.globalAlpha = k < current ? 0.25 : 0.55;
+    ctx.fillStyle = color;
+    for (const d of [from, to]) {
+      const q = pointAt(shape, d);
       ctx.beginPath();
-      ctx.arc(view.x(q.x - q.dy * off), view.y(q.y + q.dx * off), width * 0.7, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.arc(view.x(q.x - q.dy * off), view.y(q.y + q.dx * off), width * 0.22, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
   ctx.restore();

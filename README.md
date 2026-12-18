@@ -54,7 +54,7 @@ Then open http://localhost:3000. Settings, all optional:
 | `GET /trains/{line}` | The page, opened on that line. |
 | `GET /analytics.js` | The analytics loader, empty without `GTAG_ID`. |
 | `GET /api/trains.json` | Every subway train running now, with its next stop and predicted arrival. |
-| `GET /live` | A hand-drawn map of the trains running now. |
+| `GET /live` | A hand-drawn map of the trains running now (idea and look copied from [@tessaburyy on TikTok](https://www.tiktok.com/@tessaburyy)). |
 | `GET /healthz` | `200` when the server is up. |
 
 Everything else is the static site in `web/`.
