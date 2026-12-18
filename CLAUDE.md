@@ -1,8 +1,8 @@
 # NYC Train Cal repo rules for coding agents
 
 Subway service alerts for each NYC subway line as calendar feeds you can
-subscribe to, plus a one-page site to pick a line, subscribe and preview its
-alerts. Live at https://nyctraincal.com.
+subscribe to, plus a site to pick a line, subscribe and preview its alerts, and a
+hand-drawn live map of the trains (`/live`). Live at https://nyctraincal.com.
 
 These rules exist so a fix lands in the shared mechanism, not in one place
 while the same thing is done differently elsewhere. Read
@@ -98,8 +98,9 @@ There are two: local and production. No staging.
 ## Site rules (enforced in review)
 Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
 ("For agents doing design work").
-1. One page, no framework, no build step, no CDN scripts. Plain HTML, CSS
-   and a small JS file in `web/`.
+1. No framework, no build step, no CDN scripts. Plain HTML, CSS and small
+   JS files in `web/`. Two pages: the calendar page and, since 2026-12-18 at
+   the owner's request, the live map at `/live`.
 2. Theme tokens only. Colors, radii, shadows and fonts are CSS custom
    properties in `web/app.css`. MTA line colors are data, defined once.
    Light and dark must both work.

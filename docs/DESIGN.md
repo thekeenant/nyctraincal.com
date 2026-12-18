@@ -1,6 +1,9 @@
 # NYC Train Cal design
 
-The site is one page: pick a line, subscribe, preview its upcoming changes.
+The calendar page does one job: pick a line, subscribe, preview its upcoming
+changes. The live map at `/live` is the exception to the plain look on
+purpose: a hand-drawn canvas (marker lines, cars full of riders, made-up
+walkers) that still takes its colors from the tokens and line colors here.
 These are the principles, where the tokens live, and the copy rules. Each
 principle ends with a rule a reviewer can check.
 

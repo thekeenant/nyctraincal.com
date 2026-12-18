@@ -73,6 +73,21 @@ edit.
   Why: self-hosters get no tracking by default, and the page needs no
   change either way.
 
+- **A second page: the live map at `/live`** (2026-12-18). The owner asked
+  for a hand-drawn map of the trains running now, with made-up walkers
+  going in and out of stations. It is its own page (`live.html`, three small
+  ES module scripts, `live.css`) instead of a section of the calendar page,
+  so the calendar page loads nothing extra. Positions come straight from the
+  MTA's eight GTFS-Realtime subway trip feeds through `/api/trains.json`.
+  Why not goodservice.io or Transiter: they read the same feeds, and a
+  third-party service would add a dependency that can go away; the MTA
+  feeds need no key. The feeds have no GPS for subway trains, so the page
+  places a moving train between its last and next stop from its predicted
+  arrival, against a travel time guessed from the distance. Track geometry
+  is built once from the MTA's static GTFS into `web/subway-map.json` by
+  `build-subway-map`. Sources: https://api.mta.info/#/subwayRealTimeFeeds
+  and https://new.mta.info/developers.
+
 - **No i18n** (2026-12-06). The site is one short English page about the New
   York subway. An i18n library would add weight and process for no reader.
   Revisit if a second language is ever requested.

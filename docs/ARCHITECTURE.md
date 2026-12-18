@@ -13,7 +13,7 @@ PR.
 | `crates/core/tests/` | Golden tests: a saved feed in `fixtures/`, every line's expected calendar in `fixtures/expected/`. |
 | `crates/server/` | The axum server for Docker. Binary `nyctraincal`; `fetch-fixture` saves a fresh feed for the tests. |
 | `crates/worker/` | The Cloudflare Workers build (workers-rs), with `wrangler.toml`. |
-| `web/` | The static site: one HTML page, `app.css`, `app.js`. No build step. |
+| `web/` | The static site: the calendar page (`index.html`, `app.css`, `app.js`) and the live map (`live.html`, `live*.js`, `live.css`, `subway-map.json`). No build step. |
 | `Dockerfile` | Builds the server image. |
 | `.github/workflows/` | CI (`ci.yml`) and the image publish (`docker.yml`). |
 | `scripts/dev/` | Worktree helpers, main's CI status, the conventions check. |
@@ -46,6 +46,20 @@ flowchart LR
 Calendar apps poll the `.ics` URL on their own schedule; Google can take
 hours. Nothing is pushed.
 
+## Live trains
+
+1. `/live` loads `subway-map.json` once: each track shape's points and the
+   distance along it of every stop, in meters from a point in Manhattan.
+   `cargo run -p nyctraincal-server --bin build-subway-map -- <gtfs folder>`
+   rebuilds it from the MTA's static subway GTFS when shapes change.
+2. Every 15 seconds the page calls `GET /api/trains.json`. The edge fetches
+   the eight MTA trip feeds (each cached 30 seconds, like the alerts feed),
+   and `live_trains(feeds, now)` in core lists every train that has a
+   vehicle: route, direction, shape id, next stop, predicted arrival, and
+   whether it is stopped. A feed that fails only hides its lines.
+3. The page places each train on its shape between its last and next stop
+   by its arrival time, and draws it every frame. The walkers are made up.
+
 ## Layers
 
 - **core** (`crates/core`): domain logic. Depends on no other crate here,
@@ -66,8 +80,10 @@ Both edges serve the same routes with the same responses.
 | `GET /api/calendars/train/{line}[.ics]` | handler | Worker first |
 | `GET /api/lines/{line}/alerts.json` | handler | Worker first |
 | `GET /analytics.js` | handler (empty without `GTAG_ID`) | Worker first |
+| `GET /api/trains.json` | handler | Worker first |
 | `GET /healthz` | handler | Worker first |
 | `GET /trains/{line}` | serves `index.html` | asset fallback to `index.html` |
+| `GET /live` | serves `live.html` | asset `live.html` (Cloudflare drops the `.html`) |
 | everything else | files from `web/` | static assets |
 
 The server embeds `web/` into release builds (debug builds read it from
