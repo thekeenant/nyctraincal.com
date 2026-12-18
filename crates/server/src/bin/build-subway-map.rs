@@ -5,12 +5,20 @@
 //! curl -LO https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip
 //! unzip gtfs_subway.zip -d gtfs
 //! curl -Lo boroughs.geojson https://data.cityofnewyork.us/resource/gthc-hcne.geojson
-//! cargo run -p nyctraincal-server --bin build-subway-map -- gtfs boroughs.geojson
+//! curl -Lo parks.geojson 'https://data.cityofnewyork.us/resource/enfh-gkve.geojson?$limit=50000'
+//! curl -Lo more-parks.geojson -A nyctraincal-map-builder \
+//!   'https://nominatim.openstreetmap.org/lookup?format=geojson&polygon_geojson=1&osm_ids=R20812866,W608663280,W25428484,W33819583,R13410907,W118524694,W367660740,W56469108,W367859701'
+//! cargo run -p nyctraincal-server --bin build-subway-map -- \
+//!   gtfs boroughs.geojson parks.geojson more-parks.geojson
 //! ```
 //!
 //! The borough outlines (NYC Open Data, "Borough Boundaries", shorelines
 //! clipped) are drawn faintly behind the lines, simplified much harder than
-//! the track.
+//! the track. The parks are NYC Parks' properties (NYC Open Data, "Parks
+//! Properties") with the sizeable kinds kept, plus the parks the city does
+//! not run, from OpenStreetMap: Hudson River Park, Domino Park, Gantry Plaza,
+//! Marsha P. Johnson, Shirley Chisholm, Riverbank and Roberto Clemente State
+//! Parks, all of Brooklyn Bridge Park, and Hunter's Point South.
 //!
 //! Coordinates are meters east and south of a point in Manhattan, rounded to
 //! the meter, and each shape is simplified to within a few meters. That keeps
@@ -35,6 +43,23 @@ const SIMPLIFY_METERS: f64 = 5.0;
 const LAND_SIMPLIFY_METERS: f64 = 25.0;
 /// Islands and piers smaller than this across are left out.
 const MIN_LAND_METERS: f64 = 250.0;
+const PARK_SIMPLIFY_METERS: f64 = 4.0;
+/// Park pieces smaller than this (about 2.5 acres) are left out: playgrounds,
+/// gardens and triangles would only speckle the map.
+const MIN_PARK_SQUARE_METERS: f64 = 10_000.0;
+/// NYC Parks property kinds that are not a park to look at: highway verges,
+/// medians, cemeteries, depots, empty lots.
+const NOT_PARKS: [&str; 9] = [
+    "Parkway",
+    "Strip",
+    "Mall",
+    "Triangle/Plaza",
+    "Cemetery",
+    "Buildings/Institutions",
+    "Operations",
+    "Lot",
+    "Undeveloped",
+];
 
 #[derive(serde::Deserialize)]
 struct StopRow {
@@ -77,6 +102,8 @@ struct SubwayMap {
     shapes: BTreeMap<String, Shape>,
     /// Flat `[x0, y0, x1, y1, ...]` rings of the borough shorelines.
     land: Vec<Vec<i64>>,
+    /// Flat `[x0, y0, x1, y1, ...]` outlines of the parks.
+    parks: Vec<Vec<i64>>,
 }
 
 #[derive(Serialize)]
@@ -106,11 +133,15 @@ fn project(lat: f64, lon: f64) -> Point {
     }
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "one pass from the GTFS tables to the map; split, it would hand a dozen lookups around"
+)]
 fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt().with_target(false).init();
     let mut args = std::env::args_os().skip(1).map(PathBuf::from);
     let (Some(dir), Some(boroughs)) = (args.next(), args.next()) else {
-        bail!("usage: build-subway-map <unzipped gtfs_subway folder> <boroughs.geojson>");
+        bail!("usage: build-subway-map <gtfs folder> <boroughs.geojson> [parks.geojson ...]");
     };
     let land = land_outlines(&boroughs)?;
 
@@ -216,6 +247,7 @@ fn main() -> anyhow::Result<()> {
             .collect(),
         shapes,
         land,
+        parks: park_outlines(args)?,
     })
 }
 
@@ -258,47 +290,113 @@ fn meters(value: f64) -> i64 {
 
 /// Every outer ring of the borough multipolygons, projected and simplified.
 fn land_outlines(path: &Path) -> anyhow::Result<Vec<Vec<i64>>> {
-    let text =
-        std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
-    let geojson: serde_json::Value = serde_json::from_str(&text)?;
-    let Some(features) = geojson["features"].as_array() else {
-        bail!("{} has no features", path.display());
-    };
     let mut rings = Vec::new();
-    for feature in features {
-        let Some(polygons) = feature["geometry"]["coordinates"].as_array() else {
-            continue;
-        };
-        for polygon in polygons {
-            // The first ring of each polygon is its outline; the rest are holes.
-            let Some(outer) = polygon.get(0).and_then(serde_json::Value::as_array) else {
-                continue;
-            };
-            let points: Vec<Point> = outer
-                .iter()
-                .filter_map(|p| Some(project(p.get(1)?.as_f64()?, p.get(0)?.as_f64()?)))
-                .collect();
-            let (min_x, max_x) = points.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
-                (lo.min(p.x), hi.max(p.x))
-            });
-            let (min_y, max_y) = points.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
-                (lo.min(p.y), hi.max(p.y))
-            });
-            if (max_x - min_x).max(max_y - min_y) < MIN_LAND_METERS {
+    for feature in features(path)? {
+        for points in outer_rings(&feature["geometry"]) {
+            let (width, height) = extent(&points);
+            if width.max(height) < MIN_LAND_METERS {
                 continue;
             }
-            let ring = simplify(&points, LAND_SIMPLIFY_METERS);
-            if ring.len() >= 4 {
-                rings.push(
-                    ring.iter()
-                        .flat_map(|p| [meters(p.x), meters(p.y)])
-                        .collect(),
-                );
-            }
+            rings.extend(flat_ring(&points, LAND_SIMPLIFY_METERS));
         }
     }
     info!(rings = rings.len(), "land");
     Ok(rings)
+}
+
+/// The outline of every sizeable park in these GeoJSON files, projected and
+/// simplified. Holes are dropped: they are small and the fill reads as one.
+fn park_outlines(paths: impl Iterator<Item = PathBuf>) -> anyhow::Result<Vec<Vec<i64>>> {
+    let mut rings = Vec::new();
+    for feature in paths
+        .map(|path| features(&path))
+        .collect::<Result<Vec<_>, _>>()?
+        .concat()
+    {
+        let kind = feature["properties"]["typecategory"].as_str();
+        if kind.is_some_and(|k| NOT_PARKS.contains(&k)) {
+            continue;
+        }
+        for mut points in outer_rings(&feature["geometry"]) {
+            let area = signed_area(&points);
+            if area.abs() < MIN_PARK_SQUARE_METERS {
+                continue;
+            }
+            // All one way round, so where two sources' outlines of a park
+            // overlap the page's fill unites them instead of cutting a hole.
+            if area < 0.0 {
+                points.reverse();
+            }
+            rings.extend(flat_ring(&points, PARK_SIMPLIFY_METERS));
+        }
+    }
+    info!(rings = rings.len(), "parks");
+    Ok(rings)
+}
+
+fn features(path: &Path) -> anyhow::Result<Vec<serde_json::Value>> {
+    let text =
+        std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+    let mut geojson: serde_json::Value = serde_json::from_str(&text)?;
+    let serde_json::Value::Array(features) = geojson["features"].take() else {
+        bail!("{} has no features", path.display());
+    };
+    Ok(features)
+}
+
+/// The projected outer ring of each polygon in a Polygon or MultiPolygon.
+fn outer_rings(geometry: &serde_json::Value) -> Vec<Vec<Point>> {
+    let polygons: Vec<&serde_json::Value> = match geometry["type"].as_str() {
+        Some("Polygon") => vec![&geometry["coordinates"]],
+        Some("MultiPolygon") => geometry["coordinates"]
+            .as_array()
+            .map(|all| all.iter().collect())
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    };
+    polygons
+        .into_iter()
+        // The first ring of each polygon is its outline; the rest are holes.
+        .filter_map(|polygon| polygon.get(0)?.as_array())
+        .map(|outer| {
+            outer
+                .iter()
+                .filter_map(|p| Some(project(p.get(1)?.as_f64()?, p.get(0)?.as_f64()?)))
+                .collect()
+        })
+        .collect()
+}
+
+fn extent(points: &[Point]) -> (f64, f64) {
+    let (min_x, max_x) = points.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+        (lo.min(p.x), hi.max(p.x))
+    });
+    let (min_y, max_y) = points.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+        (lo.min(p.y), hi.max(p.y))
+    });
+    (max_x - min_x, max_y - min_y)
+}
+
+/// Square meters inside a ring (the shoelace formula), negative when it runs
+/// the other way round.
+fn signed_area(points: &[Point]) -> f64 {
+    let twice: f64 = points
+        .iter()
+        .zip(points.iter().cycle().skip(1))
+        .map(|(a, b)| a.x * b.y - b.x * a.y)
+        .sum();
+    twice / 2.0
+}
+
+/// A ring simplified and rounded to `[x0, y0, x1, y1, ...]`, or nothing when
+/// too few points are left to enclose anything.
+fn flat_ring(points: &[Point], tolerance: f64) -> Option<Vec<i64>> {
+    let ring = simplify(points, tolerance);
+    (ring.len() >= 4).then(|| {
+        ring.iter()
+            .flat_map(|p| [meters(p.x), meters(p.y)])
+            .collect()
+    })
 }
 
 /// Ramer-Douglas-Peucker: keeps the points that bend the line by more than
