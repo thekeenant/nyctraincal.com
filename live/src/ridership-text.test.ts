@@ -40,10 +40,10 @@ describe('ridership text', () => {
 
   it('says about how full a car is', () => {
     expect(ridersPerCarLine(26.6)).toBe(
-      'About 27 riders a car at this hour (an estimate from MTA ridership)',
+      'About 27 riders a car on this train (an estimate from MTA ridership)',
     );
     expect(ridersPerCarLine(0.3)).toBe(
-      'Under 1 rider a car at this hour (an estimate from MTA ridership)',
+      'Under 1 rider a car on this train (an estimate from MTA ridership)',
     );
   });
 });

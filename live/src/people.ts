@@ -36,7 +36,7 @@ import type { Direction, Shape, SubwayMap } from './geometry';
 import { drawBridges, type Bridge } from './footbridges';
 import { KID_SIZE, drawParty, spacingOf, type Member } from './parties';
 import { seedRiders } from './seeded-riders';
-import { mostPerCar, platformCrowd } from './crowd-size';
+import { platformCrowd, ridersPerSeatedCar, trainLoad } from './crowd-size';
 import { Platforms, type CarDoor } from './platforms';
 import type { Ridership } from './ridership';
 import { Router, type Leg, type Trip } from './trips';
@@ -252,11 +252,18 @@ export class Crowd implements Riders {
   seats(tripId: string, cars: number, start: () => RiderStart): number[] {
     let riders = this.aboard.get(tripId);
     if (!riders) {
+      const from = start();
+      // Some trains packed, some nearly empty: by their stops and their own
+      // spread, the same as the train card says.
+      const load =
+        this.ridership && this.clock !== null
+          ? trainLoad(this.ridership, tripId, from.ahead, new Date(this.clock * 1000))
+          : 1;
       riders = seedRiders(
         tripId,
         cars,
-        start(),
-        mostPerCar(this.ridership, this.clock),
+        from,
+        ridersPerSeatedCar(this.ridership, this.clock, load),
         (ride, seed, member) => this.newLife(ride, null, seed, member),
       );
       this.aboard.set(tripId, riders);

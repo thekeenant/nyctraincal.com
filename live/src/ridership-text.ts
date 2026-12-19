@@ -35,9 +35,9 @@ export function stationLine(at: StationHour): string {
   return `${who} in here ${when}${with_}.`;
 }
 
-/** "About 27 riders a car at this hour (an estimate from MTA ridership)". */
+/** "About 27 riders a car on this train (an estimate from MTA ridership)". */
 export function ridersPerCarLine(riders: number): string {
   const n = Math.round(riders);
   const count = n < 1 ? 'Under 1 rider' : n === 1 ? 'About 1 rider' : `About ${String(n)} riders`;
-  return `${count} a car at this hour (an estimate from MTA ridership)`;
+  return `${count} a car on this train (an estimate from MTA ridership)`;
 }
