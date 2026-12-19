@@ -11,6 +11,8 @@ export interface Theme {
   paper: string;
   grain: string;
   ink: string;
+  /** The soft green the parks are shaded in. */
+  park: string;
   dark: boolean;
   byLine: Map<string, Look>;
 }
@@ -67,7 +69,7 @@ export function readTheme(): Theme {
     html.classList.contains('is-dark') ||
     html.dataset.theme === 'dark' ||
     (!html.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-  return { paper, grain: token('--paper-grain'), ink, dark, byLine };
+  return { paper, grain: token('--paper-grain'), ink, park: token('--park'), dark, byLine };
 }
 
 /** Mixes two colors, each a hex token or an `rgb()` from an earlier mix. */

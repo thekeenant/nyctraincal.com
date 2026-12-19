@@ -253,11 +253,25 @@ export function strokeOutline(
   color: string,
   width: number,
 ): void {
-  const { xs, ys } = ring;
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.lineJoin = 'round';
   ctx.beginPath();
+  addRingPath(ctx, view, ring, 40);
+  ctx.stroke();
+}
+
+/**
+ * Adds a ring to the current path, bent like the rest of the drawing;
+ * `pass` picks its set of bends.
+ */
+export function addRingPath(
+  ctx: CanvasRenderingContext2D,
+  view: View,
+  ring: Ring,
+  pass: number,
+): void {
+  const { xs, ys } = ring;
   let px: number | null = null;
   let py = 0;
   for (let i = 0; i <= xs.length; i++) {
@@ -270,14 +284,14 @@ export function strokeOutline(
     for (let s = 1; s <= steps; s++) {
       const sx = px === null ? x : fromX + ((x - fromX) * s) / steps;
       const sy = px === null ? y : py + ((y - py) * s) / steps;
-      const [dx, dy] = bendAt(view.worldX(sx), view.worldY(sy), view.scale, 40);
+      const [dx, dy] = bendAt(view.worldX(sx), view.worldY(sy), view.scale, pass);
       if (px === null) ctx.moveTo(sx + dx, sy + dy);
       else ctx.lineTo(sx + dx, sy + dy);
     }
     px = x;
     py = y;
   }
-  ctx.stroke();
+  ctx.closePath();
 }
 
 /** A rough blob, added to the current path: stations, riders, walkers. */

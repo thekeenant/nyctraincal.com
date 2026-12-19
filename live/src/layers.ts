@@ -1,10 +1,11 @@
-// The lines, stations and shoreline, drawn once per view onto an offscreen
+// The parks, lines, stations and shoreline, drawn once per view onto an offscreen
 // canvas a little bigger than the screen. Drawing runs a few milliseconds a
 // frame; until it is done the last drawing slides and scales with the view.
 
 import { FADED_ALPHA } from './line-picks';
 import {
   addBlob,
+  addRingPath,
   bendAt,
   laneOffset,
   lineOf,
@@ -15,11 +16,17 @@ import {
 } from './draw';
 import { pointAt, type Shape, type SubwayMap } from './geometry';
 import type { StationSpot } from './people';
+import { Pencil, softenEdges } from './pencil';
 import type { Look, Theme } from './theme';
 import { View } from './view';
 
 const MARGIN = 0.15; // extra drawing around the view, for panning
 const BUDGET_MS = 7;
+// Parks are shaded lightly, a wash under the lines, with their edges rubbed
+// soft across this many pixels.
+const PARK_ALPHA_LIGHT = 0.5;
+const PARK_ALPHA_DARK = 0.42;
+const PARK_EDGE_PIXELS = 6;
 
 interface Drawing {
   view: View;
@@ -40,6 +47,7 @@ export class LineLayers {
   private building: Job | null = null;
   private canvases: HTMLCanvasElement[] = [];
   private scratch = document.createElement('canvas');
+  private pencil = new Pencil();
   private ratio = 1;
 
   constructor(
@@ -111,6 +119,17 @@ export class LineLayers {
     sc.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     out.clearRect(0, 0, v.width, v.height);
     const width = this.lineWidthAt(v.scale);
+    // The parks, one path so where outlines overlap they shade as one.
+    out.beginPath();
+    for (const ring of this.map.parks) {
+      if (v.sees(ring.box, 20)) addRingPath(out, v, ring, 60);
+    }
+    this.pencil.frame(v, this.ratio);
+    out.globalAlpha = theme.dark ? PARK_ALPHA_DARK : PARK_ALPHA_LIGHT;
+    this.pencil.shade(out, theme.park, false);
+    out.globalAlpha = 1;
+    softenEdges(out, PARK_EDGE_PIXELS);
+    yield;
     // The shoreline, barely there, so the lines have a place to sit.
     out.globalAlpha = theme.dark ? 0.22 : 0.18;
     const outline = Math.max(1, Math.min(2.5, v.scale * 3));

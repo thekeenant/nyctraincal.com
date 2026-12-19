@@ -125,3 +125,18 @@ edit.
   grouped: their trains space out, and opposing trains move to their right
   to pass. Zoomed out the cached drawing stays, since there trains are too
   small to move lines.
+
+- **The live map's parks come from NYC Parks, topped up from
+  OpenStreetMap** (2026-12-18). NYC Open Data's Parks Properties
+  (https://data.cityofnewyork.us/resource/enfh-gkve.geojson) covers every
+  park the city runs, but not the waterfront and state parks run by others:
+  Hudson River Park, Domino Park, Gantry Plaza, Marsha P. Johnson and
+  Shirley Chisholm State Parks and more; NYC's planimetric open space layer
+  (y6ja-fw4f) has the same gap. Those few come from OpenStreetMap by id,
+  through Nominatim's lookup (one request, GeoJSON out), and the page
+  credits OpenStreetMap as its license (ODbL) asks. Pieces under 10,000
+  square meters (about 2.5 acres) and highway verges, medians, cemeteries
+  and lots are left out, which keeps playgrounds and triangles off the map
+  and the parks to about 127 KB of `subway-map.json`. Sources:
+  https://www.openstreetmap.org/copyright and
+  https://nominatim.org/release-docs/latest/api/Lookup/.

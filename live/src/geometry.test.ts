@@ -39,6 +39,23 @@ function train(overrides: Partial<LiveTrain>): LiveTrain {
   };
 }
 
+describe('buildMap', () => {
+  it('reads park outlines as rings with their bounds', () => {
+    const map = buildMap({ ...RAW, parks: [[0, 0, 100, 0, 100, -50, 0, -50]] });
+    expect(map.parks).toEqual([
+      {
+        xs: [0, 100, 100, 0],
+        ys: [0, 0, -50, -50],
+        box: { minX: 0, minY: -50, maxX: 100, maxY: 0 },
+      },
+    ]);
+  });
+
+  it('has no parks when the file has none', () => {
+    expect(buildMap(RAW).parks).toEqual([]);
+  });
+});
+
 describe('pointAt', () => {
   const map = buildMap(RAW);
   const shape = map.shapes.get('1..N01R');

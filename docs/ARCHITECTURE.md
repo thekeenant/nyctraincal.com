@@ -52,10 +52,14 @@ hours. Nothing is pushed.
 1. `/live` loads `subway-map.json` once: each track shape's points and the
    distance along it of every stop, in meters from a point in Manhattan.
    `cargo run -p nyctraincal-server --bin build-subway-map -- <gtfs folder>
-   <boroughs.geojson>` rebuilds it from the MTA's static subway GTFS when
-   shapes change. The faint shorelines come from NYC Open Data's
-   shoreline-clipped borough boundaries
-   (https://data.cityofnewyork.us/resource/gthc-hcne.geojson).
+   <boroughs.geojson> <parks.geojson>...` rebuilds it from the MTA's static
+   subway GTFS when shapes change. The faint shorelines come from NYC Open
+   Data's shoreline-clipped borough boundaries
+   (https://data.cityofnewyork.us/resource/gthc-hcne.geojson), the parks
+   from NYC Parks' properties
+   (https://data.cityofnewyork.us/resource/enfh-gkve.geojson) plus the few
+   parks the city does not run, from OpenStreetMap. The binary's doc
+   comment has the exact downloads.
 2. Every 15 seconds the page calls `GET /api/trains.json`. The edge fetches
    the eight MTA trip feeds (each cached 30 seconds, like the alerts feed),
    and `live_trains(feeds, now)` in core lists every train that has a
