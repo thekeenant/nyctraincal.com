@@ -32,6 +32,8 @@
   --paper-grain: #cdbf9c;
   --ink: #1d1915;
   --park: #a3b98a;
+  --flag-start: #2e9d4a;
+  --flag-end: #d6332b;
   /* How strongly the live map shows behind the top of the calendar page. */
   --backdrop-alpha: 0.5;
 
@@ -86,6 +88,8 @@
   --paper-grain: #3a352b;
   --ink: #f1e9d6;
   --park: #4d6a42;
+  --flag-start: #4cc46a;
+  --flag-end: #ef5a4e;
   --backdrop-alpha: 0.55;
 }
 
@@ -119,6 +123,8 @@
     --paper-grain: #3a352b;
     --ink: #f1e9d6;
     --park: #4d6a42;
+    --flag-start: #4cc46a;
+    --flag-end: #ef5a4e;
     --backdrop-alpha: 0.55;
   }
 }

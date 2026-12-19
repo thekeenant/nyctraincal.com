@@ -13,6 +13,8 @@ export interface Theme {
   ink: string;
   /** The soft green the parks are shaded in. */
   park: string;
+  /** The flags where a followed trip starts and ends. */
+  flags: [string, string];
   dark: boolean;
   byLine: Map<string, Look>;
 }
@@ -69,7 +71,15 @@ export function readTheme(): Theme {
     html.classList.contains('is-dark') ||
     html.dataset.theme === 'dark' ||
     (!html.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-  return { paper, grain: token('--paper-grain'), ink, park: token('--park'), dark, byLine };
+  return {
+    paper,
+    grain: token('--paper-grain'),
+    ink,
+    park: token('--park'),
+    flags: [token('--flag-start'), token('--flag-end')],
+    dark,
+    byLine,
+  };
 }
 
 /** Mixes two colors, each a hex token or an `rgb()` from an earlier mix. */

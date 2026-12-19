@@ -40,6 +40,12 @@ const METERS_PER_DEGREE_LAT: f64 = 110_540.0;
 const METERS_PER_DEGREE_LON_AT_EQUATOR: f64 = 111_320.0;
 /// Points closer than this to the simplified line are dropped.
 const SIMPLIFY_METERS: f64 = 5.0;
+/// A turn sharper than this at one point (the cosine of the angle between
+/// the way in and the way out, so 0.5 is 60 degrees) is not track: after
+/// simplifying, real track turns at most 45 degrees at a point. The MTA's
+/// N, R and W shapes detour out to a nearby station's position and back at
+/// Canal St, which drew as a squared-off loop.
+const SPIKE_COS: f64 = 0.5;
 const LAND_SIMPLIFY_METERS: f64 = 25.0;
 /// Islands and piers smaller than this across are left out.
 const MIN_LAND_METERS: f64 = 250.0;
@@ -219,10 +225,10 @@ fn main() -> anyhow::Result<()> {
         };
         points.sort_by_key(|(seq, _)| *seq);
         stop_list.sort_by_key(|(seq, _)| *seq);
-        let line = simplify(
+        let line = without_spikes(simplify(
             &points.iter().map(|(_, p)| *p).collect::<Vec<_>>(),
             SIMPLIFY_METERS,
-        );
+        ));
 
         let mut placed = Vec::new();
         let mut from_segment = 0;
@@ -460,6 +466,30 @@ fn simplify(points: &[Point], tolerance: f64) -> Vec<Point> {
         .collect()
 }
 
+/// Drops the points where the line doubles back on itself (see `SPIKE_COS`),
+/// and repeated points, until none is left. A spike can hide another behind
+/// it, so it goes round again after each pass that dropped one.
+fn without_spikes(mut line: Vec<Point>) -> Vec<Point> {
+    loop {
+        let before = line.len();
+        let mut i = 1;
+        while i + 1 < line.len() {
+            let [before, at, after] = [line[i - 1], line[i], line[i + 1]];
+            let (in_x, in_y) = (at.x - before.x, at.y - before.y);
+            let (out_x, out_y) = (after.x - at.x, after.y - at.y);
+            let length = in_x.hypot(in_y) * out_x.hypot(out_y);
+            if length == 0.0 || (in_x * out_x + in_y * out_y) / length < SPIKE_COS {
+                line.remove(i);
+            } else {
+                i += 1;
+            }
+        }
+        if line.len() == before {
+            return line;
+        }
+    }
+}
+
 /// Distance from `p` to segment `a`-`b`, and how far along it the closest
 /// point lies (0 to 1).
 fn distance_to_segment(p: Point, a: Point, b: Point) -> (f64, f64) {
@@ -492,4 +522,54 @@ fn locate(line: &[Point], p: Point, from_segment: usize) -> (usize, f64) {
         walked += length;
     }
     (best.0, best.2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn line(points: &[(f64, f64)]) -> Vec<Point> {
+        points.iter().map(|&(x, y)| Point { x, y }).collect()
+    }
+
+    fn xs(points: &[Point]) -> Vec<(f64, f64)> {
+        points.iter().map(|p| (p.x, p.y)).collect()
+    }
+
+    #[test]
+    fn drops_a_spike_out_to_a_station_and_back() {
+        // Up a street, out 100 m to a station and back, then on up.
+        let spiked = line(&[
+            (0.0, 0.0),
+            (0.0, 100.0),
+            (100.0, 100.0),
+            (0.0, 100.0),
+            (0.0, 200.0),
+        ]);
+        assert_eq!(
+            xs(&without_spikes(spiked)),
+            [(0.0, 0.0), (0.0, 100.0), (0.0, 200.0)]
+        );
+    }
+
+    #[test]
+    fn drops_a_detour_that_turns_too_sharply_to_be_track() {
+        // Up a street, then a right angle off it and back up.
+        let detour = line(&[(0.0, 0.0), (0.0, 100.0), (60.0, 160.0), (0.0, 260.0)]);
+        assert!(without_spikes(detour).len() < 4);
+    }
+
+    #[test]
+    fn keeps_a_tight_real_curve() {
+        // A loop drawn in 45 degree turns is track.
+        let loop_ = line(&[
+            (0.0, 0.0),
+            (10.0, 0.0),
+            (17.0, 7.0),
+            (17.0, 17.0),
+            (10.0, 24.0),
+            (0.0, 24.0),
+        ]);
+        assert_eq!(without_spikes(loop_.clone()).len(), loop_.len());
+    }
 }
