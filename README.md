@@ -24,11 +24,18 @@ hours to show a new alert. The server caches the MTA feed for 30 seconds.
 
 ## Run it locally
 
-You need Rust via rustup; `rust-toolchain.toml` pins the version.
+You need Rust via rustup (`rust-toolchain.toml` pins the version) and
+Node (`.nvmrc` pins the major) for the live map.
+
+```bash
+npm --prefix live ci && npm --prefix live run build
+```
 
 ```bash
 cargo run -p nyctraincal-server --bin nyctraincal
 ```
+
+`npm --prefix live run watch` rebuilds the live map as you edit it.
 
 Then open http://localhost:3000. Settings, all optional:
 
@@ -46,6 +53,8 @@ Then open http://localhost:3000. Settings, all optional:
 | `GET /api/lines/{line}/alerts.json` | The line's upcoming alerts as JSON, for the page. |
 | `GET /trains/{line}` | The page, opened on that line. |
 | `GET /analytics.js` | The analytics loader, empty without `GTAG_ID`. |
+| `GET /api/trains.json` | Every subway train running now, with its next stop and predicted arrival. |
+| `GET /live` | A hand-drawn map of the trains running now (idea and look copied from [@tessaburyy on TikTok](https://www.tiktok.com/@tessaburyy)). |
 | `GET /healthz` | `200` when the server is up. |
 
 Everything else is the static site in `web/`.

@@ -1,0 +1,173 @@
+// The panel for a tapped person or train. A person's shows their trip,
+// leg by leg, and what they are doing now; a train's says where it goes
+// and adds its line to your lines or takes it off.
+
+import { minutesText } from './arrivals';
+import { lineOf } from './draw';
+import type { SubwayMap } from './geometry';
+import type { Life, Whereabouts } from './people';
+import type { PickText } from './picks';
+
+export interface PersonNow {
+  life: Life;
+  /** Where they are; null once they have left. */
+  where: Whereabouts | null;
+  /**
+   * Seconds until the train they wait for comes, or, riding, until it
+   * reaches their stop; null if not known.
+   */
+  dueIn: number | null;
+  /** Whether the map is keeping them in the middle. */
+  following: boolean;
+}
+
+export class DetailPanel {
+  private shownKey = '';
+
+  /**
+   * `closed` runs when someone closes it, `toggleLine` adds or drops a
+   * line, and `follow` turns the map following the person shown on or off.
+   */
+  constructor(
+    private readonly panel: HTMLElement,
+    private readonly title: HTMLElement,
+    private readonly body: HTMLElement,
+    close: HTMLButtonElement,
+    closed: () => void,
+    private readonly toggleLine: (line: string) => void,
+    private readonly follow: () => void,
+  ) {
+    close.addEventListener('click', () => {
+      this.close();
+      closed();
+    });
+  }
+
+  get open(): boolean {
+    return !this.panel.hidden;
+  }
+
+  close(): void {
+    this.panel.hidden = true;
+    this.shownKey = '';
+  }
+
+  /** Shows a person's trip; cheap to call every frame. */
+  person(map: SubwayMap, now: PersonNow): void {
+    const { life, where } = now;
+    const trip = life.trip;
+    const name = (id: string): string => map.stations.get(id)?.name ?? 'a stop';
+    const status = statusOf(now, name);
+    const key = `p${String(life.id)}|${status}|${String(life.leg)}|${trip?.reason ?? ''}|${String(now.following)}`;
+    if (key === this.shownKey) return;
+    this.shownKey = key;
+    this.panel.hidden = false;
+    this.title.textContent = trip?.reason ?? 'On their way';
+    const from = paragraph('live-detail-from', trip ? `From ${trip.from}` : '');
+    const now_ = paragraph('live-detail-status', status);
+    const legs = document.createElement('ol');
+    legs.className = 'live-detail-legs';
+    for (const [k, leg] of (trip?.legs ?? [life.ride]).entries()) {
+      const li = document.createElement('li');
+      if (k === life.leg && where) li.setAttribute('aria-current', 'step');
+      if (k < life.leg || !where) li.classList.add('is-done');
+      li.append(bullet(leg.route), `${name(leg.board)} to ${name(leg.alight)}`);
+      legs.append(li);
+    }
+    const parts: HTMLElement[] = [from, now_, legs];
+    if (where) {
+      // Following on or off; dragging the map also lets them go.
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'live-detail-action';
+      button.setAttribute('aria-pressed', String(now.following));
+      button.textContent = now.following ? 'Following on the map' : 'Follow on the map';
+      button.addEventListener('click', () => {
+        this.follow();
+      });
+      parts.push(button);
+    }
+    this.body.replaceChildren(...parts);
+  }
+
+  /**
+   * Shows a train, its next stops with minutes to each, and a button to
+   * add its line to yours or take it off.
+   */
+  train(text: PickText, route: string, picked: boolean, stops: [string, number][]): void {
+    const line = lineOf(route);
+    const times = stops.map(([stop, seconds]): [string, string] => [stop, minutesText(seconds)]);
+    const key = `t${text.title}|${JSON.stringify(times)}|${String(picked)}`;
+    if (key === this.shownKey) return;
+    this.shownKey = key;
+    this.panel.hidden = false;
+    this.title.replaceChildren(bullet(route), text.title);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'live-detail-action';
+    button.textContent = picked
+      ? `Remove the ${line} from your lines`
+      : `Add the ${line} to your lines`;
+    button.addEventListener('click', () => {
+      this.toggleLine(line);
+    });
+    const list = document.createElement('ol');
+    list.className = 'live-detail-stops';
+    list.setAttribute('aria-label', 'Next stops');
+    for (const [stop, time] of times) {
+      const li = document.createElement('li');
+      const when = document.createElement('span');
+      when.textContent = time;
+      li.append(stop, when);
+      list.append(li);
+    }
+    this.body.replaceChildren(
+      times.length ? list : paragraph('live-detail-status', text.detail),
+      button,
+    );
+  }
+}
+
+function statusOf({ life, where, dueIn }: PersonNow, name: (id: string) => string): string {
+  const ride = life.ride;
+  if (!where) return `Arrived: ${life.trip?.to ?? name(ride.alight)}`;
+  if (where.kind === 'riding') {
+    const off = `Riding the ${ride.route}, getting off at ${name(ride.alight)}`;
+    return dueIn === null ? off : `${off} in ${minutesText(dueIn).toLowerCase()}`;
+  }
+  switch (where.state) {
+    case 'waiting':
+    case 'arriving':
+      if (dueIn === null) return `Waiting at ${name(ride.board)} for a ${ride.route}`;
+      if (dueIn === 0) return `Waiting at ${name(ride.board)}: the ${ride.route} is here`;
+      return dueIn < 60
+        ? `Waiting at ${name(ride.board)}: the ${ride.route} is almost here`
+        : `Waiting at ${name(ride.board)}: the ${ride.route} comes in ${String(Math.round(dueIn / 60))} min`;
+    case 'boarding':
+      return `Getting on the ${ride.route} at ${name(ride.board)}`;
+    case 'exiting':
+      return `Getting off at ${name(ride.alight)}`;
+    case 'crossing':
+      return `Crossing over the tracks to the ${ride.route}`;
+    case 'stairs':
+      return `Taking the stairs to the ${ride.route}`;
+    case 'leaving':
+      return `Arrived: ${life.trip?.to ?? name(ride.alight)}`;
+  }
+}
+
+function bullet(route: string): HTMLElement {
+  const b = document.createElement('span');
+  b.className = 'bullet';
+  b.dataset.line = lineOf(route);
+  b.textContent = lineOf(route);
+  b.setAttribute('aria-label', `${lineOf(route)} train`);
+  return b;
+}
+
+function paragraph(className: string, text: string): HTMLParagraphElement {
+  const p = document.createElement('p');
+  p.className = className;
+  p.textContent = text;
+  return p;
+}

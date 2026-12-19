@@ -16,6 +16,10 @@ path = "src/main.rs"
 name = "fetch-fixture"
 path = "src/bin/fetch-fixture.rs"
 
+[[bin]]
+name = "build-subway-map"
+path = "src/bin/build-subway-map.rs"
+
 [dependencies]
 nyctraincal-core.workspace = true
 # The clock feature adds `Utc::now`; core stays clock-free.
@@ -35,8 +39,14 @@ ipnet = "2"
 moka = { version = "0.12", features = ["future"] }
 # HTTP client for the MTA feed; its default TLS is rustls, so no OpenSSL.
 reqwest = "0.13"
+# Reads the static GTFS text files in build-subway-map.
+csv = "1"
 # Embeds web/ into the binary, with content types guessed from extensions.
 rust-embed = { version = "8", features = ["mime-guess"] }
+# Derives the subway-map.json shape in build-subway-map.
+serde.workspace = true
+# Writes subway-map.json and the trains.json response.
+serde_json.workspace = true
 # Async runtime, TCP listener, signals for graceful shutdown, a cleanup timer.
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
 # Concurrency limit middleware for the API routes.

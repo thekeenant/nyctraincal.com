@@ -73,6 +73,70 @@ edit.
   Why: self-hosters get no tracking by default, and the page needs no
   change either way.
 
+- **A second page: the live map at `/live`** (2026-12-18). The owner asked
+  for a hand-drawn map of the trains running now, with made-up walkers
+  going in and out of stations. It is its own page (`live.html`, three small
+  ES module scripts, `live.css`) instead of a section of the calendar page,
+  so the calendar page loads nothing extra. Positions come straight from the
+  MTA's eight GTFS-Realtime subway trip feeds through `/api/trains.json`.
+  Why not goodservice.io or Transiter: they read the same feeds, and a
+  third-party service would add a dependency that can go away; the MTA
+  feeds need no key. The feeds have no GPS for subway trains, so the page
+  places a moving train between its last and next stop from its predicted
+  arrival, against a travel time guessed from the distance. Track geometry
+  is built once from the MTA's static GTFS into `web/subway-map.json` by
+  `build-subway-map`. Sources: https://api.mta.info/#/subwayRealTimeFeeds
+  and https://new.mta.info/developers.
+
 - **No i18n** (2026-12-06). The site is one short English page about the New
   York subway. An i18n library would add weight and process for no reader.
   Revisit if a second language is ever requested.
+
+- **The live map is strict TypeScript with a Vite build** (2026-12-18). The
+  owner's rule, from github.com/thekeenant/bootstrap: front-end code is
+  TypeScript or Rust, not plain JavaScript. `live/` follows bootstrap's
+  TypeScript setup (strict tsconfig, typescript-eslint strictTypeChecked,
+  Prettier, Vitest) and builds one ES module into `web/build/live.js`,
+  which is gitignored; the Docker image, the Worker's build command and CI
+  build it. Rust compiled to wasm was weighed and not chosen: the per-frame
+  logic (placing about 570 trains and 60 walkers) takes well under a
+  millisecond, and the cost is drawing, which wasm would do through the
+  same canvas calls. If drawing gets slow again the next step is WebGL,
+  which TypeScript reaches the same way. TypeScript is pinned to 6.0
+  because typescript-eslint supports up to 6.0. This replaces "no build
+  step" in site rule 1 for the live map; the calendar page's `app.js`
+  moves to TypeScript separately.
+
+- **The live map draws lines once per view and moves only trains and
+  people** (2026-12-18). The owner asked for a smooth, steady drawing, not
+  a stop-motion shake. Bends are fixed to the ground in meters, so they
+  keep their shape as the map zooms, smaller bends on top, also in meters. Each color is one path and one
+  stroke, which is what makes a redraw after zooming fast.
+
+- **Zoomed in, the live map's lines are ropes that trains carry** (2026-12-18).
+  The owner asked for the look and feel of the reference drawing, studied
+  frame by frame: a train is its line where it is, with paper between its
+  cars and every line under it gone; lines are elastic, so a train drags
+  lines it crosses and they spring back; cars are about twice the line's
+  width. Once a line is 4 px wide, each track is a string of nodes 8 m
+  apart on damped springs (`live/src/ropes.ts`), drawn every frame
+  (`live/src/ink.ts`) and cut at each train's outline, so lines end exactly
+  at trains at the frame rate. Routes on one drawn line (N, Q, R and W) are
+  grouped: their trains space out, and opposing trains move to their right
+  to pass. Zoomed out the cached drawing stays, since there trains are too
+  small to move lines.
+
+- **The live map's parks come from NYC Parks, topped up from
+  OpenStreetMap** (2026-12-18). NYC Open Data's Parks Properties
+  (https://data.cityofnewyork.us/resource/enfh-gkve.geojson) covers every
+  park the city runs, but not the waterfront and state parks run by others:
+  Hudson River Park, Domino Park, Gantry Plaza, Marsha P. Johnson and
+  Shirley Chisholm State Parks and more; NYC's planimetric open space layer
+  (y6ja-fw4f) has the same gap. Those few come from OpenStreetMap by id,
+  through Nominatim's lookup (one request, GeoJSON out), and the page
+  credits OpenStreetMap as its license (ODbL) asks. Pieces under 10,000
+  square meters (about 2.5 acres) and highway verges, medians, cemeteries
+  and lots are left out, which keeps playgrounds and triangles off the map
+  and the parks to about 127 KB of `subway-map.json`. Sources:
+  https://www.openstreetmap.org/copyright and
+  https://nominatim.org/release-docs/latest/api/Lookup/.

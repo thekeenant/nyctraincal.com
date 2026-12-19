@@ -1,5 +1,14 @@
 # syntax=docker/dockerfile:1
 
+# The live map: TypeScript built into web/build/, which the server embeds.
+# The same Node major as .nvmrc.
+FROM node:26-bookworm-slim AS live
+WORKDIR /app/live
+COPY live/package.json live/package-lock.json ./
+RUN npm ci
+COPY live ./
+RUN npm run build
+
 # Builder: the same Rust version as rust-toolchain.toml.
 FROM rust:1.92-bookworm AS builder
 WORKDIR /app
@@ -10,6 +19,7 @@ WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
 COPY web ./web
+COPY --from=live /app/web/build ./web/build
 
 # Cache mounts keep the registry and compiled dependencies between builds,
 # so a source change only recompiles the workspace crates. `-p` builds the

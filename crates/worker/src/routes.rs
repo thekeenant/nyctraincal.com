@@ -11,11 +11,14 @@ const API_CACHE_CONTROL: &str = "public, max-age=60";
 const SCRIPT_CACHE_CONTROL: &str = "public, max-age=3600";
 /// Most alerts one JSON response lists.
 const MAX_ALERTS: usize = 100;
+/// Train positions go stale fast; the page polls about this often.
+const TRAINS_CACHE_CONTROL: &str = "public, max-age=15";
 
 pub(crate) fn router() -> Router<'static, ()> {
     Router::new()
         .get_async("/api/calendars/train/:line", calendar)
         .get_async("/api/lines/:line/alerts.json", alerts)
+        .get_async("/api/trains.json", trains)
         .get("/analytics.js", analytics_script)
         .get("/healthz", |_, _| Response::ok("ok"))
         .or_else_any_method_async("/api/*rest", |_, _| async {
@@ -56,6 +59,20 @@ async fn alerts(_req: Request, ctx: RouteContext<()>) -> Result<Response> {
         "application/json",
         API_CACHE_CONTROL,
     )
+}
+
+async fn trains(_req: Request, _ctx: RouteContext<()>) -> Result<Response> {
+    match mta::trains(now()?).await {
+        Ok(live) => with_headers(
+            Response::from_json(&live)?,
+            "application/json",
+            TRAINS_CACHE_CONTROL,
+        ),
+        Err(failure) => {
+            console_error!("{failure}");
+            Response::error("Could not reach the MTA train feeds", 502)
+        }
+    }
 }
 
 #[expect(

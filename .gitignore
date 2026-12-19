@@ -19,3 +19,6 @@ node_modules/
 # Claude Code local state
 .claude/settings.local.json
 .claude/worktrees/
+
+# The live map, built from live/ by `npm run build`
+web/build/

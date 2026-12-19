@@ -1,4 +1,4 @@
-//! MTA subway alerts to iCalendar.
+//! MTA subway alerts to iCalendar, and where the trains are right now.
 //!
 //! Pure logic only: callers fetch the feed bytes (the server with reqwest, the
 //! Worker with `fetch`) and pass in the current time. Nothing here does I/O,
@@ -15,12 +15,16 @@ mod line;
 )]
 mod proto;
 mod text;
+mod trains;
 
 use chrono::{DateTime, Utc};
 use protobuf::Message;
 
 pub use alerts::CalendarEvent;
 pub use line::{Line, UnknownLine};
+pub use trains::{
+    Direction, LiveTrain, LiveTrains, MTA_TRIP_FEED_URLS, Motion, UPCOMING_STOPS, live_trains,
+};
 
 /// The MTA's public GTFS-Realtime feed of subway service alerts. No API key needed.
 pub const MTA_ALERTS_URL: &str =
@@ -31,7 +35,7 @@ pub const FEED_CACHE_SECONDS: u32 = 30;
 
 /// The feed bytes could not be read as a GTFS-Realtime message.
 #[derive(Debug, thiserror::Error)]
-#[error("could not parse the MTA alerts feed: {0}")]
+#[error("could not parse an MTA feed: {0}")]
 pub struct FeedError(#[from] protobuf::Error);
 
 /// A parsed alerts feed, ready to be turned into calendars.

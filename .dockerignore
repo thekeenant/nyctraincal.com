@@ -11,3 +11,4 @@ crates/worker/build/
 .env*
 .dev.vars
 *.pem
+web/build/
