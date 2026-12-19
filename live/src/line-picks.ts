@@ -49,6 +49,23 @@ export class LinePicks {
     this.update();
   };
 
+  /**
+   * Adds every line of a color to the picks, or takes them all off if they
+   * are all picked already: lines drawn in one color share their track, so
+   * a tap on it cannot tell which of them was meant.
+   */
+  toggleColor = (line: string, colorOf: (line: string) => string): void => {
+    const color = colorOf(line);
+    const same = this.routes.filter((r) => colorOf(r) === color);
+    const lines = same.length ? same : [line];
+    const all = lines.every((r) => this.chosen.has(r));
+    for (const r of lines) {
+      if (all) this.chosen.delete(r);
+      else this.chosen.add(r);
+    }
+    this.update();
+  };
+
   /** Whether `route` should be drawn faded: something is picked, not it. */
   faded = (route: string): boolean => this.chosen.size > 0 && !this.chosen.has(lineOf(route));
 

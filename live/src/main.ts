@@ -803,9 +803,10 @@ function tapAt(x: number, y: number): void {
   } else {
     pinned = null;
     if (trainShown) closeDetail();
-    // A tap on a line adds it to your lines, or takes it off.
+    // A tap on a line adds every line of its color to your lines, or takes
+    // them all off.
     const line = lineAt(x, y);
-    if (line) picks.toggle(line);
+    if (line) picks.toggleColor(line, (l) => lookOf(theme, l).marker);
   }
 }
 
@@ -906,6 +907,7 @@ async function start(): Promise<void> {
 
   try {
     map = await loadMap();
+    if (debug) Object.assign(window, { liveMap: map });
   } catch {
     setStatus('Could not load the map. Reload to try again.', true);
     return;

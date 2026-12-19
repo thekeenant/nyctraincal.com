@@ -87,6 +87,13 @@ struct StopTimeRow {
 }
 
 #[derive(serde::Deserialize)]
+struct TransferRow {
+    from_stop_id: String,
+    to_stop_id: String,
+    min_transfer_time: Option<u32>,
+}
+
+#[derive(serde::Deserialize)]
 #[expect(clippy::struct_field_names, reason = "named for the GTFS columns")]
 struct ShapePointRow {
     shape_id: String,
@@ -104,6 +111,9 @@ struct SubwayMap {
     land: Vec<Vec<i64>>,
     /// Flat `[x0, y0, x1, y1, ...]` outlines of the parks.
     parks: Vec<Vec<i64>>,
+    /// `[from station, to station, seconds]`: the MTA's free transfers
+    /// between different stations of one complex, walked in about that long.
+    transfers: Vec<(String, String, u32)>,
 }
 
 #[derive(Serialize)]
@@ -149,6 +159,7 @@ fn main() -> anyhow::Result<()> {
     let trips: Vec<TripRow> = read(&dir, "trips.txt")?;
     let stop_times: Vec<StopTimeRow> = read(&dir, "stop_times.txt")?;
     let shape_points: Vec<ShapePointRow> = read(&dir, "shapes.txt")?;
+    let transfer_rows: Vec<TransferRow> = read(&dir, "transfers.txt")?;
 
     // One trip stands for each shape; all trips on a shape stop alike.
     let mut trip_counts: HashMap<&str, usize> = HashMap::new();
@@ -240,7 +251,26 @@ fn main() -> anyhow::Result<()> {
         );
     }
 
+    // Changes between stations the map shows; a station's transfer to
+    // itself is a change of platform there, which every station allows.
+    let mut transfers: Vec<(String, String, u32)> = transfer_rows
+        .into_iter()
+        .filter(|t| {
+            t.from_stop_id != t.to_stop_id
+                && used_stations.contains_key(&t.from_stop_id)
+                && used_stations.contains_key(&t.to_stop_id)
+        })
+        .map(|t| {
+            (
+                t.from_stop_id,
+                t.to_stop_id,
+                t.min_transfer_time.unwrap_or(180),
+            )
+        })
+        .collect();
+    transfers.sort();
     write_map(&SubwayMap {
+        transfers,
         stations: used_stations
             .into_iter()
             .map(|(id, (name, p))| (id, name, meters(p.x), meters(p.y)))

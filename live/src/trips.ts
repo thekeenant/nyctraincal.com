@@ -23,13 +23,11 @@ export interface Trip {
 }
 
 // Costs in rough minutes: a stop's ride is its meters over this pace plus
-// the stop itself, and changing trains costs this much.
+// the stop itself, and changing trains costs this much on top of the walk
+// (riders avoid changes more than the minutes alone say).
 const RIDE_METERS_PER_MINUTE = 600;
 const STOP_MINUTES = 0.5;
-const CHANGE_MINUTES = 5;
-// Stations with the same name this close are one complex: a change of
-// train between them is a walk through the station.
-const COMPLEX_METERS = 400;
+const CHANGE_MINUTES = 6;
 const MAX_LEGS = 3;
 const TREES_KEPT = 40;
 
@@ -74,13 +72,14 @@ export class Router {
         this.nodes[from]?.next.push([to, STOP_MINUTES + (db - da) / RIDE_METERS_PER_MINUTE]);
       }
     }
-    // Changing trains: at one station, or within a complex.
+    // Changing trains: at one station, or to another of its complex where
+    // the MTA has a free transfer, after the walk it gives.
     for (const [station, list] of this.atStation) {
-      const near = [station, ...this.complexOf(station)];
+      const near: [string, number][] = [[station, 0], ...(map.transfers.get(station) ?? [])];
       for (const a of list) {
-        for (const other of near) {
+        for (const [other, seconds] of near) {
           for (const b of this.atStation.get(other) ?? []) {
-            if (a !== b) this.nodes[a]?.next.push([b, CHANGE_MINUTES]);
+            if (a !== b) this.nodes[a]?.next.push([b, CHANGE_MINUTES + seconds / 60]);
           }
         }
       }
@@ -100,18 +99,9 @@ export class Router {
     return this.placeStations;
   }
 
-  /** Other stations of the same complex: same name, a short walk away. */
+  /** Other stations of its complex, with a free transfer from it. */
   complexOf(station: string): string[] {
-    const s = this.map.stations.get(station);
-    if (!s) return [];
-    return [...this.map.stations.values()]
-      .filter(
-        (o) =>
-          o.id !== station &&
-          o.name === s.name &&
-          Math.hypot(o.x - s.x, o.y - s.y) < COMPLEX_METERS,
-      )
-      .map((o) => o.id);
+    return (this.map.transfers.get(station) ?? []).map(([id]) => id);
   }
 
   /** The quickest way between two stations, train by train, if any. */
