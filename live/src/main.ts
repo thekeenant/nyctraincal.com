@@ -10,6 +10,7 @@ import { Pencil } from './pencil';
 import { setUpThemeToggle } from './theme-toggle';
 import { setUpLiveCard } from './live-card';
 import { setUpIntroVideo } from './intro-video';
+import { setUpMapKeys } from './map-keys';
 import { Flight, fitBox } from './camera-flight';
 import { lineAt } from './line-hit';
 import { uncoveredMiddle } from './clear-middle';
@@ -576,29 +577,9 @@ canvas.addEventListener(
   { passive: false },
 );
 
-const KEY_STEP = 80;
-const KEY_PANS: Partial<Record<string, [number, number]>> = {
-  ArrowLeft: [KEY_STEP, 0],
-  ArrowRight: [-KEY_STEP, 0],
-  ArrowUp: [0, KEY_STEP],
-  ArrowDown: [0, -KEY_STEP],
-};
-
-canvas.addEventListener('keydown', (event) => {
-  const pan = KEY_PANS[event.key];
-  if (pan) panBy(...pan);
-  else if (event.key === '+' || event.key === '=') {
-    animateZoom(1.4, view.width / 2, view.height / 2);
-  } else if (event.key === '-') animateZoom(1 / 1.4, view.width / 2, view.height / 2);
-  else return;
-  event.preventDefault();
-});
-
-element('zoom-in', HTMLButtonElement).addEventListener('click', () => {
-  animateZoom(1.5, view.width / 2, view.height / 2);
-});
-element('zoom-out', HTMLButtonElement).addEventListener('click', () => {
-  animateZoom(1 / 1.5, view.width / 2, view.height / 2);
+// Arrows pan; plus, minus and the zoom buttons zoom around the middle.
+setUpMapKeys(canvas, panBy, (factor) => {
+  animateZoom(factor, view.width / 2, view.height / 2);
 });
 
 // ---- Labels and search ---------------------------------------------------
