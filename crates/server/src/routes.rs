@@ -14,6 +14,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use chrono::Utc;
 use governor::middleware::NoOpMiddleware;
+use nyctraincal_core::pages::{self, Page};
 use nyctraincal_core::{Feed, Line, MTA_ALERTS_URL, MTA_TRIP_FEED_URLS, live_trains};
 use tower::ServiceBuilder;
 use tower::limit::ConcurrencyLimitLayer;
@@ -108,6 +109,7 @@ pub(crate) fn router<S: FeedSource>(state: AppState<S>, rate_limit: Arc<RateLimi
         .route("/healthz", get(healthz))
         .route("/trains/{line}", get(train_page))
         .route("/live", get(live_page))
+        .route("/sitemap.xml", get(sitemap))
         .merge(api)
         .fallback(get(static_file))
         .with_state(state)
@@ -275,24 +277,43 @@ async fn healthz() -> &'static str {
     "ok"
 }
 
-/// The single-page app handles `/trains/{line}` itself; unknown lines 404 here.
+/// The single-page app handles `/trains/{line}` itself, with the line's own
+/// head written in by the server; unknown lines 404 here.
 async fn train_page(Path(line): Path<String>, request: HeaderMap) -> Response {
-    if parse_line(&line).is_err() {
-        return not_found();
+    match parse_line(&line) {
+        Ok(line) => page_response(Page::Line(line), &request),
+        Err(_) => not_found(),
     }
-    asset_response("index.html", &request)
 }
 
 async fn live_page(request: HeaderMap) -> Response {
-    asset_response("live.html", &request)
+    page_response(Page::Live, &request)
+}
+
+async fn sitemap() -> Response {
+    (
+        [
+            (CONTENT_TYPE, "application/xml; charset=utf-8"),
+            (CACHE_CONTROL, ASSET_CACHE_CONTROL),
+        ],
+        pages::sitemap(),
+    )
+        .into_response()
 }
 
 async fn static_file(uri: Uri, request: HeaderMap) -> Response {
-    let path = uri.path().trim_start_matches('/');
-    if path.is_empty() || path.ends_with('/') {
-        asset_response(&format!("{path}index.html"), &request)
-    } else {
-        asset_response(path, &request)
+    match uri.path().trim_start_matches('/') {
+        "" | "index.html" => page_response(Page::Home, &request),
+        "live.html" => page_response(Page::Live, &request),
+        path if path.ends_with('/') => asset_response(&format!("{path}index.html"), &request),
+        path => asset_response(path, &request),
+    }
+}
+
+fn page_response(page: Page, request: &HeaderMap) -> Response {
+    match assets::page(page) {
+        Some(asset) => serve(asset, request),
+        None => not_found(),
     }
 }
 
@@ -579,6 +600,80 @@ mod tests {
             expect_that!(reply.status, eq(StatusCode::OK), "{path}");
             expect_that!(reply.content_type, eq("text/html; charset=utf-8"), "{path}");
         }
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn each_page_has_its_own_title_and_canonical() {
+        for (path, title, canonical) in [
+            (
+                "/",
+                "NYC subway service alerts in your calendar | NYC Train Cal",
+                "https://nyctraincal.com/",
+            ),
+            (
+                "/index.html",
+                "NYC subway service alerts in your calendar | NYC Train Cal",
+                "https://nyctraincal.com/",
+            ),
+            (
+                "/trains/A",
+                "A train service alerts calendar | NYC Train Cal",
+                "https://nyctraincal.com/trains/A",
+            ),
+            (
+                "/trains/si",
+                "Staten Island Railway service alerts calendar | NYC Train Cal",
+                "https://nyctraincal.com/trains/SI",
+            ),
+            (
+                "/live",
+                "Live NYC subway map | NYC Train Cal",
+                "https://nyctraincal.com/live",
+            ),
+        ] {
+            let reply = get(app(FixtureFeed::default(), None), path).await;
+            expect_that!(
+                reply.body,
+                contains_substring(format!("<title>{title}</title>")),
+                "{path}"
+            );
+            expect_that!(
+                reply.body,
+                contains_substring(format!("<link rel=\"canonical\" href=\"{canonical}\">")),
+                "{path}"
+            );
+            expect_that!(reply.body.matches("<title>").count(), eq(1), "{path}");
+        }
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn sitemap_lists_every_page() {
+        let reply = get(app(FixtureFeed::default(), None), "/sitemap.xml").await;
+        expect_that!(reply.status, eq(StatusCode::OK));
+        expect_that!(reply.content_type, eq("application/xml; charset=utf-8"));
+        expect_that!(reply.body, eq(&pages::sitemap()));
+        expect_that!(
+            reply.body,
+            contains_substring("<loc>https://nyctraincal.com/trains/7</loc>")
+        );
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn robots_txt_points_to_the_sitemap_and_keeps_calendars_out() {
+        let reply = get(app(FixtureFeed::default(), None), "/robots.txt").await;
+        expect_that!(reply.status, eq(StatusCode::OK));
+        expect_that!(reply.content_type, eq("text/plain; charset=utf-8"));
+        expect_that!(
+            reply.body,
+            contains_substring("Sitemap: https://nyctraincal.com/sitemap.xml")
+        );
+        expect_that!(reply.body, contains_substring("Disallow: /api/calendars/"));
+        // Google renders the pages with the alerts and trains JSON, so those
+        // must stay crawlable.
+        expect_that!(reply.body, not(contains_substring("Disallow: /api/\n")));
     }
 
     #[gtest]

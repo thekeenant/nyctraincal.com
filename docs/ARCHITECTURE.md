@@ -94,8 +94,10 @@ Both edges serve the same routes with the same responses.
 | `GET /analytics.js` | handler (empty without `GTAG_ID`) | Worker first |
 | `GET /api/trains.json` | handler | Worker first |
 | `GET /healthz` | handler | Worker first |
-| `GET /trains/{line}` | serves `index.html` | asset fallback to `index.html` |
-| `GET /live` | serves `live.html` | asset `live.html` (Cloudflare drops the `.html`) |
+| `GET /`, `/index.html` | `index.html` with the home page's head | Worker first, same |
+| `GET /trains/{line}` | `index.html` with the line's own head | Worker first, same |
+| `GET /live`, `/live.html` | `live.html` with its head | Worker first, same |
+| `GET /sitemap.xml` | handler | Worker first |
 | everything else | files from `web/` | static assets |
 
 The server embeds `web/` into release builds (debug builds read it from
@@ -123,6 +125,7 @@ Each thing has one shape per layer and one conversion per boundary.
 | Line names and route matching | `crates/core/src/line.rs` |
 | Feed URL and cache time | `MTA_ALERTS_URL`, `FEED_CACHE_SECONDS` in `crates/core/src/lib.rs` |
 | Feed fetch and cache | `crates/server/src/mta.rs` (in-memory), `crates/worker/src/mta.rs` (Cache API) |
+| Page titles, descriptions, canonical URLs, share cards, JSON-LD, sitemap | `crates/core/src/pages.rs` |
 | Theme tokens and line colors | `web/app.css` |
 
 ## Identity and access

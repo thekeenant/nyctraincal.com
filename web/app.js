@@ -12,11 +12,12 @@
     lineName: function (l) {
       if (l === 'S') return 'S shuttle';
       if (l === 'SI') return 'Staten Island Railway';
-      return l + ' line';
+      return l + ' train';
     },
-    lineSub: 'Planned service changes',
-    pageTitle: function (l) { return T.lineName(l) + ' service changes | NYC Train Cal'; },
-    homeTitle: 'NYC Train Cal: subway service changes in your calendar',
+    lineSub: 'Delays and planned work',
+    // The same titles the server writes (crates/core/src/pages.rs).
+    pageTitle: function (l) { return T.lineName(l) + ' service alerts calendar | NYC Train Cal'; },
+    homeTitle: 'NYC subway service alerts in your calendar | NYC Train Cal',
     copy: 'Copy link',
     copied: 'Copied',
     copiedStatus: 'Calendar link copied',
@@ -25,7 +26,7 @@
     today: 'Today',
     tomorrow: 'Tomorrow',
     untilFurther: 'until further notice',
-    emptyTitle: function (l) { return 'No planned changes for the ' + T.lineName(l); },
+    emptyTitle: function (l) { return 'No alerts for the ' + T.lineName(l); },
     emptyNote: 'Subscribe and new ones will show up.',
     errorTitle: 'Could not load service changes',
     errorNote: 'Check your connection and try again.',
