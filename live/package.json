@@ -26,6 +26,6 @@
     "node": ">=26"
   },
   "dependencies": {
-    "maplibre-gl": "5.23.0"
+    "maplibre-gl": "5.24.2"
   }
 }
