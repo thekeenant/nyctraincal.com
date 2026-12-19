@@ -124,9 +124,10 @@ export class LineLayers {
     for (const ring of this.map.parks) {
       if (v.sees(ring.box, 20)) addRingPath(out, v, ring, 60);
     }
-    this.pencil.frame(v, this.ratio);
+    this.pencil.frame(this.ratio);
     out.globalAlpha = theme.dark ? PARK_ALPHA_DARK : PARK_ALPHA_LIGHT;
-    this.pencil.shade(out, theme.park, false);
+    // Pinned to the map, which parks never move on.
+    this.pencil.shade(out, theme.park, [v.x(0), v.y(0), 0, 0], false);
     out.globalAlpha = 1;
     softenEdges(out, PARK_EDGE_PIXELS);
     yield;
