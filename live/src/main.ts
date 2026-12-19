@@ -429,6 +429,7 @@ function frame(time: number): void {
           picks.picked(hit.train.route),
           stops,
           followCamera,
+          { id: hit.train.tripId, ahead: hit.train.upcoming.map(([id]) => id) },
         );
       } else {
         trainShown = null;

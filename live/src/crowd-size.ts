@@ -42,13 +42,57 @@ export function platformCrowd(
   return { target: Math.round(MOST_CROWD * share), rate: MOST_ARRIVALS * share };
 }
 
+// A train's own spread: how much fuller or emptier than its stations
+// alone say, the same for everyone. Most trains land within about half to
+// twice their stations' figure, and a few well outside it.
+const SPREAD = 0.6;
+// How far its stations alone can make a train fuller or emptier than the
+// hour's average.
+const STATIONS_LOW = 0.3;
+const STATIONS_HIGH = 2.5;
+// How many of its next stops say how busy a train is.
+const STOPS_COUNTED = 5;
+
 /**
- * Up to this many riders in a car of a train new to the map at `now`: by
- * how busy the whole system is then, from 1 overnight to every seat in the
- * rush.
+ * How full a train is next to the average train at the same hour: 1 for
+ * average. From how busy its next stops are against a typical station
+ * (the square root, so Midtown, a hundred times busier than a quiet stop,
+ * makes a train a few times fuller), times a spread of its own from its
+ * trip, so some run packed, some half full and some nearly empty.
  */
-export function mostPerCar(ridership: Ridership | null, now: number | null): number {
-  if (!ridership || now === null) return MAX_SEEDED_PER_CAR;
+export function trainLoad(
+  ridership: Ridership,
+  tripId: string,
+  ahead: string[],
+  date: Date,
+): number {
+  const typical = ridership.typicalBusyness(date);
+  const busy = ahead
+    .slice(0, STOPS_COUNTED)
+    .map((id) => ridership.busyness(id, date))
+    .filter((b) => b !== undefined);
+  const mean = busy.length ? busy.reduce((a, b) => a + b, 0) / busy.length : typical;
+  const stations =
+    typical > 0 ? Math.min(STATIONS_HIGH, Math.max(STATIONS_LOW, Math.sqrt(mean / typical))) : 1;
+  // A normal draw from two shares of the trip (Box-Muller), made a factor
+  // whose average is 1.
+  const u = Math.max(1e-6, shareOfText(`${tripId}load`));
+  const v = shareOfText(`${tripId}load2`);
+  const z = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  return stations * Math.exp(SPREAD * z - (SPREAD * SPREAD) / 2);
+}
+
+/**
+ * About how many riders sit in each car of a train new to the map at
+ * `now`, `load` times as full as the average train: from nearly none
+ * overnight to every seat in the rush, and fewer or more by the train.
+ */
+export function ridersPerSeatedCar(
+  ridership: Ridership | null,
+  now: number | null,
+  load: number,
+): number {
+  if (!ridership || now === null) return MAX_SEEDED_PER_CAR / 2;
   const busy = ridership.systemFactor(new Date(now * 1000));
-  return Math.round(1 + (SEATS_PER_CAR - 1) * busy);
+  return Math.min(SEATS_PER_CAR, SEATS_PER_CAR * busy * load);
 }

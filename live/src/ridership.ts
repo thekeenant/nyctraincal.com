@@ -107,6 +107,8 @@ export class Ridership {
   // The New York hours either side of the last moment asked about: a whole
   // frame asks about the same moment for every station.
   private lastMs = Number.NaN;
+  private typicalAt = Number.NaN;
+  private typical = 0;
   private lastBefore: NewYorkTime | null = null;
   private lastAfter: NewYorkTime | null = null;
 
@@ -158,6 +160,22 @@ export class Ridership {
   systemFactor(date: Date): number {
     const entries = this.blend(date, (t) => this.system[DAY_TYPES.indexOf(t.day)]?.[t.hour] ?? 0);
     return Math.min(1, entries / this.systemPeak);
+  }
+
+  /**
+   * The average station's `busyness` around `date`, so a station can be
+   * told apart from a typical one at the same hour. Kept for the minute:
+   * a frame asks about many trains at once.
+   */
+  typicalBusyness(date: Date): number {
+    const minute = Math.floor(date.getTime() / 60000);
+    if (minute !== this.typicalAt) {
+      let sum = 0;
+      for (const id of this.stations.keys()) sum += this.busyness(id, date) ?? 0;
+      this.typical = this.stations.size ? sum / this.stations.size : 0;
+      this.typicalAt = minute;
+    }
+    return this.typical;
   }
 
   /**

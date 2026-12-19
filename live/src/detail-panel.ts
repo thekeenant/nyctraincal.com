@@ -11,6 +11,7 @@ import type { SubwayMap } from './geometry';
 import type { Life, Whereabouts } from './people';
 import type { PickText } from './picks';
 import type { Ridership } from './ridership';
+import { trainLoad } from './crowd-size';
 import { ridersPerCarLine } from './ridership-text';
 
 export interface PersonNow {
@@ -149,12 +150,18 @@ export class DetailPanel {
     picked: boolean,
     stops: [string, number][],
     following: boolean,
+    trip: { id: string; ahead: string[] },
   ): void {
     const line = lineOf(route);
     const times = stops.map(([stop, seconds]): [string, string] => [stop, minutesText(seconds)]);
-    // The hour's average for the whole system, so a few seconds of clock
-    // difference from the server do not matter here.
-    const riders = this.ridership ? ridersPerCarLine(this.ridership.ridersPerCar(new Date())) : '';
+    // The hour's average car, as full as this train is next to the average
+    // one: some trains run packed, some nearly empty.
+    const now = new Date();
+    const riders = this.ridership
+      ? ridersPerCarLine(
+          this.ridership.ridersPerCar(now) * trainLoad(this.ridership, trip.id, trip.ahead, now),
+        )
+      : '';
     const key = `t${text.title}|${JSON.stringify(times)}|${String(picked)}|${String(following)}|${riders}`;
     if (key === this.shownKey) return;
     this.shownKey = key;

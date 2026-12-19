@@ -14,18 +14,22 @@ export const MAX_SEEDED_PER_CAR = 4;
 
 // Riders already on a train coming into view: each got on a few stops
 // back and gets off a few stops on; their trip past that is worked out
-// when it is needed. Each car has 1 to `mostPerCar` of them.
+// when it is needed. Each car has about `perCar` of them, from none to
+// twice that, never more than its seats.
 export function seedRiders(
   tripId: string,
   cars: number,
   start: RiderStart,
-  mostPerCar: number,
+  perCar: number,
   newLife: (ride: Leg, seed: number, member: Member | null) => Life,
 ): Rider[] {
   const riders: Rider[] = [];
   if (start.ahead.length === 0 || start.watched) return riders;
   for (let car = 0; car < cars; car++) {
-    const count = Math.floor(shareOfText(`${tripId}:${String(car)}`) * mostPerCar) + 1;
+    const count = Math.min(
+      SEATS_PER_CAR,
+      Math.floor(shareOfText(`${tripId}:${String(car)}`) * 2 * perCar + 0.5),
+    );
     // The rest of a group whose first sat in the seat before, with the
     // ride they share.
     let group: { members: Member[]; ride: Leg } | null = null;
