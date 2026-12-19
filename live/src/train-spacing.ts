@@ -37,7 +37,16 @@ export interface Mover {
   line: string;
   /** How far it swings further right on curves at a point, if it does. */
   swing?: (along: number) => number;
+  /**
+   * Which train it is and everything but `d` its body's shape depends on:
+   * a train with the same key and front as when last laid down keeps its
+   * body, so standing trains cost nothing to place again.
+   */
+  memo?: { id: string; key: string };
 }
+
+/** Train bodies kept from frame to frame, by train. */
+export type BodyMemo = Map<string, { key: string; d: number; xs: number[]; ys: number[] }>;
 
 interface Body {
   line: string;
@@ -65,21 +74,13 @@ export class Spacing {
   constructor(
     private readonly reach: number,
     private readonly overlap: number,
+    private readonly memo: BodyMemo = new Map(),
   ) {}
 
   /** Puts a train's body where it is now. */
   place(m: Mover): void {
     this.remove(m);
-    const xs: number[] = [];
-    const ys: number[] = [];
-    const back = Math.max(0, m.d - m.length * TAIL_SLACK - BODY_STEP_METERS);
-    for (let along = m.d; ; along -= BODY_STEP_METERS) {
-      const at = Math.max(back, along);
-      const [x, y] = trackPoint(m, at);
-      xs.push(x);
-      ys.push(y);
-      if (at <= back) break;
-    }
+    const { xs, ys } = this.trace(m);
     const cells = new Set<number>();
     const pad = this.reach + GAP_METERS;
     for (let i = 0; i < xs.length; i++) {
@@ -104,6 +105,25 @@ export class Spacing {
       maxX: Math.max(...xs) + this.reach,
       maxY: Math.max(...ys) + this.reach,
     });
+  }
+
+  // The points down the middle of a train's body, front to back.
+  private trace(m: Mover): { xs: number[]; ys: number[] } {
+    const { memo } = m;
+    const kept = memo ? this.memo.get(memo.id) : undefined;
+    if (memo && kept?.key === memo.key && kept.d === m.d) return kept;
+    const xs: number[] = [];
+    const ys: number[] = [];
+    const back = Math.max(0, m.d - m.length * TAIL_SLACK - BODY_STEP_METERS);
+    for (let along = m.d; ; along -= BODY_STEP_METERS) {
+      const at = Math.max(back, along);
+      const [x, y] = trackPoint(m, at);
+      xs.push(x);
+      ys.push(y);
+      if (at <= back) break;
+    }
+    if (memo) this.memo.set(memo.id, { key: memo.key, d: m.d, xs, ys });
+    return { xs, ys };
   }
 
   /** Takes a train off: it left the map. */
