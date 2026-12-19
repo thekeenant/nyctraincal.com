@@ -27,12 +27,16 @@ COPY --from=live /app/web/build ./web/build
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/app/target \
     cargo build -p nyctraincal-server --bin nyctraincal --release --locked \
-  && cp target/release/nyctraincal /usr/local/bin/nyctraincal
+  && cp target/release/nyctraincal /usr/local/bin/nyctraincal \
+  && mkdir /data
 
 # Runtime: glibc and CA certificates only. TLS is rustls, so no OpenSSL.
 FROM gcr.io/distroless/cc-debian12:nonroot
 COPY --from=builder /usr/local/bin/nyctraincal /usr/local/bin/nyctraincal
-ENV PORT=3000
+# The usage counts (/statsz). Owned by nonroot so a named volume mounted here
+# starts writable; without a volume the counts last until the container goes.
+COPY --from=builder --chown=nonroot:nonroot /data /data
+ENV PORT=3000 USAGE_FILE=/data/usage.json
 EXPOSE 3000
 USER nonroot
 ENTRYPOINT ["/usr/local/bin/nyctraincal"]

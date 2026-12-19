@@ -76,7 +76,7 @@ impl TrustedProxies {
 /// The client IP for a request from `peer`. From an untrusted peer that is the
 /// peer itself. From a trusted proxy it is, in order: `CF-Connecting-IP`,
 /// `X-Real-IP`, or the nearest untrusted hop in `X-Forwarded-For`.
-fn client_ip(peer: IpAddr, headers: &HeaderMap, trusted: &TrustedProxies) -> IpAddr {
+pub(crate) fn client_ip(peer: IpAddr, headers: &HeaderMap, trusted: &TrustedProxies) -> IpAddr {
     let peer = peer.to_canonical();
     if !trusted.contains(peer) {
         return peer;
