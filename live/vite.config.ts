@@ -10,5 +10,6 @@ export default defineConfig({
     sourcemap: true,
     lib: { entry: 'src/main.ts', formats: ['es'], fileName: () => 'live.js' },
   },
-  test: { environment: 'node' },
+  // The phone tests in e2e/ run under Playwright, not here.
+  test: { environment: 'node', include: ['src/**/*.test.ts'] },
 });

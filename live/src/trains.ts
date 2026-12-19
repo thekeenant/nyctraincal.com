@@ -1,12 +1,28 @@
 // The trains: where each one is drawn this frame, the riders in its cars,
-// and which ones stand at a station with their doors open.
+// and which ones stand at a station with their doors open. How each one
+// moves on its track is in train-motion.ts.
 
-import { addBlob, addCar, bendAt, riderSpots, seedOf, trackOffset } from './draw';
+import { addBlob, addCar, bendAt, lineOf, riderSpots, seedOf } from './draw';
 import { trackKey, type Car } from './ropes';
-import { pointAt, placeTrain, type Placed, type Shape, type SubwayMap } from './geometry';
+import { pointAt, placeTrain, type Shape, type SubwayMap } from './geometry';
 import { FADED_ALPHA } from './line-picks';
 import type { CarDoor, Coming, Riders, RiderStart } from './people';
 import { softenEdges, type Pencil, type PencilPin } from './pencil';
+import { drawBadges, type Badge } from './route-badge';
+import {
+  APPEAR_SECONDS,
+  BRAKE,
+  CAR_GAP_METERS,
+  CAR_WIDTH_LINES,
+  EST_EASE,
+  SNAP_METERS,
+  carChain,
+  drive,
+  followLimits,
+  sideOf,
+  swingOf,
+  type PlacedTrain,
+} from './train-motion';
 import { Spacing, type Mover } from './train-spacing';
 import type { LiveTrain } from './trains-api';
 import type { View } from './view';
@@ -28,11 +44,6 @@ const TRAIN_SIZES: Record<string, [number, number]> = {
   M: [8, 18.4],
   SI: [4, 23],
 };
-const CAR_GAP_METERS = 1;
-// Cars are drawn this many line widths wide: about twice the line, as in
-// the drawing the map follows. A train sits on its line and replaces that
-// stretch of it.
-export const CAR_WIDTH_LINES = 1.7;
 // At a stop, riders step off one at a time this often (seconds), then the
 // doors stay open for boarding at least this long, and the train leaves
 // once nobody is still getting on, or after the longest hold.
@@ -69,35 +80,9 @@ interface Dwell {
 }
 // Riders a car can show; riderSpots has this many seats.
 const SEATS = 8;
-// How far a train's momentum swings its line out on a curve: meters of
-// swing per (meter a second)² of speed times curvature (one over the
-// curve's radius in meters), at most SWING_MAX_METERS.
-const SWING_PER_FORCE = 9;
-const SWING_MAX_METERS = 4;
-// How fast the swing follows a change in speed, per second: the line eases
-// out and back instead of jumping.
-const SWING_EASE = 1.5;
 
 function trainSize(route: string): [number, number] {
   return TRAIN_SIZES[route] ?? (/^\d/.test(route) ? NUMBERED_TRAIN : LETTERED_TRAIN);
-}
-
-export interface PlacedTrain {
-  train: LiveTrain;
-  placed: Placed;
-  /** Meters along the shape of the train's front, after gliding. */
-  d: number;
-  cars: number;
-  carMeters: number;
-  length: number;
-  /** At its station and done gliding there. */
-  stopped: boolean;
-  /** Meters a second along the shape, smoothed. */
-  speed: number;
-  /** How hard the train swings its line out on curves, eased. */
-  swing: number;
-  /** From 0 to 1 as a train placed afresh fades in. */
-  appear: number;
 }
 
 // A rider in a car: where, their seed, and the car's pencil pin.
@@ -257,7 +242,8 @@ export class Fleet {
     // No train's front ever moves into another train, checked on every
     // move: trains already out are laid down first, then each moves in turn
     // against where the others are.
-    const spacing = new Spacing(lineMeters * CAR_WIDTH_LINES * SPACING_REACH);
+    const carWidth = lineMeters * CAR_WIDTH_LINES;
+    const spacing = new Spacing(carWidth * SPACING_REACH, carWidth * SPACING_OVERLAP);
     const movers = new Map<PlacedTrain, Mover>();
     for (const p of all) {
       const mover = {
@@ -265,6 +251,8 @@ export class Fleet {
         d: p.d,
         length: p.length,
         side: sideOf(p, lineMeters),
+        line: lineOf(p.train.route),
+        swing: swingOf(p),
       };
       movers.set(p, mover);
       if (!moving.get(p.train.tripId)?.fresh) spacing.place(mover);
@@ -413,14 +401,19 @@ export class Fleet {
     pencil: Pencil,
     ink: string,
     faded: (route: string) => boolean = () => false,
+    highlight: string | null = null,
   ): void {
     const { layerView, layerWidth, roped } = stroke;
+    // The cars of the train picked out, for a soft halo around them.
+    const halo: [number, number, number, number, number][] = [];
+    // Each train's route bullet, on its front car, once cars are big enough
+    // to carry one.
+    const badges: Badge[] = [];
     const k = view.scale / layerView.scale;
     const width = roped ? view.scale * stroke.lineMeters : layerWidth * k;
     // Meters per line width of the lines the cars sit on.
     const meters = roped ? stroke.lineMeters : layerWidth / layerView.scale;
     const carWidth = Math.max(3, width * CAR_WIDTH_LINES);
-    // Riders by how opaque their train is drawn.
     // Riders by how opaque their train is drawn, then by car, each with the
     // car's pin, so their shading moves with it.
     const riderLists = new Map<number, Rider[]>();
@@ -487,6 +480,19 @@ export class Fleet {
         }
         if (x < -60 || y < -60 || x > view.width + 60 || y > view.height + 60) continue;
         list.push([x, y, pieceLength, angle, seed + c * 31]);
+        if (train.tripId === highlight) halo.push([x, y, pieceLength, angle, seed + c * 31]);
+        if (c === 0 && !whole && carWidth >= BADGE_MIN_PIXELS) {
+          // In the middle of the car, which riders leave clear for the doors.
+          badges.push({
+            x,
+            y,
+            radius: carWidth * 0.27,
+            route: train.route,
+            color: look.marker,
+            alpha,
+            seed,
+          });
+        }
         this.hits.push({ train, shape, x, y, r: Math.max(pieceLength, carWidth) / 2 + 4 });
         if (!whole && carWidth >= 7) {
           const cos = Math.cos(angle);
@@ -507,6 +513,17 @@ export class Fleet {
     }
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
+    if (halo.length) {
+      // Drawn first and wide: each car then clears what is under it, so only
+      // the ring around the train stays.
+      ctx.globalAlpha = HALO_ALPHA;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = Math.min(carWidth * 0.9, HALO_MAX_PIXELS * 2);
+      ctx.beginPath();
+      for (const [x, y, len, angle, seed] of halo) addCar(ctx, x, y, len, carWidth, angle, seed);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     for (const [key, list] of byColor) {
       // Just the cars, shaded in their color with no outline, their edges
       // rubbed lighter so they fade out the way a pencil's do.
@@ -518,7 +535,7 @@ export class Fleet {
         ctx.beginPath();
         addCar(ctx, x, y, len, carWidth, angle, seed);
         pencil.shade(ctx, color, [x, y, angle, seed]);
-        softenEdges(ctx, carWidth * 0.18);
+        softenEdges(ctx, Math.min(carWidth * 0.18, EDGE_MAX_PIXELS));
       }
       ctx.globalAlpha = 1;
     }
@@ -538,7 +555,17 @@ export class Fleet {
         pencil.shade(ctx, ink, pin, false);
       }
     }
+    drawBadges(ctx, pencil, badges);
     ctx.globalAlpha = 1;
+  }
+
+  /** Where a train's middle is, in meters, on its own track. */
+  middleOf(tripId: string, lineMeters: number): [number, number] | null {
+    const p = this.placed.find((t) => t.train.tripId === tripId);
+    if (!p) return null;
+    const q = pointAt(p.placed.shape, p.d - p.length / 2);
+    const side = sideOf(p, lineMeters);
+    return [q.x - q.dy * side, q.y + q.dx * side];
   }
 
   /**
@@ -633,257 +660,26 @@ export class Fleet {
 /** A rider's radius, in car widths; walkers are drawn the same size. */
 export const RIDER_SIZE = 0.11;
 
-// How far along the line a train's swing spreads either side of its middle.
-function swingReach(p: PlacedTrain): number {
-  return Math.max(60, p.length * 0.7);
-}
-
-/**
- * The sideways swing of a train's line at each point along its shape, in
- * meters to the right of travel: outward on curves, by speed squared times
- * curvature, fading away from the train's middle.
- */
-export function swingOf(p: PlacedTrain): (along: number) => number {
-  const { shape } = p.placed;
-  const middle = p.d - p.length / 2;
-  const reach = swingReach(p);
-  return (along) => {
-    if (p.swing < 0.5) return 0;
-    const t = (along - middle) / reach;
-    const fade = Math.exp(-t * t);
-    const raw = -curvature(shape, along) * p.swing * SWING_PER_FORCE * fade;
-    return Math.max(-SWING_MAX_METERS, Math.min(SWING_MAX_METERS, raw));
-  };
-}
-
-// Signed curvature at a point (positive turning left), over 40 meters.
-function curvature(shape: Shape, along: number): number {
-  const a = pointAt(shape, along - 20);
-  const b = pointAt(shape, along + 20);
-  const turn = Math.atan2(a.dx * b.dy - a.dy * b.dx, a.dx * b.dx + a.dy * b.dy);
-  return turn / 40;
-}
-
-/**
- * Where a train runs across its line, in meters right of travel at a line
- * width of `lineMeters`: on its direction's own track, so trains going
- * opposite ways pass side by side.
- */
-export function sideOf(p: PlacedTrain, lineMeters: number): number {
-  return trackOffset(p.placed.shape, lineMeters);
-}
-
-// Trains going the same way on one drawn line, even on different routes,
-// keep this many meters apart.
-const FOLLOW_METERS = 20;
-// How a train drives: its top speed, how fast it speeds up and brakes (and
-// brakes hard when it must), in m/s and m/s², how much of the gap to its
-// estimate it closes each second, and how fast its sense of the estimate's
-// pace follows the estimate. Further off than SNAP_METERS, it starts over
-// at the estimate.
-const MAX_SPEED = 25;
-const ACCEL = 2.5;
-const BRAKE = 2;
-const HARD_BRAKE = 6;
-const FOLLOW_RATE = 0.3;
-const EST_EASE = 0.7;
-const SNAP_METERS = 5000;
-// A train far behind its estimate zooms to catch up: its top speed and
-// how hard it speeds up and brakes grow with the gap (per meter of gap),
-// up to CATCH_MAX_SPEED, then ease back to normal as it closes in.
-const CATCH_SPEED_PER_METER = 0.15;
-const CATCH_MAX_SPEED = 160;
-const CATCH_ACCEL_PER_METER = 0.02;
-// Two trains touch where one's track comes within this many car widths of
-// the other's: under one, so trains on tracks side by side never hold each
-// other up. A train looks this far past where it could stop for anything in
-// its way, checking every few meters; one placed afresh where another is
-// steps back this far at a time until clear.
-const SPACING_REACH = 0.8;
+// A front closing in on a train of its line across its way stops this many
+// car widths from its middle line, room for two cars' corners meeting at an
+// angle; one on a near-parallel track must stay this far to the side. A
+// train looks this far past where it could stop for anything in its way,
+// checking every few meters; one placed afresh where another is steps back
+// this far at a time until clear.
+const SPACING_REACH = 1.3;
+const SPACING_OVERLAP = 0.95;
 const SPACING_LOOK_METERS = 30;
 const SPACING_LOOK_STEP_METERS = 4;
 const FRESH_STEP_METERS = 10;
-// A train placed afresh fades in over this many seconds.
-const APPEAR_SECONDS = 0.6;
+// Cars this many pixels wide or more carry their route's bullet.
+const BADGE_MIN_PIXELS = 12;
+// A car's edge fades over at most this many pixels, a pencil's width.
+const EDGE_MAX_PIXELS = 3;
+// How strong the halo around a picked train is.
+const HALO_ALPHA = 0.16;
+// How wide the halo reaches past a car, at most, in pixels.
+const HALO_MAX_PIXELS = 7;
 
-/**
- * Moves a train on by its own speed, never by jumping: it heads for the
- * estimate at the estimate's pace plus a share of the gap, speeds up and
- * brakes gently, never backs up, and stops short of `limit`. Far behind,
- * it zooms: faster, with harder speeding up and braking, until caught up.
- */
-export function drive(
-  p: PlacedTrain,
-  est: number,
-  estSpeed: number,
-  limit: number,
-  dt: number,
-): void {
-  if (dt <= 0) return;
-  const d = p.d;
-  const gap = Math.max(0, est - d);
-  const top = Math.max(MAX_SPEED, Math.min(CATCH_MAX_SPEED, gap * CATCH_SPEED_PER_METER));
-  // Braking from a zoom is as hard as it needs to be to ease out smoothly.
-  const accel = ACCEL + gap * CATCH_ACCEL_PER_METER;
-  const brake = HARD_BRAKE + Math.max(0, p.speed - MAX_SPEED) * FOLLOW_RATE;
-  let want = Math.max(0, Math.min(top, estSpeed + FOLLOW_RATE * (est - d)));
-  // Slow enough to stop by the limit.
-  want = Math.min(want, Math.sqrt(2 * Math.max(BRAKE, brake / 2) * Math.max(0, limit - d)));
-  const v =
-    want > p.speed ? Math.min(want, p.speed + accel * dt) : Math.max(want, p.speed - brake * dt);
-  let next = d + v * dt;
-  if (next > limit) next = Math.max(d, limit);
-  p.d = next;
-  p.speed = (next - d) / dt;
-  // The line's swing on curves is that of a train at normal speed.
-  const swingSpeed = Math.min(p.speed, MAX_SPEED);
-  p.swing += (swingSpeed * swingSpeed - p.swing) * Math.min(1, dt * SWING_EASE);
-  p.appear = Math.min(1, p.appear + dt / APPEAR_SECONDS);
-}
-
-/**
- * Pushes back any train that runs into the one ahead of it on the same
- * drawn line and direction, whatever its route, so no two sit on each other.
- */
-export function followLimits(all: PlacedTrain[], lineMeters = 6): Map<PlacedTrain, number> {
-  // Where each train's head is drawn, on its own track: trains whose drawn
-  // bodies would touch are kept apart, whatever their routes' shapes say.
-  // Trains on tracks that cross, or that run side by side, are left alone.
-  const heads = all.map((p) => {
-    const q = pointAt(p.placed.shape, p.d);
-    const off = sideOf(p, lineMeters);
-    return { x: q.x - q.dy * off, y: q.y + q.dx * off, dx: q.dx, dy: q.dy };
-  });
-  const touching = lineMeters * CAR_WIDTH_LINES + 1;
-  const limits = new Map<PlacedTrain, number>();
-  for (let i = 0; i < all.length; i++) {
-    for (let j = i + 1; j < all.length; j++) {
-      const a = all[i];
-      const b = all[j];
-      const ha = heads[i];
-      const hb = heads[j];
-      if (!a || !b || !ha || !hb) continue;
-      const reach = Math.max(a.length, b.length) + FOLLOW_METERS;
-      if (Math.abs(ha.x - hb.x) > reach || Math.abs(ha.y - hb.y) > reach) continue;
-      if (ha.dx * hb.dx + ha.dy * hb.dy < 0.9) continue;
-      const ax = hb.x - ha.x;
-      const ay = hb.y - ha.y;
-      if (Math.abs(ax * -ha.dy + ay * ha.dx) > touching) continue;
-      // The one further along leads; a tie goes by trip, the same way
-      // every frame.
-      const ahead = ax * ha.dx + ay * ha.dy;
-      const bLeads = ahead > 0 || (ahead === 0 && b.train.tripId < a.train.tripId);
-      const [lead, follow] = bLeads ? [b, a] : [a, b];
-      // The follower's head may come up to the leader's tail and a gap.
-      const most = follow.d + Math.abs(ahead) - (lead.length + FOLLOW_METERS);
-      limits.set(follow, Math.min(limits.get(follow) ?? Infinity, most));
-    }
-  }
-  return limits;
-}
-
-/** A car of a train, where it is drawn, in meters. */
-export interface CarLink {
-  /** Its middle, on its line moved by the train's side and swing. */
-  x: number;
-  y: number;
-  /** The way it faces. */
-  hx: number;
-  hy: number;
-  /** How far the train is moved off its line here, as an offset. */
-  px: number;
-  py: number;
-  /** The part of that from its swing on curves, which carries the line. */
-  sx: number;
-  sy: number;
-}
-
-/**
- * The train's cars coupled like real ones: the first just behind the head,
- * each next one a car length plus the gap behind the one ahead, measured
- * straight, along the drawn line. Curves, swings and passing never pull
- * cars apart or push them together.
- */
-export function carChain(p: PlacedTrain, lineMeters: number): CarLink[] {
-  const { placed, d, cars, carMeters } = p;
-  const shape = placed.shape;
-  // Its own track: the ropes' line there, which the swing moves.
-  const side = sideOf(p, lineMeters);
-  const lane = side;
-  const swingAt = swingOf(p);
-  const pitch = carMeters + CAR_GAP_METERS;
-  const at = (along: number): Omit<CarLink, 'hx' | 'hy'> => {
-    const q = pointAt(shape, along);
-    const nx = -q.dy;
-    const ny = q.dx;
-    const swing = swingAt(along);
-    const push = side - lane + swing;
-    const wx = q.x + nx * lane;
-    const wy = q.y + ny * lane;
-    const [bx, by] = bendAt(wx, wy, 1);
-    return {
-      x: wx + bx + nx * push,
-      y: wy + by + ny * push,
-      px: nx * push,
-      py: ny * push,
-      sx: nx * swing,
-      sy: ny * swing,
-    };
-  };
-  const links: (CarLink & { along: number })[] = [];
-  let along = d - pitch / 2;
-  let point = at(along);
-  for (let c = 0; c < cars; c++) {
-    if (c > 0) {
-      // Walk back until the straight distance reaches the pitch, then find
-      // the exact spot between the last two steps, so a car never flicks
-      // between whole meters from frame to frame.
-      const from = point;
-      const reach = (back: number): number => {
-        const q = at(along - back);
-        return Math.hypot(q.x - from.x, q.y - from.y);
-      };
-      let lo = 0;
-      let hi = pitch;
-      while (reach(hi) < pitch && hi < pitch * 3) {
-        lo = hi;
-        hi += pitch / 2;
-      }
-      for (let k = 0; k < 12; k++) {
-        const mid = (lo + hi) / 2;
-        if (reach(mid) < pitch) lo = mid;
-        else hi = mid;
-      }
-      along -= (lo + hi) / 2;
-      // Cars behind the start of the track are still in the yard: drawn
-      // there, they would pile up on its first point.
-      if (along < pitch / 2) break;
-      point = at(along);
-    }
-    links.push({ ...point, hx: 0, hy: 0, along });
-  }
-  // Each car points from its front coupling to its back one, halfway to
-  // the cars either side, so every car lines up with its neighbors.
-  const ends = links.map((link) => at(link.along));
-  const first = at(d);
-  const last = at((links[links.length - 1]?.along ?? d) - pitch / 2);
-  links.forEach((link, i) => {
-    const prev = i > 0 ? ends[i - 1] : undefined;
-    const next = ends[i + 1];
-    const fx = prev ? (prev.x + link.x) / 2 : first.x;
-    const fy = prev ? (prev.y + link.y) / 2 : first.y;
-    const bx = next ? (next.x + link.x) / 2 : last.x;
-    const by = next ? (next.y + link.y) / 2 : last.y;
-    const length = Math.hypot(fx - bx, fy - by);
-    // Couplings on one spot (the very end of a track): the track's way.
-    const way = pointAt(shape, link.along);
-    link.hx = length > 0.5 ? (fx - bx) / length : way.dx;
-    link.hy = length > 0.5 ? (fy - by) / length : way.dy;
-  });
-  return links;
-}
-
-// How many seats are taken, from their bits.
 // The first stop at or ahead of `d` (bar `skip`, the one just made).
 function nextStopOf(shape: Shape, d: number, skip?: string): [string, number] | undefined {
   return shape.stops.find(([id, sd]) => sd >= d - 1 && id !== skip);
@@ -950,3 +746,6 @@ function comingTo(
   for (const list of out.values()) list.sort((a, b) => a.eta - b.eta);
   return out;
 }
+
+export { CAR_WIDTH_LINES, type PlacedTrain } from './train-motion';
+export { drive, sideOf, swingOf } from './train-motion';

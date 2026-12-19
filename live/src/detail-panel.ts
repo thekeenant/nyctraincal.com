@@ -1,6 +1,8 @@
 // The panel for a tapped person or train. A person's shows their trip,
 // leg by leg, and what they are doing now; a train's says where it goes
-// and adds its line to your lines or takes it off.
+// and adds its line to your lines or takes it off. On a phone it is a
+// strip along the bottom with the title and one status line; the more
+// button opens the rest.
 
 import { minutesText } from './arrivals';
 import { lineOf } from './draw';
@@ -23,10 +25,11 @@ export interface PersonNow {
 
 export class DetailPanel {
   private shownKey = '';
+  private readonly more: HTMLButtonElement;
 
   /**
    * `closed` runs when someone closes it, `toggleLine` adds or drops a
-   * line, and `follow` turns the map following the person shown on or off.
+   * line, and `follow` turns the map following the person or train shown on or off.
    */
   constructor(
     private readonly panel: HTMLElement,
@@ -41,6 +44,18 @@ export class DetailPanel {
       this.close();
       closed();
     });
+    const more = panel.querySelector('.live-detail-more');
+    if (!(more instanceof HTMLButtonElement)) throw new Error('.live-detail-more is missing');
+    this.more = more;
+    more.addEventListener('click', () => {
+      this.expand(more.getAttribute('aria-expanded') !== 'true');
+    });
+  }
+
+  /** Opens or folds the rest of the card; only a phone shows it folded. */
+  private expand(open: boolean): void {
+    this.panel.classList.toggle('is-expanded', open);
+    this.more.setAttribute('aria-expanded', String(open));
   }
 
   get open(): boolean {
@@ -50,6 +65,7 @@ export class DetailPanel {
   close(): void {
     this.panel.hidden = true;
     this.shownKey = '';
+    this.expand(false);
   }
 
   /** Shows a person's trip; cheap to call every frame. */
@@ -63,6 +79,7 @@ export class DetailPanel {
     this.shownKey = key;
     this.panel.hidden = false;
     this.title.textContent = trip?.reason ?? 'On their way';
+    this.more.setAttribute('aria-label', 'Show trip');
     const from = paragraph('live-detail-from', trip ? `From ${trip.from}` : '');
     const now_ = paragraph('live-detail-status', status);
     const legs = document.createElement('ol');
@@ -76,32 +93,43 @@ export class DetailPanel {
     }
     const parts: HTMLElement[] = [from, now_, legs];
     if (where) {
-      // Following on or off; dragging the map also lets them go.
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'live-detail-action';
-      button.setAttribute('aria-pressed', String(now.following));
-      button.textContent = now.following ? 'Following on the map' : 'Follow on the map';
-      button.addEventListener('click', () => {
-        this.follow();
-      });
-      parts.push(button);
+      parts.push(this.followButton(now.following));
     }
     this.body.replaceChildren(...parts);
+  }
+
+  // Following on or off; dragging the map also lets them go.
+  private followButton(following: boolean): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'live-detail-action';
+    button.setAttribute('aria-pressed', String(following));
+    button.textContent = following ? 'Following on the map' : 'Follow on the map';
+    button.addEventListener('click', () => {
+      this.follow();
+    });
+    return button;
   }
 
   /**
    * Shows a train, its next stops with minutes to each, and a button to
    * add its line to yours or take it off.
    */
-  train(text: PickText, route: string, picked: boolean, stops: [string, number][]): void {
+  train(
+    text: PickText,
+    route: string,
+    picked: boolean,
+    stops: [string, number][],
+    following: boolean,
+  ): void {
     const line = lineOf(route);
     const times = stops.map(([stop, seconds]): [string, string] => [stop, minutesText(seconds)]);
-    const key = `t${text.title}|${JSON.stringify(times)}|${String(picked)}`;
+    const key = `t${text.title}|${JSON.stringify(times)}|${String(picked)}|${String(following)}`;
     if (key === this.shownKey) return;
     this.shownKey = key;
     this.panel.hidden = false;
     this.title.replaceChildren(bullet(route), text.title);
+    this.more.setAttribute('aria-label', 'Show next stops');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'live-detail-action';
@@ -123,6 +151,7 @@ export class DetailPanel {
     }
     this.body.replaceChildren(
       times.length ? list : paragraph('live-detail-status', text.detail),
+      this.followButton(following),
       button,
     );
   }

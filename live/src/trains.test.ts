@@ -102,6 +102,27 @@ describe('swingOf', () => {
     expect(Math.hypot(x + 200, y + 200)).toBeGreaterThan(200 + 1);
   });
 
+  it("never swings toward the line's other track, on its left", () => {
+    // The same curve run the other way turns right: outward is to the
+    // left, where trains the other way pass, so it does not swing.
+    const back: number[] = [];
+    for (let i = points.length - 2; i >= 0; i -= 2) back.push(points[i] ?? 0, points[i + 1] ?? 0);
+    const reversed = buildMap({
+      stations: [],
+      shapes: { 'A..S01R': { route: 'A', direction: 'S', trips: 1, points: back, stops: [] } },
+    }).shapes.get('A..S01R');
+    if (!reversed) throw new Error('no shape');
+    const t = { ...train(100, 0), placed: { shape: reversed, d: 0, stoppedAt: null } };
+    for (let along = 0; along < reversed.length; along += 10) {
+      t.d = along + 167 / 2;
+      expect(swingOf(t)(along)).toBeGreaterThanOrEqual(0);
+    }
+    const forward = train(100, middle + 167 / 2);
+    for (let along = 0; along < 1500; along += 10) {
+      expect(swingOf(forward)(along)).toBeGreaterThanOrEqual(0);
+    }
+  });
+
   it('leaves the line alone for a standing train', () => {
     const t = train(0, middle + 167 / 2);
     expect(swingOf(t)(middle)).toBe(0);

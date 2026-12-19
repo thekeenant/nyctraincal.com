@@ -1,0 +1,3 @@
+# Playwright's run output and screenshots, gitignored at the repo root.
+e2e/results/
+e2e/screenshots/

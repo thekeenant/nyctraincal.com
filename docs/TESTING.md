@@ -12,6 +12,7 @@ tests read a saved feed.
 | Calendar goldens | any change in a line's calendar output | `cargo test -p nyctraincal-core --test goldens` | local, every push and PR |
 | Worker build | code that does not compile for wasm32 or a broken Worker bundle | `cargo clippy -p nyctraincal-worker --target wasm32-unknown-unknown -- -D warnings`, then `worker-build --release` in `crates/worker` | local when the Worker changes, every push and PR |
 | Live map | type errors, lint findings, broken placement or walker rules, a broken bundle | in `live/`: `npx prettier --check . && npm run typecheck && npm run lint && npm test && npm run build` | local when `live/` changes, every push and PR |
+| Live map on a phone | cards covering a followed person or a button, phone layout in light and dark | in `live/`: `LIVE_URL=http://localhost:3300 npm run test:phone` (below) | local, against a running server |
 | Conventions | files over 1,000 lines, em-dashes in the site and docs | `scripts/dev/check-conventions.sh` | local, every push and PR |
 | Live checks | the deployed service, DNS, TLS | the `curl` commands in docs/DEPLOYMENT.md | after deploy |
 
@@ -59,12 +60,36 @@ in the MTA's feed shows up.
 
 ## Site
 
-The site has no test suite. For a UI change, check it in a browser at a
+The calendar page has no test suite. For a UI change, check it in a browser at a
 phone width and a desktop width, in light and dark, with:
 
 - a line with alerts, a line with none, and the feed failing;
 - long alert text;
 - keyboard only, and reduced motion on.
+
+## Live map on a phone
+
+`live/e2e/` holds Playwright tests that drive `/live` at 390 by 844 in
+light and dark: the Live trains card folded and open, the person card
+folded and open, the train card, a followed person, and a stop under the
+open card at 500 by 600. Each test fails if a card covers the followed
+person's dot (read through `?debug`) or if a button on screen is not the
+top element at its center. Screenshots go to `live/e2e/screenshots/`
+(gitignored), named `<state>-<light|dark>.png`; look at them after a UI
+change.
+
+They need the live MTA feed, so they run against a server you start
+yourself and are not in CI:
+
+```bash
+cargo build -p nyctraincal-server --bin nyctraincal
+PORT=3300 target/debug/nyctraincal &   # a debug build reads web/ from disk
+cd live && npm run build && LIVE_URL=http://localhost:3300 npm run test:phone
+```
+
+`@playwright/test` is a devDependency of `live/`, pinned to the version
+whose Chromium is already in `~/.cache/ms-playwright` on the dev machine.
+On a machine without it, run `npx playwright install chromium` once.
 
 ## Flakes
 

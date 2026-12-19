@@ -49,31 +49,38 @@
   </header>
 
   <main class="live" id="main">
-    <div class="live-card">
-      <h1>Live trains</h1>
-      <p>Placed from MTA arrival times. The walkers are made up.</p>
-      <p class="live-credit">Idea and look copied from <a href="https://www.tiktok.com/@tessaburyy" target="_blank" rel="noopener">@tessaburyy on TikTok</a>, all credit to them. Live trains and people added here. Parks from NYC Open Data and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
-      <div class="live-search">
-        <label class="live-search-label" for="stop-search">Find your stop</label>
-        <div class="live-search-field">
-          <svg class="icon live-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
-          <input class="live-search-input" id="stop-search" type="text" role="combobox"
-            aria-autocomplete="list" aria-expanded="false" aria-controls="stop-results"
-            placeholder="Find your stop" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-          <button class="live-search-clear" id="stop-clear" type="button" aria-label="Clear search" hidden>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-          </button>
+    <div class="live-card" id="live-card">
+      <h1>
+        <button class="live-card-toggle" id="card-toggle" type="button" aria-expanded="true" aria-controls="card-body">
+          <span>Live trains</span>
+          <svg class="icon chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </h1>
+      <div class="live-card-body" id="card-body">
+        <p>Placed from MTA arrival times. The walkers are made up.</p>
+        <p class="live-credit">Idea and look copied from <a href="https://www.tiktok.com/@tessaburyy" target="_blank" rel="noopener">@tessaburyy on TikTok</a>, all credit to them. Live trains and people added here. Parks from NYC Open Data and <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.</p>
+        <div class="live-search">
+          <label class="live-search-label" for="stop-search">Find your stop</label>
+          <div class="live-search-field">
+            <svg class="icon live-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+            <input class="live-search-input" id="stop-search" type="text" role="combobox"
+              aria-autocomplete="list" aria-expanded="false" aria-controls="stop-results"
+              placeholder="Find your stop" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+            <button class="live-search-clear" id="stop-clear" type="button" aria-label="Clear search" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+          <ul class="live-results" id="stop-results" role="listbox" aria-label="Matching stops" hidden></ul>
         </div>
-        <ul class="live-results" id="stop-results" role="listbox" aria-label="Matching stops" hidden></ul>
-      </div>
-      <div class="live-lines">
-        <span class="live-line-chips" id="line-chips"></span>
-        <button class="live-lines-btn" id="lines-open" type="button" aria-expanded="false" aria-controls="lines-sheet">Pick your lines</button>
-      </div>
-      <div class="live-lines-sheet" id="lines-sheet" role="group" aria-label="Your lines" hidden>
-        <p>Your lines stand out on the map.</p>
-        <div class="live-lines-grid" id="lines-grid"></div>
-        <button class="live-lines-clear" id="lines-clear" type="button" hidden>Show all lines</button>
+        <div class="live-lines">
+          <span class="live-line-chips" id="line-chips"></span>
+          <button class="live-lines-btn" id="lines-open" type="button" aria-expanded="false" aria-controls="lines-sheet">Pick your lines</button>
+        </div>
+        <div class="live-lines-sheet" id="lines-sheet" role="group" aria-label="Your lines" hidden>
+          <p>Your lines stand out on the map.</p>
+          <div class="live-lines-grid" id="lines-grid"></div>
+          <button class="live-lines-clear" id="lines-clear" type="button" hidden>Show all lines</button>
+        </div>
       </div>
     </div>
     <section class="live-stop" id="stop-panel" aria-labelledby="stop-name" hidden>
@@ -88,6 +95,9 @@
     <section class="live-stop live-detail" id="detail-panel" aria-labelledby="detail-title" aria-live="polite" hidden>
       <div class="live-stop-head">
         <h2 id="detail-title"></h2>
+        <button class="live-stop-close live-detail-more" id="detail-more" type="button" aria-expanded="false" aria-controls="detail-body" aria-label="Show more">
+          <svg class="icon chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
         <button class="live-stop-close" id="detail-close" type="button" aria-label="Close">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>

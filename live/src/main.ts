@@ -2,12 +2,14 @@
 // the hand-drawn lines once per view, with trains and people gliding over
 // them every frame.
 
-import { paperTile, trackOffset } from './draw';
+import { laneOffset, lineOf, paperTile, trackOffset } from './draw';
 import { loadMap, type Shape, type SubwayMap } from './geometry';
 import { LineLayers, lookOf } from './layers';
 import { Ink } from './ink';
 import { Pencil } from './pencil';
 import { setUpThemeToggle } from './theme-toggle';
+import { setUpLiveCard } from './live-card';
+import { uncoveredMiddle } from './clear-middle';
 import { Crowd } from './people';
 import { DetailPanel } from './detail-panel';
 import { LinePicks } from './line-picks';
@@ -25,6 +27,9 @@ import { View } from './view';
 
 const POLL_MS = 15000;
 const SETTLE_MS = 180; // redraw the lines this long after the view stops moving
+// While zooming, the lines are redrawn once their drawing is this many times
+// too big or too small.
+const STRETCH_LIMIT = 1.25;
 const MIN_SCALE = 0.02; // pixels per meter
 const MAX_SCALE = 6;
 // The marker line is drawn this many meters wide (a real track pair is
@@ -124,13 +129,58 @@ function moved(): void {
   requestFrame();
 }
 
+function clampScale(scale: number): number {
+  return Math.max(MIN_SCALE, Math.min(MAX_SCALE, scale));
+}
+
 function zoomAt(factor: number, sx: number, sy: number): void {
   const wx = view.worldX(sx);
   const wy = view.worldY(sy);
-  view.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, view.scale * factor));
+  view.scale = clampScale(view.scale * factor);
   view.cx = wx - (sx - view.width / 2) / view.scale;
   view.cy = wy - (sy - view.height / 2) / view.scale;
   moved();
+}
+
+// A zoom in progress, eased over ZOOM_MS around a point on screen, and a
+// glide after a fling, in pixels a second. Both stop at a touch.
+let zoomAnimation: { from: number; to: number; x: number; y: number; start: number } | null = null;
+let glide: { x: number; y: number } | null = null;
+const ZOOM_MS = 260;
+const GLIDE_SLOWING = 4;
+
+/** Zooms by `factor` around a point on screen, eased in and out. */
+function animateZoom(factor: number, sx: number, sy: number): void {
+  if (reducedMotion.matches) {
+    zoomAt(factor, sx, sy);
+    return;
+  }
+  const from = view.scale;
+  const to = clampScale((zoomAnimation?.to ?? from) * factor);
+  zoomAnimation = { from, to, x: sx, y: sy, start: performance.now() };
+  requestFrame();
+}
+
+function stopMotion(): void {
+  zoomAnimation = null;
+  glide = null;
+}
+
+// Moves any zoom or glide on by one frame.
+function stepMotion(time: number, dt: number): void {
+  if (zoomAnimation) {
+    const t = Math.min(1, (time - zoomAnimation.start) / ZOOM_MS);
+    const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const scale = zoomAnimation.from * (zoomAnimation.to / zoomAnimation.from) ** eased;
+    zoomAt(scale / view.scale, zoomAnimation.x, zoomAnimation.y);
+    if (t >= 1) zoomAnimation = null;
+  }
+  if (glide) {
+    panBy(glide.x * dt, glide.y * dt);
+    const keep = Math.exp(-dt * GLIDE_SLOWING);
+    glide = { x: glide.x * keep, y: glide.y * keep };
+    if (Math.hypot(glide.x, glide.y) < 20) glide = null;
+  }
 }
 
 function panBy(dx: number, dy: number): void {
@@ -192,9 +242,16 @@ function frame(time: number): void {
   const dt = Math.min(0.5, (time - lastTime) / 1000);
   lastTime = time;
 
+  stepMotion(time, dt);
+  if (zoomAnimation || glide) requestFrame();
   if (layers) {
     const settled = time - viewMovedAt > SETTLE_MS && !pointers.size;
-    if (viewMoved && settled) {
+    // While a pinch or zoom goes on, the lines are redrawn whenever the
+    // shown drawing is stretched too far from its own zoom, so they never
+    // go blurry or the wrong width while the fingers move.
+    const drawnScale = layers.shown?.view.scale ?? view.scale;
+    const stretched = Math.abs(Math.log(view.scale / drawnScale)) > Math.log(STRETCH_LIMIT);
+    if (viewMoved && (settled || (stretched && !layers.busy))) {
       layers.start(view, theme, trackShapes, lineWidthAt(view.scale) < ROPE_LINE_PIXELS);
       viewMoved = false;
     }
@@ -272,7 +329,16 @@ function frame(time: number): void {
     // Walkers are the same size as the riders in the cars.
     const radius = view.scale * LINE_METERS * CAR_WIDTH_LINES * RIDER_SIZE;
     pencil.frame(ratio);
-    fleet.draw(ctx, view, stroke, (route) => lookOf(theme, route), pencil, theme.ink, picks.faded);
+    fleet.draw(
+      ctx,
+      view,
+      stroke,
+      (route) => lookOf(theme, route),
+      pencil,
+      theme.ink,
+      picks.faded,
+      trainShown,
+    );
     walking?.draw(ctx, view, pencil, radius, theme.ink);
     const hoverRing =
       hoveredPerson !== null && hoveredPerson !== followed ? personPoint(hoveredPerson) : null;
@@ -292,18 +358,22 @@ function frame(time: number): void {
       ctx.beginPath();
       ctx.arc(view.x(follow.at[0]), view.y(follow.at[1]), radius * 2.6 + 3, 0, Math.PI * 2);
       ctx.stroke();
-      if (followCamera) {
-        const ease = Math.min(1, dt * 3);
-        view.cx += (follow.at[0] - view.cx) * ease;
-        view.cy += (follow.at[1] - view.cy) * ease;
-        // Following never holds the line layer back: it redraws a moment
-        // after each move, so it is never left stretched from another zoom.
-        if (!viewMoved) {
-          viewMoved = true;
-          viewMovedAt = time;
-        }
-        savePlace();
+    }
+    // The camera keeps the person or train followed in the middle of the
+    // map no card covers, not under a card.
+    const target = follow?.at ?? (trainShown ? fleet.middleOf(trainShown, LINE_METERS) : null);
+    if (followCamera && target) {
+      const [sx, sy] = uncoveredMiddle(canvas);
+      const ease = Math.min(1, dt * 3);
+      view.cx += (target[0] - (sx - view.width / 2) / view.scale - view.cx) * ease;
+      view.cy += (target[1] - (sy - view.height / 2) / view.scale - view.cy) * ease;
+      // Following never holds the line layer back: it redraws a moment
+      // after each move, so it is never left stretched from another zoom.
+      if (!viewMoved) {
+        viewMoved = true;
+        viewMovedAt = time;
       }
+      savePlace();
     }
     if (trainShown) {
       const hit = fleet.placed.find((t) => t.train.tripId === trainShown);
@@ -321,6 +391,7 @@ function frame(time: number): void {
           hit.train.route,
           picks.picked(hit.train.route),
           stops,
+          followCamera,
         );
       } else {
         trainShown = null;
@@ -337,19 +408,41 @@ function frame(time: number): void {
 // ---- Input ---------------------------------------------------------------
 
 const pointers = new Map<number, { x: number; y: number }>();
-let pinchDistance = 0;
+// The last two-finger midpoint and spread, so a pinch keeps the map under
+// the fingers and pans with them.
+let pinch: { x: number; y: number; distance: number } | null = null;
 // Where a press started and whether it has moved enough to be a drag, not
 // a tap.
 let pressAt: { x: number; y: number } | null = null;
 let dragged = false;
 const TAP_SLOP = 6;
+// A one-finger pan's speed in pixels a millisecond, smoothed, for the glide
+// after letting go.
+let panVelocity = { x: 0, y: 0, at: 0 };
+// The last tap, for a double tap; and whether two fingers went down
+// together without moving, for a two-finger tap.
+let lastTap = { x: 0, y: 0, at: 0 };
+let twoFingerTap: { at: number } | null = null;
+const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_SLOP = 30;
+const TWO_FINGER_TAP_MS = 250;
+
+function pinchOf(): { x: number; y: number; distance: number } | null {
+  const [a, b] = [...pointers.values()];
+  if (!a || !b) return null;
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.hypot(a.x - b.x, a.y - b.y) };
+}
 
 canvas.addEventListener('pointerdown', (event) => {
   canvas.setPointerCapture(event.pointerId);
   pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
   canvas.classList.add('is-dragging');
+  stopMotion();
   pressAt = pointers.size === 1 ? { x: event.offsetX, y: event.offsetY } : null;
   dragged = pointers.size > 1;
+  panVelocity = { x: 0, y: 0, at: event.timeStamp };
+  pinch = pinchOf();
+  twoFingerTap = pointers.size === 2 ? { at: event.timeStamp } : null;
 });
 
 canvas.addEventListener('pointermove', (event) => {
@@ -358,34 +451,66 @@ canvas.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'mouse') hoverAt(event.offsetX, event.offsetY);
     return;
   }
-  if (pressAt && Math.hypot(event.offsetX - pressAt.x, event.offsetY - pressAt.y) > TAP_SLOP) {
-    dragged = true;
-  }
+  const now = { x: event.offsetX, y: event.offsetY };
+  if (pressAt && Math.hypot(now.x - pressAt.x, now.y - pressAt.y) > TAP_SLOP) dragged = true;
+  if (Math.hypot(now.x - last.x, now.y - last.y) > TAP_SLOP) twoFingerTap = null;
+  pointers.set(event.pointerId, now);
   if (!dragged) return;
   followCamera = false;
-  const now = { x: event.offsetX, y: event.offsetY };
   if (pointers.size === 1) {
     panBy(now.x - last.x, now.y - last.y);
+    const ms = Math.max(1, event.timeStamp - panVelocity.at);
+    const keep = Math.exp(-ms / 60);
+    panVelocity = {
+      x: panVelocity.x * keep + ((now.x - last.x) / ms) * (1 - keep),
+      y: panVelocity.y * keep + ((now.y - last.y) / ms) * (1 - keep),
+      at: event.timeStamp,
+    };
   } else if (pointers.size === 2) {
-    const other = [...pointers.entries()].find(([id]) => id !== event.pointerId)?.[1];
-    if (other) {
-      const distance = Math.hypot(now.x - other.x, now.y - other.y);
-      if (pinchDistance) {
-        zoomAt(distance / pinchDistance, (now.x + other.x) / 2, (now.y + other.y) / 2);
-      }
-      pinchDistance = distance;
+    const next = pinchOf();
+    if (next && pinch && pinch.distance > 0) {
+      // The map point under the fingers' old midpoint stays under the new
+      // one: zooming by the change in spread and panning with the fingers.
+      const wx = view.worldX(pinch.x);
+      const wy = view.worldY(pinch.y);
+      view.scale = clampScale(view.scale * (next.distance / pinch.distance));
+      view.cx = wx - (next.x - view.width / 2) / view.scale;
+      view.cy = wy - (next.y - view.height / 2) / view.scale;
+      moved();
     }
+    pinch = next;
   }
-  pointers.set(event.pointerId, now);
 });
 
 for (const type of ['pointerup', 'pointercancel'] as const) {
   canvas.addEventListener(type, (event) => {
+    const wasTwo = pointers.size === 2;
+    const mid = pinchOf();
     pointers.delete(event.pointerId);
-    pinchDistance = 0;
-    if (type === 'pointerup' && pressAt && !dragged) {
-      tapAt(event.offsetX, event.offsetY);
-      requestFrame();
+    pinch = pinchOf();
+    if (type === 'pointerup') {
+      if (wasTwo && twoFingerTap && mid && event.timeStamp - twoFingerTap.at < TWO_FINGER_TAP_MS) {
+        // A two-finger tap zooms out, around the fingers.
+        animateZoom(1 / 2, mid.x, mid.y);
+        twoFingerTap = null;
+      } else if (pressAt && !dragged) {
+        const x = event.offsetX;
+        const y = event.offsetY;
+        const double =
+          event.timeStamp - lastTap.at < DOUBLE_TAP_MS &&
+          Math.hypot(x - lastTap.x, y - lastTap.y) < DOUBLE_TAP_SLOP;
+        if (double) {
+          animateZoom(2, x, y);
+          lastTap = { x: 0, y: 0, at: 0 };
+        } else {
+          tapAt(x, y);
+          lastTap = { x, y, at: event.timeStamp };
+        }
+        requestFrame();
+      } else if (!pointers.size && dragged && event.timeStamp - panVelocity.at < 80) {
+        // Let go while moving: the map glides on and slows to a stop.
+        glide = { x: panVelocity.x * 1000, y: panVelocity.y * 1000 };
+      }
     }
     pressAt = null;
     if (!pointers.size) canvas.classList.remove('is-dragging');
@@ -419,17 +544,18 @@ const KEY_PANS: Partial<Record<string, [number, number]>> = {
 canvas.addEventListener('keydown', (event) => {
   const pan = KEY_PANS[event.key];
   if (pan) panBy(...pan);
-  else if (event.key === '+' || event.key === '=') zoomAt(1.4, view.width / 2, view.height / 2);
-  else if (event.key === '-') zoomAt(1 / 1.4, view.width / 2, view.height / 2);
+  else if (event.key === '+' || event.key === '=') {
+    animateZoom(1.4, view.width / 2, view.height / 2);
+  } else if (event.key === '-') animateZoom(1 / 1.4, view.width / 2, view.height / 2);
   else return;
   event.preventDefault();
 });
 
 element('zoom-in', HTMLButtonElement).addEventListener('click', () => {
-  zoomAt(1.5, view.width / 2, view.height / 2);
+  animateZoom(1.5, view.width / 2, view.height / 2);
 });
 element('zoom-out', HTMLButtonElement).addEventListener('click', () => {
-  zoomAt(1 / 1.5, view.width / 2, view.height / 2);
+  animateZoom(1 / 1.5, view.width / 2, view.height / 2);
 });
 
 // ---- Labels and search ---------------------------------------------------
@@ -446,6 +572,8 @@ const STATION_REACH = 12;
 // The zoom a found stop is shown at, in pixels per meter: cars and walkers
 // both show.
 const STOP_SCALE = 2.5;
+// How close, in pixels, a tap must be to a line to pick it.
+const LINE_TAP_PIXELS = 14;
 
 /** The train car or station under a point on the map, if any. */
 function targetAt(x: number, y: number): Target | null {
@@ -681,11 +809,57 @@ function tapAt(x: number, y: number): void {
     followedLife = null;
     pinned = target;
     trainShown = target.tripId;
+    followCamera = true;
     savePlace();
   } else {
     pinned = null;
     if (trainShown) closeDetail();
+    // A tap on a line adds it to your lines, or takes it off.
+    const line = lineAt(x, y);
+    if (line) picks.toggle(line);
   }
+}
+
+// The line under a point, if any: the nearest drawn line within a finger's
+// reach of it, where the lines are drawn at this zoom.
+function lineAt(x: number, y: number): string | null {
+  const width = lineWidthAt(view.scale);
+  const reach = Math.max(LINE_TAP_PIXELS, width);
+  const meters = width / view.scale;
+  const wx = view.worldX(x);
+  const wy = view.worldY(y);
+  const r = reach / view.scale;
+  let best: string | null = null;
+  let bestD = reach;
+  for (const shape of trackShapes) {
+    const off = laneOffset(shape, meters);
+    const { xs, ys } = shape;
+    for (let i = 1; i < xs.length; i++) {
+      const ax = xs[i - 1] ?? 0;
+      const ay = ys[i - 1] ?? 0;
+      const bx = xs[i] ?? 0;
+      const by = ys[i] ?? 0;
+      if (Math.max(ax, bx) < wx - r - Math.abs(off) || Math.min(ax, bx) > wx + r + Math.abs(off))
+        continue;
+      if (Math.max(ay, by) < wy - r - Math.abs(off) || Math.min(ay, by) > wy + r + Math.abs(off))
+        continue;
+      const length = Math.hypot(bx - ax, by - ay) || 1;
+      const nx = -(by - ay) / length;
+      const ny = (bx - ax) / length;
+      const px = ax + nx * off;
+      const py = ay + ny * off;
+      const t = Math.max(
+        0,
+        Math.min(1, ((wx - px) * (bx - ax) + (wy - py) * (by - ay)) / length ** 2),
+      );
+      const d = Math.hypot(wx - (px + (bx - ax) * t), wy - (py + (by - ay) * t)) * view.scale;
+      if (d < bestD) {
+        bestD = d;
+        best = lineOf(shape.route);
+      }
+    }
+  }
+  return best;
 }
 
 // The person under a point: someone walking, or a rider in a car.
@@ -729,6 +903,7 @@ function savePlace(): void {
 
 async function start(): Promise<void> {
   setUpThemeToggle();
+  setUpLiveCard();
   applyTheme();
   new ResizeObserver(resize).observe(canvas);
   new MutationObserver(applyTheme).observe(document.documentElement, {
