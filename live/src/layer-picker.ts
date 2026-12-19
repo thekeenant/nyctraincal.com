@@ -4,6 +4,7 @@
 // maps need.
 
 import { BaseMap, CREDITS, type RealMap } from './base-map';
+import { lanesOpen, setLanesOpen } from './draw';
 import type { View } from './view';
 
 export type Layer = 'paper' | RealMap;
@@ -48,11 +49,12 @@ function element<T extends HTMLElement>(id: string, type: new () => T): T {
 
 /**
  * Wires the layer button and chooser. `changed` is told when the ground
- * changes, to redraw; `status` shows a line, as a problem, when a map cannot load.
+ * changes, to redraw, and whether the lanes opened or closed with it (see
+ * setLanesOpen); `status` shows a line, as a problem, when a map cannot load.
  */
 export function setUpLayerPicker(
   reducedMotion: MediaQueryList,
-  changed: () => void,
+  changed: (lanesMoved: boolean) => void,
   status: (text: string, problem: true) => void,
 ): Ground {
   const open = element('layers-open', HTMLButtonElement);
@@ -62,7 +64,10 @@ export function setUpLayerPicker(
   const dark = (): boolean => document.documentElement.classList.contains('is-dark');
   let layer: Layer = 'paper';
 
-  const base = new BaseMap(element('base-map', HTMLElement), reducedMotion, changed, () => {
+  const ready = (): void => {
+    changed(false);
+  };
+  const base = new BaseMap(element('base-map', HTMLElement), reducedMotion, ready, () => {
     status('Could not load the map. Showing paper.', true);
     pick('paper', false);
   });
@@ -77,6 +82,9 @@ export function setUpLayerPicker(
   function pick(next: Layer, keep: boolean, tell = true): void {
     layer = next;
     if (keep) save(next);
+    // Lines close up onto their streets over a real map.
+    const lanesMoved = lanesOpen() !== (next === 'paper');
+    setLanesOpen(next === 'paper');
     for (const option of options) {
       option.setAttribute('aria-pressed', String(option.dataset.layer === next));
     }
@@ -94,7 +102,7 @@ export function setUpLayerPicker(
       }
     }
     credit.hidden = next === 'paper';
-    if (tell) changed();
+    if (tell) changed(lanesMoved);
   }
 
   open.addEventListener('click', () => {

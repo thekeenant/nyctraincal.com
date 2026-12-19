@@ -2,15 +2,7 @@
 // the hand-drawn lines once per view, with trains and people gliding over
 // them every frame.
 
-import {
-  LINE_METERS,
-  ROPE_LINE_PIXELS,
-  lanesOpen,
-  lineWidthAt,
-  paperTile,
-  setLanesOpen,
-  trackOffset,
-} from './draw';
+import { LINE_METERS, ROPE_LINE_PIXELS, lineWidthAt, paperTile, trackOffset } from './draw';
 import { drawnShapes, loadMap, type Shape, type SubwayMap } from './geometry';
 import { LineLayers, MARGIN, lookOf } from './layers';
 import { Ink } from './ink';
@@ -44,6 +36,11 @@ const SETTLE_MS = 180; // redraw the lines this long after the view stops moving
 // While zooming, the lines are redrawn once their drawing is this many times
 // too big or too small.
 const STRETCH_LIMIT = 1.25;
+// Zoomed in the ropes draw the lines, and the drawing holds only the soft
+// water and parks: zooming in it stretches this far before it is redrawn
+// mid-gesture, so a pinch is not held up by redraws. Zooming out it still
+// redraws at STRETCH_LIMIT, before its edges come into view.
+const SOFT_STRETCH_LIMIT = 2.5;
 const MIN_SCALE = 0.02; // pixels per meter
 const MAX_SCALE = 6;
 // Walkers show once a line is this many pixels wide, where one reads as a
@@ -271,7 +268,9 @@ function frame(time: number): void {
     // shown drawing is stretched too far from its own zoom, so they never
     // go blurry or the wrong width while the fingers move.
     const drawnScale = layers.shown?.view.scale ?? view.scale;
-    const stretched = Math.abs(Math.log(view.scale / drawnScale)) > Math.log(STRETCH_LIMIT);
+    const inLimit = layers.shown?.withLines === false ? SOFT_STRETCH_LIMIT : STRETCH_LIMIT;
+    const stretch = view.scale / drawnScale;
+    const stretched = stretch > inLimit || stretch < 1 / STRETCH_LIMIT;
     layers.paper = ground.paper;
     if (viewMoved && (settled || (stretched && !layers.busy))) {
       layers.start(view, theme, trackShapes, lineWidthAt(view.scale) < ROPE_LINE_PIXELS);
@@ -308,6 +307,7 @@ function frame(time: number): void {
     const reach = Math.max(2000, view.worldX(view.width) - view.worldX(0));
     const [f0, g0, f1, g1] = [v0 - reach, w0 - reach, v1 + reach, w1 + reach];
     fleet.watched = (x, y) => x >= f0 && x <= f1 && y >= g0 && y <= g1;
+    fleet.calm = reducedMotion.matches;
     fleet.update(map, trains, now, dt, LINE_METERS);
     // Hidden walkers stay where they are, to be there again on zooming in.
     fleet.dwell(dt);
@@ -592,7 +592,6 @@ canvas.addEventListener(
   { passive: false },
 );
 
-// Arrows pan; plus, minus and the zoom buttons zoom around the middle.
 setUpMapKeys(canvas, panBy, (factor) => {
   animateZoom(factor, view.width / 2, view.height / 2);
 });
@@ -905,11 +904,9 @@ function savePlace(): void {
   }, 400);
 }
 
-// The ropes and the walkers' walls follow the lanes, which close over a real
-// map, so they are built again when the paper comes or goes.
+// The ropes and walkers' walls follow the lanes, which a real map closes.
 function buildTracks(): void {
   if (!map) return;
-  setLanesOpen(ground.paper);
   if (followed !== null) closeDetail();
   ropes = new Ropes(trackShapes, LINE_METERS, groupOf);
   const ridership = crowd?.ridership ?? null;
@@ -919,8 +916,8 @@ function buildTracks(): void {
   if (debug) Object.assign(window, { liveCrowd: crowd, liveTrackOffset: trackOffset });
 }
 
-function groundChanged(): void {
-  if (ground.paper !== lanesOpen()) buildTracks();
+function groundChanged(lanesMoved: boolean): void {
+  if (lanesMoved) buildTracks();
   applyTheme();
 }
 

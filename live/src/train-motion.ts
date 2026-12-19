@@ -38,6 +38,8 @@ export interface PlacedTrain {
   swing: number;
   /** From 0 to 1 as a train placed afresh fades in. */
   appear: number;
+  /** At the end of its run or no longer listed: fading out, from 1 to 0. */
+  leaving?: boolean;
 }
 
 // How far along the line a train's swing spreads either side of its middle.

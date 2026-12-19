@@ -2,6 +2,7 @@
 // and which ones stand at a station with their doors open. How each one
 // moves on its track is in train-motion.ts.
 
+import { RISE_PIXELS, drawWings } from './wings';
 import { addBlob, addCar, bendAt, lineOf, riderSpots, seedOf } from './draw';
 import { trackKey, type Car } from './ropes';
 import { pointAt, placeTrain, type Shape, type SubwayMap } from './geometry';
@@ -111,7 +112,22 @@ export interface Stroke {
   roped: boolean;
 }
 
+// A train that stays where it was this frame.
+function rest(last: { est: number; estSpeed: number; owed: number }): {
+  est: number;
+  estSpeed: number;
+  fresh: false;
+  dt: number;
+  resting: true;
+} {
+  return { est: last.est, estSpeed: last.estSpeed, fresh: false, dt: last.owed, resting: true };
+}
+
+// How long a finished train takes to fly off, or fade with reduced motion.
+const LEAVE_SECONDS = 1.6;
+
 // Trains far out of sight move once in this many frames.
+
 const FAR_EVERY = 4;
 
 export class Fleet {
@@ -166,6 +182,10 @@ export class Fleet {
   // Trips that came to the end of their run: gone from the map for good,
   // even while the MTA still lists them there.
   private readonly finished = new Set<string>();
+  // Trips at the end of their run or no longer listed, fading out.
+  private readonly leaving = new Set<string>();
+  /** With reduced motion: finished trains only fade, without flying off. */
+  calm = false;
 
   /**
    * Places every train for `now` (seconds since the epoch): glided toward its
@@ -194,6 +214,12 @@ export class Fleet {
       // makes up the time: everything else holds as it was, every move
       // still checked against every train.
       const prev = before.get(train.tripId);
+      // A train at the end of its run stands there fading out.
+      if (prev && last && this.leaving.has(train.tripId)) {
+        all.push(prev);
+        moving.set(train.tripId, rest(last));
+        continue;
+      }
       if (prev && last && !this.myTurn(train.tripId)) {
         const head = pointAt(prev.placed.shape, prev.d);
         if (!this.watched(head.x, head.y)) {
@@ -246,6 +272,15 @@ export class Fleet {
         appear: same ? last.appear : 0,
       });
       moving.set(train.tripId, { est, estSpeed, fresh: !same, dt: owed, resting: false });
+    }
+    // A train the MTA stops listing, as it does once a trip is done, fades
+    // out where it stands instead of going in a blink.
+    for (const [id, prev] of before) {
+      const last = this.shown.get(id);
+      if (listed.has(id) || !last) continue;
+      this.leaving.add(id);
+      all.push(prev);
+      moving.set(id, rest(last));
     }
     // How far each train may go this frame: not into the train ahead on its
     // track, whatever the line, nor past a platform where people are still
@@ -342,10 +377,22 @@ export class Fleet {
       // A train at the end of its run leaves the map, so one behind it can
       // come in; nothing ever moves backward.
       if (p.d >= p.placed.shape.length - 1 && m.est >= p.placed.shape.length - 1) {
-        p.d = -1;
-        this.finished.add(p.train.tripId);
+        this.leaving.add(p.train.tripId);
       }
     }
+    // Trains leaving fade out, still in the way of any behind them, then go
+    // for good.
+    for (const p of all) {
+      const id = p.train.tripId;
+      if (!this.leaving.has(id)) continue;
+      p.leaving = true;
+      p.appear = Math.max(0, p.appear - dt / LEAVE_SECONDS);
+      if (p.appear > 0) continue;
+      p.d = -1;
+      this.leaving.delete(id);
+      this.finished.add(id);
+    }
+    for (const id of this.leaving) if (!before.has(id) && !listed.has(id)) this.leaving.delete(id);
     for (const id of this.finished) if (!listed.has(id)) this.finished.delete(id);
     for (const p of all) {
       const mover = movers.get(p);
@@ -512,6 +559,8 @@ export class Fleet {
     const riderLists = new Map<number, Rider[]>();
     this.hits = [];
     const byColor = new Map<string, [number, number, number, number, number][]>();
+    // Leaving trains' middle cars, for their wings.
+    const flying: [number, number, number, number, number, number][] = [];
     for (const p of this.placed) {
       const { train, placed, d, cars: count, carMeters, length } = p;
       const { shape } = placed;
@@ -541,6 +590,10 @@ export class Fleet {
       const pieces = whole ? 1 : count;
       const pitch = whole ? length : carMeters + CAR_GAP_METERS;
       const pieceLength = whole ? Math.max(5, length * view.scale) : carMeters * view.scale;
+      // A finished train flies up and away on wings, or with reduced motion
+      // just fades where it is.
+      const gone = p.leaving ? 1 - p.appear : 0;
+      const rise = this.calm ? 0 : gone * gone * RISE_PIXELS;
       const taken = this.ridersOf(p);
       const kids = this.people?.kids(train.tripId, p.cars) ?? [];
       // A point on the drawn stroke: the track, its lane and its bends,
@@ -572,8 +625,12 @@ export class Fleet {
           const [bx, by] = onStroke(center - pitch / 2);
           angle = Math.atan2(fy - by, fx - bx);
         }
+        y -= rise;
         if (x < -60 || y < -60 || x > view.width + 60 || y > view.height + 60) continue;
         list.push([x, y, pieceLength, angle, seed + c * 31]);
+        if (p.leaving && !this.calm && c === Math.floor(pieces / 2)) {
+          flying.push([x, y, angle, gone, seed, alpha]);
+        }
         if (train.tripId === highlight) halo.push([x, y, pieceLength, angle, seed + c * 31]);
         if (c === 0 && !whole && carWidth >= BADGE_MIN_PIXELS) {
           // In the middle of the car, which riders leave clear for the doors.
@@ -659,6 +716,11 @@ export class Fleet {
       }
     }
     drawBadges(ctx, pencil, badges);
+    for (const [x, y, angle, gone, seed, alpha] of flying) {
+      ctx.globalAlpha = alpha;
+      drawWings(ctx, x, y, angle, carWidth, gone, ink, seed);
+    }
+    ctx.globalAlpha = 1;
     ctx.globalAlpha = 1;
   }
 
@@ -683,6 +745,8 @@ export class Fleet {
     const minY = view.worldY(0) - margin;
     const maxY = view.worldY(view.height) + margin;
     for (const p of this.placed) {
+      // A train flying off no longer cuts its line, which closes up under it.
+      if (p.leaving) continue;
       const { placed, d, carMeters, train } = p;
       const head = pointAt(placed.shape, d);
       if (head.x < minX || head.x > maxX || head.y < minY || head.y > maxY) continue;
