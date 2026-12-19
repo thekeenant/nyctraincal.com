@@ -15,7 +15,7 @@
 // - People keep room from each other, and grow in and shrink out, so no
 //   dot pops or lands on another.
 
-import { arrivalSeed, arrivalsBetween, seededRandom, shareOfText } from './crowd-clock';
+import { arrivalSeed, arrivalsBetween, seededRandom } from './crowd-clock';
 import {
   BOARD_PATH,
   LANE_METERS,
@@ -36,7 +36,9 @@ import type { Direction, Shape, SubwayMap } from './geometry';
 import { drawBridges, type Bridge } from './footbridges';
 import { KID_SIZE, drawParty, spacingOf, type Member } from './parties';
 import { seedRiders } from './seeded-riders';
+import { mostPerCar, platformCrowd } from './crowd-size';
 import { Platforms, type CarDoor } from './platforms';
+import type { Ridership } from './ridership';
 import { Router, type Leg, type Trip } from './trips';
 import type { View } from './view';
 
@@ -44,14 +46,9 @@ export type { CarDoor } from './platforms';
 export type { Bridge } from './footbridges';
 
 const MAX_PEOPLE = 1200;
-// Each platform keeps a crowd of between these many people waiting.
-const MIN_CROWD = 5;
-const MAX_CROWD = 30;
 // People are given a train due within this long, and give up after this.
 const DUE_SOON_SECONDS = 240;
 const MAX_WAIT_SECONDS = 300;
-// How often a station short of its crowd gets another person, per second.
-const ARRIVALS_PER_STATION_SECOND = 0.5;
 // A station seen for the first time has those who came this long before.
 const CROWD_PAST_SECONDS = 300;
 // Walking pace in meters a second, sped up so it reads at a glance.
@@ -218,6 +215,8 @@ export class Crowd implements Riders {
   // The clock at the last step, in seconds since the epoch.
   private clock: number | null = null;
   private nextId = 1;
+  /** Real average ridership by station and hour, once it has loaded. */
+  ridership: Ridership | null = null;
 
   constructor(
     private readonly map: SubwayMap,
@@ -253,8 +252,12 @@ export class Crowd implements Riders {
   seats(tripId: string, cars: number, start: () => RiderStart): number[] {
     let riders = this.aboard.get(tripId);
     if (!riders) {
-      riders = seedRiders(tripId, cars, start(), (ride, seed, member) =>
-        this.newLife(ride, null, seed, member),
+      riders = seedRiders(
+        tripId,
+        cars,
+        start(),
+        mostPerCar(this.ridership, this.clock),
+        (ride, seed, member) => this.newLife(ride, null, seed, member),
       );
       this.aboard.set(tripId, riders);
     }
@@ -513,20 +516,15 @@ export class Crowd implements Riders {
     for (const s of stations) {
       const coming = trains.coming(s.id).filter((c) => c.eta < DUE_SOON_SECONDS);
       if (!coming.length) continue;
-      const target = Math.round(MIN_CROWD + (MAX_CROWD - MIN_CROWD) * shareOfText(`${s.id}crowd`));
+      const { target, rate } = platformCrowd(this.ridership, s.id, now);
       let have = waiting.get(s.id) ?? 0;
       if (have >= target) continue;
       const fresh = !this.seen.has(s.id);
       this.seen.add(s.id);
       // Newest first, for a fresh crowd, so it is those who came last.
       const slots = fresh
-        ? arrivalsBetween(
-            s.id,
-            now - CROWD_PAST_SECONDS,
-            now,
-            ARRIVALS_PER_STATION_SECOND,
-          ).reverse()
-        : arrivalsBetween(s.id, since, now, ARRIVALS_PER_STATION_SECOND);
+        ? arrivalsBetween(s.id, now - CROWD_PAST_SECONDS, now, rate).reverse()
+        : arrivalsBetween(s.id, since, now, rate);
       for (const slot of slots) {
         if (have >= target || this.full) break;
         have += this.arrive(s.id, coming, fresh, slot);

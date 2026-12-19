@@ -124,6 +124,7 @@
 .live-arrival-times { color: var(--text-muted); font-size: 15px; }
 .live-arrival-times strong { color: var(--text); }
 .live-arrival-empty { color: var(--text-muted); }
+.live-stop-ridership { margin-top: 2px; color: var(--text-muted); font-size: 14px; }
 
 /* A tapped person's trip, or a tapped train. */
 .live-detail h2 { display: flex; align-items: center; gap: var(--space-2); }
@@ -143,6 +144,7 @@
 }
 .live-detail-stops li:first-child { font-weight: 700; }
 .live-detail-stops li span { color: var(--text-muted); white-space: nowrap; }
+.live-detail-riders { margin-top: var(--space-2); color: var(--text-muted); font-size: 14px; }
 .live-detail-action[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
 .live-detail-more { display: none; }
 .live-detail-more .chev { margin: 0; color: var(--text); }
@@ -177,7 +179,9 @@
   .live-detail { padding-bottom: var(--space-3); }
   .live-detail-more { display: grid; margin-right: 0; }
   .live-detail h2 { flex: 1; min-width: 0; }
-  .live-detail:not(.is-expanded) :is(.live-detail-from, .live-detail-legs, .live-detail-action, .live-detail-stops li + li) {
+  /* Opened, three stops leave room for the riders line above the buttons. */
+  .live-detail-stops:has(+ .live-detail-riders) li:nth-child(n + 4) { display: none; }
+  .live-detail:not(.is-expanded) :is(.live-detail-from, .live-detail-riders, .live-detail-legs, .live-detail-action, .live-detail-stops li + li) {
     display: none;
   }
   .live-detail:not(.is-expanded) :is(.live-detail-status, .live-detail-stops) { margin-top: 0; }

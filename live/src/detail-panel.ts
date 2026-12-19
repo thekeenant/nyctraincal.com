@@ -10,6 +10,8 @@ import { lineOf } from './draw';
 import type { SubwayMap } from './geometry';
 import type { Life, Whereabouts } from './people';
 import type { PickText } from './picks';
+import type { Ridership } from './ridership';
+import { ridersPerCarLine } from './ridership-text';
 
 export interface PersonNow {
   life: Life;
@@ -25,6 +27,8 @@ export interface PersonNow {
 }
 
 export class DetailPanel {
+  /** Real average ridership, once it has loaded. */
+  ridership: Ridership | null = null;
   private shownKey = '';
   private readonly more: HTMLButtonElement;
 
@@ -148,7 +152,10 @@ export class DetailPanel {
   ): void {
     const line = lineOf(route);
     const times = stops.map(([stop, seconds]): [string, string] => [stop, minutesText(seconds)]);
-    const key = `t${text.title}|${JSON.stringify(times)}|${String(picked)}|${String(following)}`;
+    // The hour's average for the whole system, so a few seconds of clock
+    // difference from the server do not matter here.
+    const riders = this.ridership ? ridersPerCarLine(this.ridership.ridersPerCar(new Date())) : '';
+    const key = `t${text.title}|${JSON.stringify(times)}|${String(picked)}|${String(following)}|${riders}`;
     if (key === this.shownKey) return;
     this.shownKey = key;
     this.panel.hidden = false;
@@ -173,11 +180,11 @@ export class DetailPanel {
       li.append(stop, when);
       list.append(li);
     }
-    this.body.replaceChildren(
+    const parts: HTMLElement[] = [
       times.length ? list : paragraph('live-detail-status', text.detail),
-      this.followButton(following),
-      button,
-    );
+    ];
+    if (riders) parts.push(paragraph('live-detail-riders', riders));
+    this.body.replaceChildren(...parts, this.followButton(following), button);
   }
 }
 
