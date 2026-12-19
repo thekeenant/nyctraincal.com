@@ -13,6 +13,24 @@ import {
   showATrain,
 } from './phone-page';
 
+test('the TikTok video shows on a first visit only', async ({ page }, info) => {
+  await openMap(page, null, '', true);
+  const intro = page.locator('#live-intro');
+  await expect(intro).toBeVisible();
+  await expect(page.locator('#live-intro-frame')).toHaveAttribute('src', /tiktok\.com\/player/);
+  const close = page.locator('#live-intro-close');
+  const box = await close.boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(48);
+  // The close button is on screen, not below the fold.
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844);
+  await shoot(page, info, 'intro');
+  await close.tap();
+  await expect(intro).toBeHidden();
+  await page.reload();
+  await expect(page.locator('#status')).toContainText('running', { timeout: 30_000 });
+  await expect(intro).toBeHidden();
+});
+
 test('the Live trains card starts folded and opens', async ({ page }, info) => {
   await openMap(page, null);
   const toggle = page.locator('#card-toggle');

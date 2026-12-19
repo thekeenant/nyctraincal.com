@@ -26,9 +26,9 @@
   <meta property="og:url" content="https://nyctraincal.com/live">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/app.css?v=2">
-  <link rel="stylesheet" href="/live.css?v=2">
-  <script type="module" src="/build/live.js?v=2"></script>
+  <link rel="stylesheet" href="/app.css?v=">
+  <link rel="stylesheet" href="/live.css?v=">
+  <script type="module" src="/build/live.js?v="></script>
   <script src="/analytics.js" defer></script>
 </head>
 <body class="live-page">
@@ -47,6 +47,18 @@
       </div>
     </div>
   </header>
+
+  <dialog class="live-intro" id="live-intro" aria-labelledby="live-intro-title">
+    <h2 id="live-intro-title">Drawn after @tessaburyy</h2>
+    <p>This map copies the idea and look of their TikTok. All credit goes to them.</p>
+    <div class="live-intro-video">
+      <iframe id="live-intro-frame" title="@tessaburyy's subway map video on TikTok" allow="encrypted-media; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div class="live-intro-actions">
+      <a class="live-intro-link" href="https://www.tiktok.com/@tessaburyy/video/7718630858718055711" target="_blank" rel="noopener">Open on TikTok</a>
+      <button class="live-intro-go" id="live-intro-close" type="button">See the map</button>
+    </div>
+  </dialog>
 
   <main class="live" id="main">
     <div class="live-card" id="live-card">

@@ -225,3 +225,33 @@
 .live-credit { pointer-events: auto; margin-top: var(--space-1); color: var(--text-muted); font-size: 13px; }
 .live-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
+
+/* First-visit popup crediting the TikTok the map is drawn after. */
+.live-intro {
+  width: min(380px, calc(100% - 2 * var(--gutter)));
+  max-height: calc(100dvh - 2 * var(--space-4));
+  margin: auto; padding: var(--space-4);
+  border: 0; border-radius: var(--radius-lg);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+  overflow-y: auto;
+}
+.live-intro::backdrop { background: rgb(0 0 0 / 0.45); }
+.live-intro h2 { font-size: 20px; letter-spacing: -0.01em; }
+.live-intro p { margin-top: var(--space-1); font-size: 14px; color: var(--text-muted); }
+/* TikTok's player is 9:16; capped so the buttons stay on a short phone. */
+.live-intro-video {
+  margin-top: var(--space-3); border-radius: var(--radius); overflow: hidden;
+  background: var(--surface-2);
+  aspect-ratio: 9 / 16; max-height: calc(100dvh - 260px); margin-inline: auto;
+}
+.live-intro-video iframe { display: block; width: 100%; height: 100%; border: 0; }
+.live-intro-actions { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.live-intro-actions > * {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  min-height: var(--target); padding: 0 var(--space-3);
+  border-radius: var(--radius-sm); font: inherit; font-weight: 600; font-size: 15px;
+  text-decoration: none; cursor: pointer;
+}
+.live-intro-link { border: 1px solid var(--border-strong); color: var(--text); background: transparent; }
+.live-intro-go { border: 0; background: var(--primary); color: var(--primary-text); }
+.live-intro-go:hover { background: var(--primary-hover); }
