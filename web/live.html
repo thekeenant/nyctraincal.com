@@ -26,9 +26,9 @@
   <meta property="og:url" content="https://nyctraincal.com/live">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="stylesheet" href="/app.css">
-  <link rel="stylesheet" href="/live.css">
-  <script type="module" src="/build/live.js"></script>
+  <link rel="stylesheet" href="/app.css?v=2">
+  <link rel="stylesheet" href="/live.css?v=2">
+  <script type="module" src="/build/live.js?v=2"></script>
   <script src="/analytics.js" defer></script>
 </head>
 <body class="live-page">
@@ -53,7 +53,7 @@
       <h1>
         <button class="live-card-toggle" id="card-toggle" type="button" aria-expanded="true" aria-controls="card-body">
           <span>Live trains</span>
-          <svg class="icon chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <span class="live-card-fold"><span class="when-open">Hide</span><span class="when-closed">Show</span><svg class="icon chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
         </button>
       </h1>
       <div class="live-card-body" id="card-body">
