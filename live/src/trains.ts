@@ -6,6 +6,7 @@ import { addBlob, addCar, bendAt, lineOf, riderSpots, seedOf } from './draw';
 import { trackKey, type Car } from './ropes';
 import { pointAt, placeTrain, type Shape, type SubwayMap } from './geometry';
 import { FADED_ALPHA } from './line-picks';
+import { KID_SIZE } from './parties';
 import type { CarDoor, Coming, Riders, RiderStart } from './people';
 import { softenEdges, type Pencil, type PencilPin } from './pencil';
 import { drawBadges, type Badge } from './route-badge';
@@ -85,7 +86,9 @@ function trainSize(route: string): [number, number] {
 }
 
 // A rider in a car: where, their seed, and the car's pencil pin.
-type Rider = [number, number, number, PencilPin];
+// A rider in a car: where, their shading seed, their car's pin, and their
+// size (a kid is smaller).
+type Rider = [number, number, number, PencilPin, number];
 
 /** Colors for one line: its marker stroke and its cars. */
 export interface TrainLook {
@@ -476,6 +479,7 @@ export class Fleet {
       const pitch = whole ? length : carMeters + CAR_GAP_METERS;
       const pieceLength = whole ? Math.max(5, length * view.scale) : carMeters * view.scale;
       const taken = this.ridersOf(p);
+      const kids = this.people?.kids(train.tripId, p.cars) ?? [];
       // A point on the drawn stroke: the track, its lane and its bends,
       // exactly as the line layer drew it.
       const onStroke = (along: number): [number, number] => {
@@ -527,13 +531,21 @@ export class Fleet {
           // Each rider in their own seat, the same spot a walker sat down in.
           const spots = riderSpots(SEATS, pieceLength, carWidth, seed + c);
           const seats = taken[c] ?? 0;
+          const small = kids[c] ?? 0;
           const pin: PencilPin = [x, y, angle, seed + c * 31];
           spots.forEach(([lx, ly], r) => {
             if (!(seats & (1 << r))) return;
             // Riders fade in with their train, never popping in after it.
             let list = riderLists.get(alpha);
             if (!list) riderLists.set(alpha, (list = []));
-            list.push([x + lx * cos - ly * sin, y + lx * sin + ly * cos, seed + c * 7 + r, pin]);
+            const size = small & (1 << r) ? KID_SIZE : 1;
+            list.push([
+              x + lx * cos - ly * sin,
+              y + lx * sin + ly * cos,
+              seed + c * 7 + r,
+              pin,
+              size,
+            ]);
           });
         }
       }
@@ -576,8 +588,9 @@ export class Fleet {
         if (!pin) break;
         ctx.beginPath();
         for (; i < list.length && list[i]?.[3] === pin; i++) {
-          const [x, y, seed] = list[i] ?? [0, 0, 0];
-          addBlob(ctx, x, y, carWidth * RIDER_SIZE, carWidth * RIDER_SIZE * 0.95, seed);
+          const [x, y, seed, , size] = list[i] ?? [0, 0, 0, pin, 1];
+          const r = carWidth * RIDER_SIZE * size;
+          addBlob(ctx, x, y, r, r * 0.95, seed);
         }
         pencil.shade(ctx, ink, pin, false);
       }

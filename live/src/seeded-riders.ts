@@ -1,0 +1,63 @@
+// Riders already aboard a train when it comes into view, the same for
+// everyone watching: each from the trip, car and seat, some of them in
+// groups that sit together.
+
+import { seedFromText, seededRandom, shareOfText } from './crowd-clock';
+import { drawParty, type Member } from './parties';
+import type { Life, Rider, RiderStart } from './people';
+import type { Leg } from './trips';
+
+// Up to this many riders in a car of a train new to the map.
+const MAX_SEEDED_PER_CAR = 4;
+
+// Riders already on a train coming into view: each got on a few stops
+// back and gets off a few stops on; their trip past that is worked out
+// when it is needed.
+export function seedRiders(
+  tripId: string,
+  cars: number,
+  start: RiderStart,
+  newLife: (ride: Leg, seed: number, member: Member | null) => Life,
+): Rider[] {
+  const riders: Rider[] = [];
+  if (start.ahead.length === 0 || start.watched) return riders;
+  for (let car = 0; car < cars; car++) {
+    const count = Math.floor(shareOfText(`${tripId}:${String(car)}`) * MAX_SEEDED_PER_CAR) + 1;
+    // The rest of a group whose first sat in the seat before, with the
+    // ride they share.
+    let group: { members: Member[]; ride: Leg } | null = null;
+    for (let seat = 0; seat < count; seat++) {
+      // The same riders for everyone: each from the trip, car and seat.
+      const random = seededRandom(seedFromText(`${tripId}:${String(car)}:${String(seat)}`));
+      const next = group?.members.shift();
+      if (group && next) {
+        riders.push({
+          life: newLife(group.ride, Math.floor(random() * 1e9), next),
+          car,
+          seat,
+          stayed: null,
+        });
+        continue;
+      }
+      const k = Math.min(start.ahead.length - 1, Math.floor(random() * 6));
+      const ride: Leg = {
+        route: start.route,
+        direction: start.direction,
+        board: start.boarded,
+        alight: start.ahead[k] ?? '',
+      };
+      const seed = Math.floor(random() * 1e9);
+      const members = drawParty(random);
+      const first = members?.shift() ?? null;
+      // A group is as many as there are seats left for them in the car.
+      if (first && members) {
+        first.party.size = Math.min(first.party.size, count - seat);
+        members.length = first.party.size - 1;
+        if (members.length) group = { members, ride };
+      }
+      const member = first && first.party.size > 1 ? first : null;
+      riders.push({ life: newLife(ride, seed, member), car, seat, stayed: null });
+    }
+  }
+  return riders;
+}
