@@ -34,6 +34,11 @@ const SETTLE_MS = 180; // redraw the lines this long after the view stops moving
 // While zooming, the lines are redrawn once their drawing is this many times
 // too big or too small.
 const STRETCH_LIMIT = 1.25;
+// Zoomed in the ropes draw the lines, and the drawing holds only the soft
+// water and parks: zooming in it stretches this far before it is redrawn
+// mid-gesture, so a pinch is not held up by redraws. Zooming out it still
+// redraws at STRETCH_LIMIT, before its edges come into view.
+const SOFT_STRETCH_LIMIT = 2.5;
 const MIN_SCALE = 0.02; // pixels per meter
 const MAX_SCALE = 6;
 // Walkers show once a line is this many pixels wide, where one reads as a
@@ -257,7 +262,9 @@ function frame(time: number): void {
     // shown drawing is stretched too far from its own zoom, so they never
     // go blurry or the wrong width while the fingers move.
     const drawnScale = layers.shown?.view.scale ?? view.scale;
-    const stretched = Math.abs(Math.log(view.scale / drawnScale)) > Math.log(STRETCH_LIMIT);
+    const inLimit = layers.shown?.withLines === false ? SOFT_STRETCH_LIMIT : STRETCH_LIMIT;
+    const stretch = view.scale / drawnScale;
+    const stretched = stretch > inLimit || stretch < 1 / STRETCH_LIMIT;
     if (viewMoved && (settled || (stretched && !layers.busy))) {
       layers.start(view, theme, trackShapes, lineWidthAt(view.scale) < ROPE_LINE_PIXELS);
       viewMoved = false;
