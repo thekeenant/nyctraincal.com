@@ -299,6 +299,7 @@ function frame(time: number): void {
     const reach = Math.max(2000, view.worldX(view.width) - view.worldX(0));
     const [f0, g0, f1, g1] = [v0 - reach, w0 - reach, v1 + reach, w1 + reach];
     fleet.watched = (x, y) => x >= f0 && x <= f1 && y >= g0 && y <= g1;
+    fleet.calm = reducedMotion.matches;
     fleet.update(map, trains, now, dt, LINE_METERS);
     // Hidden walkers stay where they are, to be there again on zooming in.
     fleet.dwell(dt);

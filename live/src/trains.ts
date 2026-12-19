@@ -2,6 +2,7 @@
 // and which ones stand at a station with their doors open. How each one
 // moves on its track is in train-motion.ts.
 
+import { RISE_PIXELS, drawWings } from './wings';
 import { addBlob, addCar, bendAt, lineOf, riderSpots, seedOf } from './draw';
 import { trackKey, type Car } from './ropes';
 import { pointAt, placeTrain, type Shape, type SubwayMap } from './geometry';
@@ -122,7 +123,11 @@ function rest(last: { est: number; estSpeed: number; owed: number }): {
   return { est: last.est, estSpeed: last.estSpeed, fresh: false, dt: last.owed, resting: true };
 }
 
+// How long a finished train takes to fly off, or fade with reduced motion.
+const LEAVE_SECONDS = 1.6;
+
 // Trains far out of sight move once in this many frames.
+
 const FAR_EVERY = 4;
 
 export class Fleet {
@@ -179,6 +184,8 @@ export class Fleet {
   private readonly finished = new Set<string>();
   // Trips at the end of their run or no longer listed, fading out.
   private readonly leaving = new Set<string>();
+  /** With reduced motion: finished trains only fade, without flying off. */
+  calm = false;
 
   /**
    * Places every train for `now` (seconds since the epoch): glided toward its
@@ -378,7 +385,8 @@ export class Fleet {
     for (const p of all) {
       const id = p.train.tripId;
       if (!this.leaving.has(id)) continue;
-      p.appear = Math.max(0, p.appear - dt / APPEAR_SECONDS);
+      p.leaving = true;
+      p.appear = Math.max(0, p.appear - dt / LEAVE_SECONDS);
       if (p.appear > 0) continue;
       p.d = -1;
       this.leaving.delete(id);
@@ -551,6 +559,8 @@ export class Fleet {
     const riderLists = new Map<number, Rider[]>();
     this.hits = [];
     const byColor = new Map<string, [number, number, number, number, number][]>();
+    // Leaving trains' middle cars, for their wings.
+    const flying: [number, number, number, number, number, number][] = [];
     for (const p of this.placed) {
       const { train, placed, d, cars: count, carMeters, length } = p;
       const { shape } = placed;
@@ -580,6 +590,10 @@ export class Fleet {
       const pieces = whole ? 1 : count;
       const pitch = whole ? length : carMeters + CAR_GAP_METERS;
       const pieceLength = whole ? Math.max(5, length * view.scale) : carMeters * view.scale;
+      // A finished train flies up and away on wings, or with reduced motion
+      // just fades where it is.
+      const gone = p.leaving ? 1 - p.appear : 0;
+      const rise = this.calm ? 0 : gone * gone * RISE_PIXELS;
       const taken = this.ridersOf(p);
       const kids = this.people?.kids(train.tripId, p.cars) ?? [];
       // A point on the drawn stroke: the track, its lane and its bends,
@@ -611,8 +625,12 @@ export class Fleet {
           const [bx, by] = onStroke(center - pitch / 2);
           angle = Math.atan2(fy - by, fx - bx);
         }
+        y -= rise;
         if (x < -60 || y < -60 || x > view.width + 60 || y > view.height + 60) continue;
         list.push([x, y, pieceLength, angle, seed + c * 31]);
+        if (p.leaving && !this.calm && c === Math.floor(pieces / 2)) {
+          flying.push([x, y, angle, gone, seed, alpha]);
+        }
         if (train.tripId === highlight) halo.push([x, y, pieceLength, angle, seed + c * 31]);
         if (c === 0 && !whole && carWidth >= BADGE_MIN_PIXELS) {
           // In the middle of the car, which riders leave clear for the doors.
@@ -698,6 +716,11 @@ export class Fleet {
       }
     }
     drawBadges(ctx, pencil, badges);
+    for (const [x, y, angle, gone, seed, alpha] of flying) {
+      ctx.globalAlpha = alpha;
+      drawWings(ctx, x, y, angle, carWidth, gone, ink, seed);
+    }
+    ctx.globalAlpha = 1;
     ctx.globalAlpha = 1;
   }
 
@@ -722,6 +745,8 @@ export class Fleet {
     const minY = view.worldY(0) - margin;
     const maxY = view.worldY(view.height) + margin;
     for (const p of this.placed) {
+      // A train flying off no longer cuts its line, which closes up under it.
+      if (p.leaving) continue;
       const { placed, d, carMeters, train } = p;
       const head = pointAt(placed.shape, d);
       if (head.x < minX || head.x > maxX || head.y < minY || head.y > maxY) continue;
