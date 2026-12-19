@@ -25,6 +25,11 @@ export function seedFromText(text: string): number {
   return h >>> 0;
 }
 
+/** A number in 0..1 from text, the same every time. */
+export function shareOfText(text: string): number {
+  return seedFromText(text) / 4294967295;
+}
+
 /**
  * The seconds, as whole slots since the epoch, in which someone comes onto
  * the platform at `station`, after `from` and up to `to` (seconds since the

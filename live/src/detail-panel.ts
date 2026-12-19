@@ -4,6 +4,7 @@
 // strip along the bottom with the title and one status line; the more
 // button opens the rest.
 
+import { partyLine } from './parties';
 import { minutesText } from './arrivals';
 import { lineOf } from './draw';
 import type { SubwayMap } from './geometry';
@@ -82,7 +83,15 @@ export class DetailPanel {
     this.panel.hidden = false;
     this.title.textContent = trip?.reason ?? 'On their way';
     this.more.setAttribute('aria-label', 'Show trip');
-    const from = paragraph('live-detail-from', trip ? `From ${trip.from}` : '');
+    // "From near Times Sq, with 2 friends", or either alone.
+    const with_ = partyLine(life.member);
+    const fromText = [trip ? `From ${trip.from}` : '', with_?.toLowerCase() ?? '']
+      .filter(Boolean)
+      .join(', ');
+    const from = paragraph(
+      'live-detail-from',
+      fromText.charAt(0).toUpperCase() + fromText.slice(1),
+    );
     const now_ = paragraph('live-detail-status', status);
     const legs = document.createElement('ol');
     legs.className = 'live-detail-legs';
