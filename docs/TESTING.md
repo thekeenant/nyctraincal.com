@@ -74,7 +74,11 @@ light and dark: the Live trains card folded and open, the person card
 folded and open, the train card, a followed person, and a stop under the
 open card at 500 by 600. Each test fails if a card covers the followed
 person's dot (read through `?debug`) or if a button on screen is not the
-top element at its center. Screenshots go to `live/e2e/screenshots/`
+top element at its center. `home-backdrop.spec.ts` drives the calendar
+page's live map backdrop at the phone size and at 1440 by 900: it fades in
+with moving trains, every link and button stays the top element at its
+center, it stops drawing when scrolled away, and it holds still for reduced
+motion. Screenshots go to `live/e2e/screenshots/`
 (gitignored), named `<state>-<light|dark>.png`; look at them after a UI
 change.
 
