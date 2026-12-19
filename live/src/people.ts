@@ -19,6 +19,8 @@ import { arrivalSeed, arrivalsBetween, seededRandom, shareOfText } from './crowd
 import {
   BOARD_PATH,
   LANE_METERS,
+  carry,
+  type Pose,
   aisleBeside,
   beside,
   besideDoor,
@@ -93,6 +95,8 @@ export interface Trains {
   /** Station id to the cars of trains standing there with doors open. */
   doors: Map<string, CarDoor[]>;
   seatAt(tripId: string, car: number, seat: number): [number, number] | null;
+  /** Where a train's car is now, standing or moving. */
+  carAt(tripId: string, car: number): Pose | null;
 }
 
 /** Who rides a train coming into view: where they got on, stops ahead. */
@@ -136,6 +140,8 @@ export interface Riders {
   dropOff(tripId: string, station: string, ahead: string[]): void;
   forget(alive: Set<string>): void;
   boarding(tripId: string): boolean;
+  /** Anyone in a car of the train, going in or out its door. */
+  inDoors(tripId: string): boolean;
   carBusy(tripId: string, car: number): boolean;
   /** Where the next person through a car's door goes side by side. */
   laneOf(tripId: string, car: number): number;
@@ -169,9 +175,17 @@ type Walker = { life: Life; walk: Walk } & (
       waited: number;
     }
   // To a car's middle door, then through it to a seat.
-  | { state: 'boarding'; station: string; tripId: string; car: number; seat: number }
+  | {
+      state: 'boarding';
+      station: string;
+      tripId: string;
+      car: number;
+      seat: number;
+      /** Where their car was last frame, once they are through its door. */
+      pose?: Pose;
+    }
   // From a seat out through the middle door to the platform.
-  | { state: 'exiting'; station: string; tripId: string; car: number }
+  | { state: 'exiting'; station: string; tripId: string; car: number; pose?: Pose }
   // Over a footbridge to a platform across the tracks: to its near end,
   // over, then to their spot.
   | {
@@ -347,6 +361,11 @@ export class Crowd implements Riders {
       if (o.state === 'exiting' && o.walk.path.length > 1) out++;
     }
     return [inside, out];
+  }
+
+  /** Whether anyone is in a car of the train, going in or out its door. */
+  inDoors(tripId: string): boolean {
+    return this.walkers.some((w) => 'car' in w && w.tripId === tripId && insideCar(w));
   }
 
   boarding(tripId: string): boolean {
@@ -559,6 +578,18 @@ export class Crowd implements Riders {
   // Moves one person; false once they are gone (into a seat, or away).
   private move(w: Walker, dt: number, trains: Trains): boolean {
     const { walk } = w;
+    // Inside a car they move with it, so it can never leave them behind.
+    if ((w.state === 'boarding' || w.state === 'exiting') && insideCar(w)) {
+      const pose = trains.carAt(w.tripId, w.car);
+      if (pose) {
+        if (w.pose) {
+          const from = w.pose;
+          [walk.x, walk.y] = carry([walk.x, walk.y], from, pose);
+          walk.path = walk.path.map((p) => carry(p, from, pose));
+        }
+        w.pose = { x: pose.x, y: pose.y, hx: pose.hx, hy: pose.hy };
+      }
+    }
     if ((w.state === 'leaving' && w.gone) || (w.state === 'stairs' && !w.up)) {
       walk.size -= dt * GROW_PER_SECOND;
       if (walk.size > 0) return true;
@@ -931,6 +962,13 @@ export class Crowd implements Riders {
       }
     }
   }
+}
+
+// Whether someone boarding or getting off is inside their car: through
+// the door, between it and their seat.
+function insideCar(w: Walker): boolean {
+  if (w.state === 'boarding') return w.walk.path.length < BOARD_PATH - 1;
+  return w.state === 'exiting' && w.walk.path.length > 2;
 }
 
 // A train fits a leg if it runs that route, that way.

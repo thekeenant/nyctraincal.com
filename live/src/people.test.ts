@@ -71,10 +71,12 @@ function trains(open?: string, used = 0): Trains {
     d: 500,
     eta: 30,
   };
+  const cars = open ? [door(open === 'S' ? 500 : 1500, used)] : [];
   return {
     coming: (station) => (station === 'S' ? [coming] : []),
-    doors: new Map(open ? [[open, [door(open === 'S' ? 500 : 1500, used)]]] : []),
+    doors: new Map(open ? [[open, cars]] : []),
     seatAt: () => null,
+    carAt: (_, car) => cars.find((c) => c.car === car) ?? null,
   };
 }
 
@@ -125,6 +127,40 @@ describe('Crowd', () => {
         expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(2);
       }
     }
+  });
+
+  it('carries someone walking to their seat along with a car that moves off', () => {
+    const c = crowd();
+    for (let i = 0; i < 100; i++) c.step(0.1, stations, trains(), tick());
+    // Until someone is through the door, inside the car.
+    let inside: number | null = null;
+    for (let i = 0; i < 2000 && inside === null; i++) {
+      c.step(0.1, stations, trains('S'), tick());
+      inside =
+        c.positions.find((p) => p.state === 'boarding' && c.platforms.blocked(p.x, p.y))?.id ??
+        null;
+    }
+    expect(inside).not.toBeNull();
+    // The train pulls out, 1 m a step: they go with it, never more than the
+    // car's move and a stride in a step, and stay inside the car.
+    let shift = 0;
+    let last = c.positions.find((p) => p.id === inside);
+    for (let i = 0; i < 100 && c.where(inside ?? -1)?.kind === 'walking'; i++) {
+      shift += 1;
+      const moving: Trains = {
+        coming: () => [],
+        doors: new Map(),
+        seatAt: () => null,
+        carAt: () => door(500 + shift),
+      };
+      c.step(0.1, stations, moving, tick());
+      const now = c.positions.find((p) => p.id === inside);
+      if (!now || !last) break;
+      expect(Math.hypot(now.x - last.x, now.y - last.y)).toBeLessThan(1 + 6.4 * 0.1 + 0.01);
+      expect(Math.abs(now.x - (500 + shift))).toBeLessThan(CAR_METERS);
+      last = now;
+    }
+    expect(c.where(inside ?? -1)?.kind).toBe('riding');
   });
 
   it('boards the same people into seats of their own, one dot each', () => {

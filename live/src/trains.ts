@@ -401,10 +401,12 @@ export class Fleet {
         if (settled) dwell.phase = 'done';
       }
       // Those waiting always get their few seconds to board before it goes.
+      // Never with anyone still in its doors, so nobody is left behind.
       if (
         dwell.phase === 'boarding' &&
         dwell.held >= MAX_HOLD_SECONDS &&
-        dwell.phaseTime >= BOARD_SECONDS
+        dwell.phaseTime >= BOARD_SECONDS &&
+        !people.inDoors(id)
       ) {
         dwell.phase = 'done';
       }
@@ -417,6 +419,11 @@ export class Fleet {
   }
 
   /** Where a seat of a car of a train is now, in meters, if it is placed. */
+  carAt(tripId: string, car: number): CarDoor | null {
+    const p = this.placed.find((t) => t.train.tripId === tripId);
+    return p ? (this.carDoors(p, this.lineMeters)[car] ?? null) : null;
+  }
+
   seatAt(tripId: string, car: number, seat: number): [number, number] | null {
     const p = this.placed.find((t) => t.train.tripId === tripId);
     if (!p) return null;

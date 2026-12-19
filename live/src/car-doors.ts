@@ -6,6 +6,27 @@ import type { CarDoor, Walk } from './people';
 
 // Steps on a boarder's walk: beside the door, the edge, the door, the
 // car's middle, the aisle, the seat.
+/** Where a car is and which way it faces: its middle and heading. */
+export interface Pose {
+  x: number;
+  y: number;
+  hx: number;
+  hy: number;
+}
+
+/**
+ * Carries a point that is inside a car from where the car was (`from`) to
+ * where it is now (`to`): the same place in the car, so someone walking
+ * to their seat or to the door moves with the car as it moves and turns.
+ */
+export function carry([px, py]: [number, number], from: Pose, to: Pose): [number, number] {
+  const dx = px - from.x;
+  const dy = py - from.y;
+  const along = dx * from.hx + dy * from.hy;
+  const across = -dx * from.hy + dy * from.hx;
+  return [to.x + along * to.hx - across * to.hy, to.y + along * to.hy + across * to.hx];
+}
+
 /** Seats in a car: four columns, a seat each side of the aisle. */
 export const SEATS_PER_CAR = 8;
 
