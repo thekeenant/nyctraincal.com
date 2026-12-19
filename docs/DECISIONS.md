@@ -156,3 +156,11 @@ edit.
   hero text carries a soft `--bg` halo. Measured on screenshots at 390 and
   1440 wide, the muted lede keeps 5:1 or better against 99% of the band
   under it in both themes, before the halo.
+  Speed (2026-12-18): the first version built the whole network and ran
+  every train, which Lighthouse on a throttled phone scored at about 64 on
+  `/` (37 s of total blocking time). The backdrop now builds only the track
+  within 3 km by 2.2 km of Times Sq, one shape per route variant that runs
+  the same there (216 shapes become about 67), follows only trains heading
+  for a stop on that track, draws at most 30 frames a second at one canvas
+  pixel per CSS pixel, and loads only once the band is on screen. That put
+  `/` back at 99 to 100.
