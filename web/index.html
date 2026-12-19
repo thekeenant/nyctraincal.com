@@ -11,20 +11,29 @@
       } catch (e) {}
       var d = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       if (d === 'dark') document.documentElement.classList.add('is-dark');
+      // A line page lays out as one before app.js runs, so nothing jumps.
+      if (/^\/trains\/[^/]+\/?$/.test(location.pathname)) document.documentElement.classList.add('has-line');
     })();
   </script>
-  <title>NYC Train Cal: subway service changes in your calendar</title>
-  <meta name="description" content="Subscribe to MTA planned service changes for any NYC subway line in Google Calendar, Apple Calendar or Outlook.">
+  <!-- page head -->
+  <title>NYC subway service alerts in your calendar | NYC Train Cal</title>
+  <meta name="description" content="Get MTA service alerts for any NYC subway line in Google Calendar, Apple Calendar or Outlook: delays, planned work and service changes, updated on their own. Free.">
   <link rel="canonical" href="https://nyctraincal.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NYC Train Cal">
+  <meta property="og:title" content="NYC subway service alerts in your calendar">
+  <meta property="og:description" content="Get MTA service alerts for any NYC subway line in Google Calendar, Apple Calendar or Outlook: delays, planned work and service changes, updated on their own. Free.">
+  <meta property="og:url" content="https://nyctraincal.com/">
+  <meta property="og:image" content="https://nyctraincal.com/share-calendar.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="NYC subway alerts, in your calendar, over a hand-drawn subway map, with every line's bullet">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","alternateName":"Train Cal","name":"NYC Train Cal","url":"https://nyctraincal.com/"},{"@type":"WebApplication","applicationCategory":"TravelApplication","description":"Get MTA service alerts for any NYC subway line in Google Calendar, Apple Calendar or Outlook: delays, planned work and service changes, updated on their own. Free.","isAccessibleForFree":true,"name":"NYC Train Cal","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"operatingSystem":"Any","url":"https://nyctraincal.com/"}]}</script>
+  <!-- /page head -->
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="NYC Train Cal">
-  <meta property="og:title" content="NYC Train Cal">
-  <meta property="og:description" content="MTA planned service changes for your subway line, in your calendar.">
-  <meta property="og:url" content="https://nyctraincal.com/">
-  <meta name="twitter:card" content="summary">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/app.css?v=">
@@ -54,8 +63,8 @@
   <main id="main">
     <div class="backdrop" id="live-backdrop" aria-hidden="true"><canvas></canvas></div>
     <section class="hero wrap" id="hero">
-      <h1>Subway service changes, in your calendar.</h1>
-      <p class="lede">Pick a line. Planned work shows up as events.</p>
+      <h1>NYC subway alerts, in your calendar.</h1>
+      <p class="lede">Pick a line. Delays and planned work show up as events.</p>
       <a class="backdrop-link" href="/live"><span class="live-dot" aria-hidden="true"></span>See the live map</a>
     </section>
 
@@ -82,7 +91,7 @@
           <div class="line-head">
             <span class="bullet bullet-lg" id="line-bullet" aria-hidden="true"></span>
             <div>
-              <h2 id="line-title"></h2>
+              <h1 id="line-title"></h1>
               <p class="muted" id="line-sub"></p>
             </div>
           </div>

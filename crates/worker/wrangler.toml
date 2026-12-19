@@ -24,4 +24,9 @@ directory = "../../web"
 binding = "ASSETS"
 # Unknown paths such as /trains/A serve index.html; the page routes itself.
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/analytics.js", "/healthz"]
+# The pages run the Worker too, to write each page's own head (title,
+# canonical URL, share card) into the HTML, as the server does.
+run_worker_first = [
+  "/api/*", "/analytics.js", "/healthz", "/sitemap.xml",
+  "/", "/index.html", "/trains/*", "/live", "/live.html",
+]

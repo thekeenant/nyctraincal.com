@@ -38,6 +38,16 @@ git diff crates/core/tests/fixtures/expected/
 Read the diff: every changed event should follow from the code change.
 Never edit an expected file by hand (a hook blocks it).
 
+The page heads work the same way: `web/index.html` and `web/live.html` hold
+the head block `crates/core/src/pages.rs` writes for them, and
+`crates/core/tests/page_heads.rs` fails when they differ. After changing a
+title, description or share card in `pages.rs`:
+
+```bash
+UPDATE_GOLDENS=1 cargo test -p nyctraincal-core --test page_heads
+git diff web/
+```
+
 To test against today's feed, save a new fixture and regenerate:
 
 ```bash

@@ -13,21 +13,30 @@
       if (d === 'dark') document.documentElement.classList.add('is-dark');
     })();
   </script>
-  <title>Live trains: NYC Train Cal</title>
-  <meta name="description" content="A hand-drawn map of every NYC subway train running right now.">
+  <!-- page head -->
+  <title>Live NYC subway map | NYC Train Cal</title>
+  <meta name="description" content="A hand-drawn live map of every NYC subway train running now, placed from MTA arrival times. Find your stop and see its next trains.">
   <link rel="canonical" href="https://nyctraincal.com/live">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NYC Train Cal">
+  <meta property="og:title" content="Live NYC subway map">
+  <meta property="og:description" content="A hand-drawn live map of every NYC subway train running now, placed from MTA arrival times. Find your stop and see its next trains.">
+  <meta property="og:url" content="https://nyctraincal.com/live">
+  <meta property="og:image" content="https://nyctraincal.com/share-live.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Live NYC subway map: hand-drawn subway lines with live trains on them">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://nyctraincal.com/","name":"NYC Train Cal","position":1},{"@type":"ListItem","item":"https://nyctraincal.com/live","name":"Live NYC subway map","position":2}]}</script>
+  <!-- /page head -->
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="NYC Train Cal">
-  <meta property="og:title" content="Live trains">
-  <meta property="og:description" content="A hand-drawn map of every NYC subway train running right now.">
-  <meta property="og:url" content="https://nyctraincal.com/live">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/app.css?v=">
   <link rel="stylesheet" href="/live.css?v=">
+  <link rel="preload" href="/subway-map.json" as="fetch" crossorigin>
   <script type="module" src="/build/live.js?v="></script>
   <script src="/analytics.js" defer></script>
 </head>
@@ -64,7 +73,7 @@
     <div class="live-card" id="live-card">
       <h1>
         <button class="live-card-toggle" id="card-toggle" type="button" aria-expanded="true" aria-controls="card-body">
-          <span>Live trains</span>
+          <span>Live subway map</span>
           <span class="live-card-fold"><span class="when-open">Hide</span><span class="when-closed">Show</span><svg class="icon chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
         </button>
       </h1>

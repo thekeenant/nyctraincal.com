@@ -10,6 +10,8 @@ repository.workspace = true
 [dependencies]
 chrono.workspace = true
 serde.workspace = true
+# Writes each page's JSON-LD structured data.
+serde_json.workspace = true
 thiserror.workspace = true
 itertools.workspace = true
 protobuf.workspace = true

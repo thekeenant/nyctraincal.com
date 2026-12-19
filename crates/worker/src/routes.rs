@@ -2,6 +2,7 @@
 
 use chrono::{DateTime, Utc};
 use nyctraincal_core::Line;
+use nyctraincal_core::pages::{self, Page};
 use worker::{Date, Headers, Request, Response, Result, RouteContext, Router, console_error};
 
 use crate::{analytics, mta};
@@ -13,6 +14,9 @@ const SCRIPT_CACHE_CONTROL: &str = "public, max-age=3600";
 const MAX_ALERTS: usize = 100;
 /// Train positions go stale fast; the page polls about this often.
 const TRAINS_CACHE_CONTROL: &str = "public, max-age=15";
+/// Pages and the sitemap may be kept but are checked before each use, as on
+/// the server, so a deploy shows at once.
+const PAGE_CACHE_CONTROL: &str = "public, no-cache";
 
 pub(crate) fn router() -> Router<'static, ()> {
     Router::new()
@@ -21,6 +25,18 @@ pub(crate) fn router() -> Router<'static, ()> {
         .get_async("/api/trains.json", trains)
         .get("/analytics.js", analytics_script)
         .get("/healthz", |_, _| Response::ok("ok"))
+        .get_async("/", |req, ctx| page(req, ctx, Page::Home))
+        .get_async("/index.html", |req, ctx| page(req, ctx, Page::Home))
+        .get_async("/trains/:line", train_page)
+        .get_async("/live", |req, ctx| page(req, ctx, Page::Live))
+        .get_async("/live.html", |req, ctx| page(req, ctx, Page::Live))
+        .get("/sitemap.xml", |_, _| {
+            with_headers(
+                Response::ok(pages::sitemap())?,
+                "application/xml; charset=utf-8",
+                PAGE_CACHE_CONTROL,
+            )
+        })
         .or_else_any_method_async("/api/*rest", |_, _| async {
             Response::error("Not found", 404)
         })
@@ -90,6 +106,41 @@ fn analytics_script(_req: Request, ctx: RouteContext<()>) -> Result<Response> {
         Response::ok(analytics::script(&gtag_id))?,
         "application/javascript; charset=utf-8",
         SCRIPT_CACHE_CONTROL,
+    )
+}
+
+/// The calendar page for a line, with the line's own head; unknown lines
+/// 404, as on the server.
+async fn train_page(req: Request, ctx: RouteContext<()>) -> Result<Response> {
+    let Some(line) = parse_line(&ctx) else {
+        return Response::error("Not found", 404);
+    };
+    page(req, ctx, Page::Line(line)).await
+}
+
+/// A page from the assets with `page`'s own head written in, the same
+/// rewrite the server does. The assets answer `/` with `index.html` and
+/// `/live` with `live.html`; asking for the `.html` name gets a redirect.
+async fn page(req: Request, ctx: RouteContext<()>, page: Page) -> Result<Response> {
+    let mut url = req.url()?;
+    url.set_path(match page {
+        Page::Home | Page::Line(_) => "/",
+        Page::Live => "/live",
+    });
+    url.set_query(None);
+    let mut asset = ctx
+        .env
+        .assets("ASSETS")?
+        .fetch(url.to_string(), None)
+        .await?;
+    if asset.status_code() != 200 {
+        return Ok(asset);
+    }
+    let html = pages::render(&asset.text().await?, page);
+    with_headers(
+        Response::ok(html)?,
+        "text/html; charset=utf-8",
+        PAGE_CACHE_CONTROL,
     )
 }
 

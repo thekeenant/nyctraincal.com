@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /api/
+# Calendar files are for calendar apps, not search. The alerts and trains
+# JSON stay open: Google fetches them to render the pages.
+Disallow: /api/calendars/
+
+Sitemap: https://nyctraincal.com/sitemap.xml

@@ -1,4 +1,5 @@
-//! MTA subway alerts to iCalendar, and where the trains are right now.
+//! MTA subway alerts to iCalendar, where the trains are right now, and how
+//! the site's pages describe themselves to search engines.
 //!
 //! Pure logic only: callers fetch the feed bytes (the server with reqwest, the
 //! Worker with `fetch`) and pass in the current time. Nothing here does I/O,
@@ -7,6 +8,7 @@
 mod alerts;
 mod ics;
 mod line;
+pub mod pages;
 #[allow(
     clippy::all,
     clippy::pedantic,
