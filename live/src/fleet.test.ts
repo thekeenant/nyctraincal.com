@@ -104,3 +104,52 @@ describe('Fleet far from the view', () => {
     expect(frames).toBeGreaterThan(20);
   });
 });
+
+describe('Fleet at the end of a run', () => {
+  it('lets a train done at its last stop go, so the next can come in', () => {
+    // The track runs on 2 km past C, as some lines' do into a yard.
+    const long = buildMap({
+      stations: [
+        ['A', 'A', 0, 0],
+        ['C', 'C', 0, -5000],
+      ],
+      shapes: {
+        'A..N01R': {
+          route: 'A',
+          direction: 'N',
+          trips: 1,
+          points: [0, 0, 0, -7000],
+          stops: [
+            ['A', 0],
+            ['C', 5000],
+          ],
+        },
+      },
+    });
+    const start = 1_000_000;
+    // At C, its last stop, and still listed there a minute on, as the MTA
+    // does for a while.
+    const done: LiveTrain = {
+      tripId: 'done',
+      route: 'A',
+      direction: 'N',
+      shape: 'A..N01R',
+      nextStop: 'C',
+      arrival: start - 60,
+      motion: 'stopped',
+      upcoming: [['C', start - 60]],
+    };
+    const fleet = new Fleet();
+    const dt = 1 / 60;
+    let gone = -1;
+    for (let t = 0; t < 30 && gone < 0; t += dt) {
+      fleet.update(long, [done], start + t, dt, 6);
+      const p = fleet.placed[0];
+      // It never runs on past the platform toward the yard.
+      if (p) expect(p.d).toBeLessThan(5300);
+      else gone = t;
+    }
+    expect(gone).toBeGreaterThan(0);
+    expect(gone).toBeLessThan(5);
+  });
+});
