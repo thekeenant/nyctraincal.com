@@ -96,6 +96,14 @@ const MAX_TRAVEL_SECONDS = 420;
 // held or out of service; it is drawn standing at that stop.
 const STALE_SECONDS = 600;
 
+// Northbound shapes stand for each line's track; a route with none draws
+// its southbound ones.
+export function drawnShapes(subway: SubwayMap): Shape[] {
+  const all = [...subway.shapes.values()];
+  const hasNorth = new Set(all.filter((s) => s.direction === 'N').map((s) => s.route));
+  return all.filter((s) => s.direction === 'N' || !hasNorth.has(s.route));
+}
+
 export async function loadMap(): Promise<SubwayMap> {
   const response = await fetch('/subway-map.json');
   if (!response.ok) throw new Error(`map ${response.status}`);

@@ -140,3 +140,19 @@ edit.
   and the parks to about 127 KB of `subway-map.json`. Sources:
   https://www.openstreetmap.org/copyright and
   https://nominatim.org/release-docs/latest/api/Lookup/.
+
+- **The calendar page shows the live map as a backdrop** (2026-12-18). The
+  owner asked for a sneak preview of `/live` on the home page, as the
+  background of a big part of the screen, without distracting from picking
+  a line. A full-width band behind the title draws real trains around Times
+  Sq-42 St with the same code as `/live` (lines, ropes, trains, pencil), as
+  a second Vite entry, `web/build/home-backdrop.js`; the code the two pages
+  share goes in hashed chunks under `web/build/chunks/`. The band has no
+  people, cards or gestures, only a "See the live map" link. It loads after
+  the page's `load` event and an idle callback, so first paint and the
+  line picker never wait on it or on `subway-map.json`; it draws only while
+  on screen with the tab in front, and draws a still frame for reduced
+  motion. It is faded (`--backdrop-alpha`) under a wash of `--bg`, and the
+  hero text carries a soft `--bg` halo. Measured on screenshots at 390 and
+  1440 wide, the muted lede keeps 5:1 or better against 99% of the band
+  under it in both themes, before the halo.
