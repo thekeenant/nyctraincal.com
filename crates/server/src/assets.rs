@@ -6,6 +6,7 @@
 
 use std::borrow::Cow;
 
+use nyctraincal_core::pages::{self, Page};
 use rust_embed::RustEmbed;
 
 #[derive(RustEmbed)]
@@ -48,6 +49,18 @@ pub(crate) fn get(path: &str) -> Option<Asset> {
         content_type,
         etag: Some(format!("\"{}\"", fingerprint(&file.metadata.sha256_hash()))),
         body: file.data,
+    })
+}
+
+/// A page of the site: its file from `web/` with the page's own head
+/// written in and its links stamped, as [`get`] stamps them.
+pub(crate) fn page(page: Page) -> Option<Asset> {
+    let file = Web::get(page.file())?;
+    let html = pages::render(&String::from_utf8_lossy(&file.data), page);
+    Some(Asset {
+        body: Cow::Owned(stamp(&html).into_bytes()),
+        content_type: content_type(file.metadata.mimetype()),
+        etag: None,
     })
 }
 
@@ -130,7 +143,25 @@ mod tests {
         let page = get("live.html").expect("web/live.html exists");
         let page = String::from_utf8_lossy(&page.body).into_owned();
         expect_that!(page, contains_substring(format!("/app.css?v={print}")));
-        expect_that!(page.contains("?v=2"), eq(false));
+        expect_that!(page.contains("?v=\""), eq(false));
+    }
+
+    #[gtest]
+    fn a_line_page_carries_its_own_head_and_stamped_links() {
+        let page = page(Page::Line(nyctraincal_core::Line::Q)).expect("web/index.html exists");
+        let html = String::from_utf8_lossy(&page.body).into_owned();
+        expect_that!(
+            html,
+            contains_substring("<title>Q train service alerts calendar | NYC Train Cal</title>")
+        );
+        expect_that!(
+            html,
+            contains_substring(
+                "<link rel=\"canonical\" href=\"https://nyctraincal.com/trains/Q\">"
+            )
+        );
+        expect_that!(html.contains("/app.css?v=\""), eq(false));
+        expect_true!(page.is_html());
     }
 
     #[gtest]

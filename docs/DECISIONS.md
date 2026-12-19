@@ -156,3 +156,64 @@ edit.
   hero text carries a soft `--bg` halo. Measured on screenshots at 390 and
   1440 wide, the muted lede keeps 5:1 or better against 99% of the band
   under it in both themes, before the halo.
+
+## Search and sharing
+
+- **Each page's head is written by the edges, from core** (2026-12-18).
+  The calendar page is one HTML file for every line, so before this every
+  `/trains/{line}` page told Google its canonical URL was the home page
+  (Lighthouse on production flagged it) and shared the home page's title.
+  `crates/core/src/pages.rs` now owns every page's title, description,
+  canonical URL, Open Graph and Twitter card tags and JSON-LD, and
+  `pages::render` swaps them in between the `<!-- page head -->` markers
+  when the server or the Worker serves a page. The files in `web/` keep
+  their own page's block (kept equal by `crates/core/tests/page_heads.rs`,
+  refreshed with `UPDATE_GOLDENS=1`), so they read right when served as is.
+  The Worker now runs first for the pages and `/sitemap.xml` to do the same
+  rewrite; it still does not stamp `?v=` links, as before. Google says a
+  page's canonical and title should be in the HTML it is served, not
+  changed later by script, so `app.js` only sets the same titles when the
+  reader picks a line. Sources:
+  https://developers.google.com/search/docs/appearance/title-link,
+  https://developers.google.com/search/docs/appearance/snippet,
+  https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls,
+  https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics.
+- **Titles and copy use the words riders search for** (2026-12-18). The
+  owner asked for the best SEO possible, keywords included. Titles lead with
+  what the page is and end with the site's name, as Google suggests: "A
+  train service alerts calendar | NYC Train Cal", "Live NYC subway map |
+  NYC Train Cal". A line is "A train" (what riders say and search) and the
+  copy says delays as well as planned work, since every MTA alert, delays
+  included, goes into the calendars. No `<meta name="keywords">`: Google
+  ignores it. On a line page the line's name is the page's `h1`, since the
+  home page's `h1` is hidden there.
+- **Structured data: `WebSite` and `WebApplication` on the home page,
+  `BreadcrumbList` on the others** (2026-12-18). Google reads the site's
+  name from `WebSite` on the home page only. `WebApplication` says what the
+  site is and that it is free; it earns no rich result without ratings,
+  which the site does not have and should not invent. Source:
+  https://developers.google.com/search/docs/appearance/site-names.
+- **The sitemap is generated, with no `lastmod`** (2026-12-18).
+  `/sitemap.xml` lists the home page, every line and `/live` from
+  `Line::ALL`, so a new line is listed without anyone remembering to. Google
+  ignores `priority` and `changefreq` and uses `lastmod` only when it is
+  accurate; the pages change with the feed, so there is no honest date to
+  give. `robots.txt` points to it. Source:
+  https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap.
+- **robots.txt keeps only the calendar files out** (2026-12-18). It used to
+  disallow all of `/api/`, which also kept Google from the alerts JSON and
+  `trains.json` it needs to render the line pages and the live map (Google
+  renders with the page's own requests, and robots.txt applies to them).
+  Now only `/api/calendars/` is disallowed. Source:
+  https://developers.google.com/search/docs/crawling-indexing/robots/intro.
+- **Share images are screenshots of the live map with a card** (2026-12-18).
+  `web/share-calendar.jpg` (home and line pages) and `web/share-live.jpg`
+  (`/live`), 1200 by 630 as Open Graph previews expect, JPEG at quality 85
+  for about 100 KB each. Made by screenshotting `/live` at 1200 by 630
+  (zoomed out three steps, card and controls hidden) with Playwright, then
+  laying a card from `app.css` over it and screenshotting again. Remake
+  them the same way if the map's look changes.
+- **No origin compression; Cloudflare compresses** (2026-12-18).
+  Production responses reach browsers as zstd from Cloudflare (checked with
+  `curl`), so the server does not compress; a local Lighthouse run flags
+  "text compression" for that reason only.

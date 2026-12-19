@@ -1,7 +1,7 @@
 {
   "name": "NYC Train Cal",
   "short_name": "Train Cal",
-  "description": "MTA planned service changes for your subway line, in your calendar.",
+  "description": "NYC subway service alerts for your line, in your calendar.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f6f6f3",

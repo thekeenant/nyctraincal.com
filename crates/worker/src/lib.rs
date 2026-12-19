@@ -1,6 +1,6 @@
 //! The Cloudflare Workers deploy target. Static files come from the `ASSETS`
-//! binding; the Worker runs first only for the API, `/analytics.js` and
-//! `/healthz` (see `wrangler.toml`).
+//! binding; the Worker runs first only for the API, the pages, the sitemap,
+//! `/analytics.js` and `/healthz` (see `wrangler.toml`).
 
 mod analytics;
 mod mta;
