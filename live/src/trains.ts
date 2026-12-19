@@ -112,6 +112,12 @@ export interface Stroke {
   roped: boolean;
 }
 
+// Whether a train's run ends at `station`: its shape's last stop. (The
+// stops the server lists for a trip are cut short, so their last is not.)
+function isLastStop(p: PlacedTrain, station: string): boolean {
+  return p.placed.shape.stops.at(-1)?.[0] === station;
+}
+
 // A train that stays where it was this frame.
 function rest(last: { est: number; estSpeed: number; owed: number }): {
   est: number;
@@ -379,6 +385,17 @@ export class Fleet {
       if (p.d >= p.placed.shape.length - 1 && m.est >= p.placed.shape.length - 1) {
         this.leaving.add(p.train.tripId);
       }
+    }
+    // A train done at its last stop, everyone off, leaves too, wherever its
+    // track runs on past the platform: standing there until the MTA drops
+    // the trip, it held up every train behind it.
+    for (const p of all) {
+      const id = p.train.tripId;
+      if (this.leaving.has(id) || p.d < 0) continue;
+      const dwell = this.dwells.get(id);
+      if (dwell?.phase !== 'done' || dwell.shapeId !== p.placed.shape.id) continue;
+      if (Math.abs(p.d - dwell.d) >= 1 || p.speed >= 0.5) continue;
+      if (isLastStop(p, dwell.station)) this.leaving.add(id);
     }
     // Trains leaving fade out, still in the way of any behind them, then go
     // for good.
