@@ -16,7 +16,19 @@
 //   dot pops or lands on another.
 
 import { arrivalSeed, arrivalsBetween, seedFromText, seededRandom } from './crowd-clock';
-import { softenEdges, type Pencil } from './pencil';
+import {
+  BOARD_PATH,
+  LANE_METERS,
+  aisleBeside,
+  beside,
+  besideDoor,
+  doorOf,
+  doorWidth,
+  firstFreeSeat,
+  randomFreeSeat,
+  stepOut,
+} from './car-doors';
+import type { Pencil } from './pencil';
 import { addBlob } from './draw';
 import type { Direction, Shape, SubwayMap } from './geometry';
 import { Platforms, type CarDoor } from './platforms';
@@ -120,6 +132,8 @@ export interface Riders {
   forget(alive: Set<string>): void;
   boarding(tripId: string): boolean;
   carBusy(tripId: string, car: number): boolean;
+  /** Where the next person through a car's door goes side by side. */
+  laneOf(tripId: string, car: number): number;
   readonly full: boolean;
 }
 
@@ -141,7 +155,7 @@ export interface Bridge {
   shown: number;
 }
 
-interface Walk {
+export interface Walk {
   x: number;
   y: number;
   /** Where they are going next, then after that. */
@@ -260,6 +274,7 @@ export class Crowd implements Riders {
     const edge = this.platforms.edgeOf(door);
     if (this.platforms.blocked(edge[0], edge[1])) return false;
     const seat = door.seats[rider.seat] ?? [door.x, door.y];
+    const lane = this.laneOf(door.tripId, door.car);
     this.unseat(door.tripId, rider);
     this.walkers.push({
       life: rider.life,
@@ -268,7 +283,13 @@ export class Crowd implements Riders {
       walk: {
         x: seat[0],
         y: seat[1],
-        path: [aisleBeside(door, seat), [door.x, door.y], doorOf(door), edge, stepOut(door, edge)],
+        path: [
+          aisleBeside(door, seat),
+          beside(door, [door.x, door.y], lane),
+          beside(door, doorOf(door), lane),
+          beside(door, edge, lane),
+          beside(door, stepOut(door, edge), lane),
+        ],
         size: 1,
       },
       state: 'exiting',
@@ -294,22 +315,34 @@ export class Crowd implements Riders {
   }
 
   /**
-   * Whether someone is walking inside a car, or through its door: then
-   * nobody else goes in or out of it.
+   * Whether a car's door is full for someone going `way`: people go
+   * through it a few side by side (how many varies by door), and those
+   * getting on wait for anyone still getting off.
    */
-  carBusy(tripId: string, car: number, self?: Walker): boolean {
-    return this.walkers.some(
-      (o) =>
-        o !== self &&
-        ((o.state === 'boarding' &&
-          o.tripId === tripId &&
-          o.car === car &&
-          o.walk.path.length < BOARD_PATH - 1) ||
-          (o.state === 'exiting' &&
-            o.tripId === tripId &&
-            o.car === car &&
-            o.walk.path.length > 1)),
-    );
+  carBusy(tripId: string, car: number, way: 'in' | 'out' = 'out', self?: Walker): boolean {
+    const [inside, out] = this.throughDoor(tripId, car, self);
+    if (way === 'in' ? out > 0 : inside > 0) return true;
+    return (way === 'in' ? inside : out) >= doorWidth(tripId, car);
+  }
+
+  laneOf(tripId: string, car: number): number {
+    const [inside, out] = this.throughDoor(tripId, car);
+    const width = doorWidth(tripId, car);
+    if (width === 1) return 0;
+    const k = (inside + out) % width;
+    return (k - (width - 1) / 2) * LANE_METERS;
+  }
+
+  // How many are going in through a car's door, and how many out, now.
+  private throughDoor(tripId: string, car: number, self?: Walker): [number, number] {
+    let inside = 0;
+    let out = 0;
+    for (const o of this.walkers) {
+      if (o === self || !('car' in o) || o.tripId !== tripId || o.car !== car) continue;
+      if (o.state === 'boarding' && o.walk.path.length < BOARD_PATH - 1) inside++;
+      if (o.state === 'exiting' && o.walk.path.length > 1) out++;
+    }
+    return [inside, out];
   }
 
   boarding(tripId: string): boolean {
@@ -402,7 +435,9 @@ export class Crowd implements Riders {
   ): void {
     this.drawBridges(ctx, view, color);
     // Each walker shaded on their own, the shading pinned to them so it
-    // walks with them.
+    // walks with them. Shaded over the map as riders are shaded over their
+    // car: clearing under the dot or rubbing its edge left a pale ring of
+    // bare paper around it on a line, gone once they sat down.
     for (const { walk, life } of this.walkers) {
       const x = view.x(walk.x);
       const y = view.y(walk.y);
@@ -412,8 +447,7 @@ export class Crowd implements Riders {
       const r = radius * easeOut(walk.size);
       ctx.beginPath();
       addBlob(ctx, x, y, r, r * 0.95, life.seed);
-      pencil.shade(ctx, color, [x, y, 0, life.seed]);
-      softenEdges(ctx, Math.min(r * 0.5, 2));
+      pencil.shade(ctx, color, [x, y, 0, life.seed], false);
     }
   }
 
@@ -617,7 +651,12 @@ export class Crowd implements Riders {
         walk.path = [];
         return true;
       }
-      if (walk.path.length === BOARD_PATH - 1 && this.carBusy(w.tripId, w.car, w)) return true;
+      if (walk.path.length === BOARD_PATH - 1) {
+        if (this.carBusy(w.tripId, w.car, 'in', w)) return true;
+        // Through the door side by side with whoever goes in with them.
+        const lane = this.laneOf(w.tripId, w.car);
+        walk.path = walk.path.map((p, k) => (k < 3 ? beside(door, p, lane) : p));
+      }
     }
     let budget = (w.state === 'waiting' ? SHUFFLE_PACE : PACE) * dt;
     for (;;) {
@@ -940,48 +979,6 @@ function nearMiddle(platforms: Platforms, shape: Shape, d: number): [number, num
     if (spot) return spot;
   }
   return null;
-}
-
-// Steps on a boarder's walk: beside the door, the edge, the door, the
-// car's middle, the aisle, the seat.
-const BOARD_PATH = 6;
-
-// The point of the aisle (the car's middle line) level with a seat.
-function aisleBeside(door: CarDoor, seat: [number, number]): [number, number] {
-  const along = (seat[0] - door.x) * door.hx + (seat[1] - door.y) * door.hy;
-  return [door.x + door.hx * along, door.y + door.hy * along];
-}
-
-// Where a boarder waits: on the platform edge a little to the side of the
-// door they came from, out of the way of anyone getting off.
-function besideDoor(door: CarDoor, edge: [number, number], from: Walk): [number, number] {
-  const side = (from.x - edge[0]) * door.hx + (from.y - edge[1]) * door.hy >= 0 ? 1 : -1;
-  const aside = door.half * 0.7 * side;
-  return [edge[0] + door.hx * aside, edge[1] + door.hy * aside];
-}
-
-// A step out from the platform edge, away from the car.
-function stepOut(door: CarDoor, edge: [number, number]): [number, number] {
-  const out = 2.5;
-  return [edge[0] - door.hy * out, edge[1] + door.hx * out];
-}
-
-// The middle of a car's right side: its door.
-function doorOf(door: CarDoor): [number, number] {
-  const out = door.half - 0.3;
-  return [door.x - door.hy * out, door.y + door.hx * out];
-}
-
-// A free seat picked by the person's own seed, so cars fill in no order.
-function randomFreeSeat(door: CarDoor, seed: number): number {
-  const free: number[] = [];
-  for (let k = 0; k < door.seats.length; k++) if (!(door.used & (1 << k))) free.push(k);
-  return free[Math.floor(hashText(String(seed)) * free.length)] ?? -1;
-}
-
-function firstFreeSeat(door: CarDoor): number {
-  for (let k = 0; k < door.seats.length; k++) if (!(door.used & (1 << k))) return k;
-  return -1;
 }
 
 function easeOut(t: number): number {

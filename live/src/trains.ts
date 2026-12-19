@@ -72,8 +72,6 @@ interface Dwell {
   d: number;
   // Coming in to the platform, letting riders off, letting people on.
   phase: 'arriving' | 'alighting' | 'boarding' | 'done';
-  /** Riders still to step off. */
-  toAlight: number;
   /** Seconds in this phase, and since it arrived. */
   phaseTime: number;
   held: number;
@@ -218,7 +216,6 @@ export class Fleet {
             shapeId: shape.id,
             d: next[1],
             phase: 'arriving',
-            toAlight: 0,
             phaseTime: 0,
             held: 0,
           };
@@ -331,6 +328,17 @@ export class Fleet {
     this.comingAt = this.walking ? comingTo(all, this.dwells, now) : new Map<string, Coming[]>();
   }
 
+  // Lets people on through a standing train's doors at a station.
+  private openDoors(
+    station: string,
+    p: PlacedTrain,
+    doors = this.carDoors(p, this.lineMeters),
+  ): void {
+    const list = this.doors.get(station);
+    if (list) list.push(...doors);
+    else this.doors.set(station, doors);
+  }
+
   /**
    * Runs each stop in order: riders due off step off one by one, then the
    * doors open for the people waiting, then the train may leave.
@@ -342,42 +350,55 @@ export class Fleet {
     for (const p of this.placed) {
       const id = p.train.tripId;
       const dwell = this.dwells.get(id);
-      if (!dwell || dwell.phase === 'done' || dwell.shapeId !== p.placed.shape.id) continue;
+      if (dwell?.shapeId !== p.placed.shape.id) continue;
+      if (dwell.phase === 'done') {
+        // Free to go, but while it still stands at the platform its doors
+        // stay open: nobody watches a train wait there with them shut.
+        if (Math.abs(p.d - dwell.d) < 1 && p.speed < 0.5) this.openDoors(dwell.station, p);
+        continue;
+      }
       const ahead = stationsFrom(p.placed.shape, dwell.d);
       if (dwell.phase === 'arriving') {
         if (!p.stopped) continue;
         dwell.phase = 'alighting';
-        dwell.toAlight = people.dueOff(id, dwell.station, ahead).length;
         dwell.phaseTime = ALIGHT_EVERY_SECONDS;
       }
       dwell.phaseTime += dt;
       dwell.held += dt;
       const doors = this.carDoors(p, this.lineMeters);
       if (dwell.phase === 'alighting') {
-        if (dwell.toAlight > 0 && dwell.phaseTime >= ALIGHT_EVERY_SECONDS && !people.full) {
-          // One at a time through each car's door.
-          const due = people.dueOff(id, dwell.station, ahead);
-          const rider = due.find((r) => !people.carBusy(id, r.car));
-          const door = rider && doors[rider.car];
-          if (rider && door) {
+        const due = people.dueOff(id, dwell.station, ahead);
+        if (due.length && dwell.phaseTime >= ALIGHT_EVERY_SECONDS && !people.full) {
+          // A few side by side through each car's door, as many as it takes.
+          for (const rider of due) {
+            const door = doors[rider.car];
+            if (!door || people.carBusy(id, rider.car)) continue;
             // With no clear platform beside the car, they ride on a stop.
             if (!people.stepOff(door, rider, dwell.station)) people.rideOn(rider);
-            dwell.toAlight--;
             dwell.phaseTime = 0;
           }
         }
-        if (dwell.toAlight <= 0 || people.full) {
+        // Once all are off, or the stop has run long, the doors open for
+        // those waiting: anyone still aboard rides on a stop.
+        const long = dwell.held >= MAX_HOLD_SECONDS / 2;
+        if (!due.length || people.full || long) {
+          if (long) for (const rider of due) people.rideOn(rider);
           dwell.phase = 'boarding';
           dwell.phaseTime = 0;
         }
       } else {
-        const list = this.doors.get(dwell.station);
-        if (list) list.push(...doors);
-        else this.doors.set(dwell.station, doors);
+        this.openDoors(dwell.station, p, doors);
         const settled = dwell.phaseTime >= BOARD_SECONDS && !people.boarding(id);
         if (settled) dwell.phase = 'done';
       }
-      if (dwell.held >= MAX_HOLD_SECONDS) dwell.phase = 'done';
+      // Those waiting always get their few seconds to board before it goes.
+      if (
+        dwell.phase === 'boarding' &&
+        dwell.held >= MAX_HOLD_SECONDS &&
+        dwell.phaseTime >= BOARD_SECONDS
+      ) {
+        dwell.phase = 'done';
+      }
     }
   }
 
@@ -724,7 +745,13 @@ function comingTo(
     const next = shape.stops.findIndex(([, sd]) => sd >= p.d - 1);
     if (next < 0) continue;
     for (const [station, sd] of shape.stops.slice(next, next + STOPS_AHEAD)) {
-      const here = dwell?.station === station && dwell.phase !== 'done';
+      // Due now only once it stands at the platform: pulling in, it is
+      // still on its way, however late the MTA says it is.
+      const here =
+        dwell?.station === station &&
+        dwell.phase !== 'arriving' &&
+        Math.abs(p.d - dwell.d) < 1 &&
+        p.speed < 0.5;
       const at = times.get(station);
       // Never sooner than the drawn train can get there: a late train the
       // MTA says is due now is still on its way.
