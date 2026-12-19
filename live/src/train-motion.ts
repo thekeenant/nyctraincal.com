@@ -285,3 +285,14 @@ export function carChain(p: PlacedTrain, lineMeters: number): CarLink[] {
   });
   return links;
 }
+
+/**
+ * Where the front of a train `length` long stands when it stops at the
+ * station `station` meters along `shape`: half the train past the
+ * station, so the train is centered on the platform, but never so the
+ * train runs off either end of its track.
+ */
+export function frontAt(shape: Shape, station: number, length: number): number {
+  const first = Math.min(length, shape.length);
+  return Math.max(first, Math.min(shape.length, station + length / 2));
+}
