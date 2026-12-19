@@ -22,3 +22,8 @@ node_modules/
 
 # The live map, built from live/ by `npm run build`
 web/build/
+
+# The live map's phone tests: screenshots and Playwright's run output
+live/e2e/screenshots/
+live/e2e/results/
+live/playwright-report/

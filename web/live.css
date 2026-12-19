@@ -16,12 +16,24 @@
 .live-card {
   position: absolute; z-index: 3; top: var(--space-4); left: var(--gutter);
   max-width: min(320px, calc(100% - 2 * var(--gutter)));
-  padding: var(--space-3) var(--space-4);
+  padding: 0 var(--space-4) var(--space-3);
   background: var(--surface); color: var(--text);
   border-radius: var(--radius); box-shadow: var(--shadow);
   pointer-events: none;
 }
 .live-card h1 { font-size: 22px; line-height: 1.15; letter-spacing: -0.02em; }
+/* The title bar folds the card; the whole bar is the button. */
+.live-card-toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  width: calc(100% + 2 * var(--space-4)); min-height: calc(var(--target) + var(--space-1));
+  margin: 0 calc(-1 * var(--space-4)); padding: 0 var(--space-4);
+  border: 0; border-radius: var(--radius); background: transparent; color: inherit;
+  font: inherit; text-align: left; cursor: pointer; pointer-events: auto;
+}
+.live-card-toggle .chev { margin: 0; }
+.live-card[data-state="open"] .live-card-toggle .chev { transform: rotate(180deg); }
+.live-card[data-state="closed"] { padding-bottom: 0; }
+.live-card[data-state="closed"] .live-card-body { display: none; }
 .live-card p { margin-top: 2px; font-size: 14px; color: var(--text-muted); }
 
 .live-card .bullet { --size: 22px; flex: none; }
@@ -125,6 +137,9 @@
 .live-detail-stops li:first-child { font-weight: 700; }
 .live-detail-stops li span { color: var(--text-muted); white-space: nowrap; }
 .live-detail-action[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+.live-detail-more { display: none; }
+.live-detail-more .chev { margin: 0; color: var(--text); }
+.live-detail.is-expanded .live-detail-more .chev { transform: rotate(180deg); }
 .live-detail-action {
   margin-top: var(--space-3); min-height: var(--target); padding: 0 var(--space-4);
   border: 1px solid var(--border-strong); border-radius: 999px;
@@ -133,13 +148,36 @@
 
 @media (max-width: 599px) {
   .live-card { right: var(--gutter); max-width: none; }
+  /* Folded, the card is just its title bar, as wide as the title. */
+  .live-card[data-state="closed"] { right: auto; }
+  .live-card[data-state="closed"] .live-card-toggle { width: auto; }
+  /* Before the script runs, a phone shows the card folded. */
+  .live-card:not([data-state]) .live-card-body { display: none; }
+}
+
+/* Up to where both cards fit side by side, the panels are strips along the
+   bottom, stopping short of the card so it never covers their buttons. */
+@media (max-width: 719px) {
   /* Side by side, one row tall, so the stop panel sits just above them. */
   .live-zoom { grid-auto-flow: column; }
   .live-stop {
+    --strip-bottom: calc(var(--space-4) + var(--target) + var(--space-3) + env(safe-area-inset-bottom));
     top: auto; left: var(--gutter); right: var(--gutter); width: auto;
-    bottom: calc(var(--space-4) + var(--target) + var(--space-3) + env(safe-area-inset-bottom));
-    max-height: 45vh;
+    bottom: var(--strip-bottom);
+    max-height: min(45vh, calc(100% - var(--card-bottom, 0px) - var(--space-3) - var(--strip-bottom)));
   }
+  /* The person or train strip: title and one status line until opened. */
+  .live-detail { padding-bottom: var(--space-3); }
+  .live-detail-more { display: grid; margin-right: 0; }
+  .live-detail h2 { flex: 1; min-width: 0; }
+  .live-detail:not(.is-expanded) :is(.live-detail-from, .live-detail-legs, .live-detail-action, .live-detail-stops li + li) {
+    display: none;
+  }
+  .live-detail:not(.is-expanded) :is(.live-detail-status, .live-detail-stops) { margin-top: 0; }
+  /* Folded, the title keeps to one line so the strip stays short. */
+  .live-detail:not(.is-expanded) h2 { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .live-detail:not(.is-expanded) h2 .bullet { vertical-align: middle; margin-right: var(--space-2); }
+  .live-detail:not(.is-expanded) .live-detail-stops li { border-bottom: 0; }
 }
 
 /* The name of the train or station under the pointer, or the one tapped. */

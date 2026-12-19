@@ -8,6 +8,8 @@ import { LineLayers, lookOf } from './layers';
 import { Ink } from './ink';
 import { Pencil } from './pencil';
 import { setUpThemeToggle } from './theme-toggle';
+import { setUpLiveCard } from './live-card';
+import { uncoveredMiddle } from './clear-middle';
 import { Crowd } from './people';
 import { DetailPanel } from './detail-panel';
 import { LinePicks } from './line-picks';
@@ -357,12 +359,14 @@ function frame(time: number): void {
       ctx.arc(view.x(follow.at[0]), view.y(follow.at[1]), radius * 2.6 + 3, 0, Math.PI * 2);
       ctx.stroke();
     }
-    // The camera keeps the person or train followed in the middle.
+    // The camera keeps the person or train followed in the middle of the
+    // map no card covers, not under a card.
     const target = follow?.at ?? (trainShown ? fleet.middleOf(trainShown, LINE_METERS) : null);
     if (followCamera && target) {
+      const [sx, sy] = uncoveredMiddle(canvas);
       const ease = Math.min(1, dt * 3);
-      view.cx += (target[0] - view.cx) * ease;
-      view.cy += (target[1] - view.cy) * ease;
+      view.cx += (target[0] - (sx - view.width / 2) / view.scale - view.cx) * ease;
+      view.cy += (target[1] - (sy - view.height / 2) / view.scale - view.cy) * ease;
       // Following never holds the line layer back: it redraws a moment
       // after each move, so it is never left stretched from another zoom.
       if (!viewMoved) {
@@ -899,6 +903,7 @@ function savePlace(): void {
 
 async function start(): Promise<void> {
   setUpThemeToggle();
+  setUpLiveCard();
   applyTheme();
   new ResizeObserver(resize).observe(canvas);
   new MutationObserver(applyTheme).observe(document.documentElement, {
