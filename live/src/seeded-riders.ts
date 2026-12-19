@@ -8,22 +8,24 @@ import { drawParty, type Member } from './parties';
 import type { Life, Rider, RiderStart } from './people';
 import type { Leg } from './trips';
 
-// Up to this many riders in a car of a train new to the map.
-const MAX_SEEDED_PER_CAR = 4;
+// Up to this many riders in a car of a train new to the map, until the
+// ridership data says how busy the hour is.
+export const MAX_SEEDED_PER_CAR = 4;
 
 // Riders already on a train coming into view: each got on a few stops
 // back and gets off a few stops on; their trip past that is worked out
-// when it is needed.
+// when it is needed. Each car has 1 to `mostPerCar` of them.
 export function seedRiders(
   tripId: string,
   cars: number,
   start: RiderStart,
+  mostPerCar: number,
   newLife: (ride: Leg, seed: number, member: Member | null) => Life,
 ): Rider[] {
   const riders: Rider[] = [];
   if (start.ahead.length === 0 || start.watched) return riders;
   for (let car = 0; car < cars; car++) {
-    const count = Math.floor(shareOfText(`${tripId}:${String(car)}`) * MAX_SEEDED_PER_CAR) + 1;
+    const count = Math.floor(shareOfText(`${tripId}:${String(car)}`) * mostPerCar) + 1;
     // The rest of a group whose first sat in the seat before, with the
     // ride they share.
     let group: { members: Member[]; ride: Leg } | null = null;

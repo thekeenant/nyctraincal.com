@@ -72,12 +72,16 @@ hours. Nothing is pushed.
    lines, which are drawn once per view. The walkers are made up; they keep
    off the lines and only get on and off trains that have stopped, and each
    car keeps count of the riders it carries.
-4. How many walkers a station and a train get can follow real ridership:
+4. How many walkers a station and a train get follows real ridership:
    `ridership.json` holds each map station's average entries per hour on a
    weekday, Saturday and Sunday, from the MTA's hourly counts for 2021 to
-   2025, plus a factor per month. `cargo run -p nyctraincal-server --bin
-   build-ridership` rebuilds it (its doc comment has the method), and
-   `live/src/ridership.ts` looks it up by New York time.
+   2025, a factor per month, and an estimate of riders per car.
+   `cargo run -p nyctraincal-server --bin build-ridership -- <gtfs folder>`
+   rebuilds it (its doc comment has the method), and
+   `live/src/ridership.ts` looks it up by New York time. The crowd sizes
+   each platform and fills each new train from it at the shared clock's
+   hour, and the station and train cards say the hour's numbers; until it
+   loads, the made-up counts stand in.
 
 ## Layers
 

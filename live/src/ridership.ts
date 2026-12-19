@@ -3,18 +3,17 @@
 // build-ridership binary, whose doc comment has the source and method).
 // Everything here is a pure lookup; the crowd decides what to draw from it.
 //
-// Turning these into dots (a suggestion; people.ts owns the numbers):
-// - A station's crowd target: round(MAX_CROWD * sqrt(busyness)). The square
-//   root keeps ordinary stops visible next to Midtown, which is a hundred
-//   times busier than a Rockaway stop. With MAX_CROWD 40, on a December
-//   weekday each of Times Sq's four stops holds about 20 dots at 8am, Church
-//   Av (F, G) about 8 at 1pm, Broad Channel none at 3am; the whole map about
-//   5,300 at 8am and 700 at 3am (today's 5 to 30 a stop is about 8,700).
-// - Arrivals a second: ARRIVALS_MAX * sqrt(busyness), with ARRIVALS_MAX
-//   about 1, so a crowd refills as fast as it boards at busy stops.
-// - Riders seeded per car: 1 up to round(1 + 9 * systemFactor), so cars run
-//   near empty overnight and fullest in the rush hours. (Real cars average
-//   roughly 27 riders at 8am and 2 at 3am.)
+// How people.ts turns these into dots (its constants own the numbers):
+// - A station's crowd target is round(40 * sqrt(busyness)). On a December
+//   weekday each of Times Sq's stops holds about 20 at 8am, Church Av (F, G)
+//   about 8 at 1pm, Broad Channel none at 3am; the whole map about 5,300 at
+//   8am and 700 at 3am, before the cap on people drawn at once.
+// - Arrivals a second are sqrt(busyness), so a crowd refills as fast as it
+//   boards at busy stops.
+// - Riders seeded per car are 1 up to round(1 + 7 * systemFactor), every
+//   one of a car's 8 seats at the busiest hour, so cars
+//   run near empty overnight and fullest in the rush hours. (Real cars
+//   average roughly 27 riders at 8am and 2 at 3am; see ridersPerCar.)
 
 /** web/ridership.json as build-ridership writes it. */
 export interface RawRidership {
@@ -29,6 +28,12 @@ export interface RawRidership {
   months: number[][];
   /** GTFS stop id to 72 level characters: weekday, Saturday, Sunday hours. */
   stations: Record<string, string>;
+  /** Stops that are one station complex; their counts add up to its count. */
+  shared: string[][];
+  /** Stops whose count is an estimated share (Staten Island Railway). */
+  estimated: string[];
+  /** Estimated riders in an average car: weekday, Saturday, Sunday by hour. */
+  ridersPerCar: number[][];
 }
 
 export type DayType = 'weekday' | 'saturday' | 'sunday';
@@ -76,19 +81,40 @@ export function newYorkTime(date: Date): NewYorkTime {
 
 const HALF_HOUR_MS = 30 * 60 * 1000;
 
+/** What a station card says: the average for one hour, its whole complex. */
+export interface StationHour {
+  /** Average people coming in during that hour, all its connected stops. */
+  entries: number;
+  day: DayType;
+  /** 0 to 23, New York time. */
+  hour: number;
+  /** Whether the count covers other stops it connects to, as one station. */
+  shared: boolean;
+}
+
 /** Five years of average entries per hour at every map station. */
 export class Ridership {
   private readonly peak: number;
   private readonly systemPeak: number;
   private readonly system: number[][];
   private readonly months: number[][];
+  private readonly ridersPerCarByHour: number[][];
   /** Entries per hour by station, day type and hour, decoded once. */
   private readonly stations: Map<string, Float64Array>;
+  /** Each stop that is one station with others, to all of them. */
+  private readonly sharedWith = new Map<string, string[]>();
+  private readonly estimated: Set<string>;
+  // The New York hours either side of the last moment asked about: a whole
+  // frame asks about the same moment for every station.
+  private lastMs = Number.NaN;
+  private lastBefore: NewYorkTime | null = null;
+  private lastAfter: NewYorkTime | null = null;
 
   constructor(raw: RawRidership) {
     this.peak = raw.peak;
     this.system = raw.system;
     this.months = raw.months;
+    this.ridersPerCarByHour = raw.ridersPerCar;
     this.systemPeak = Math.max(...raw.system.flat());
     this.stations = new Map();
     for (const [id, levels] of Object.entries(raw.stations)) {
@@ -98,6 +124,8 @@ export class Ridership {
       }
       this.stations.set(id, entries);
     }
+    for (const group of raw.shared) for (const id of group) this.sharedWith.set(id, group);
+    this.estimated = new Set(raw.estimated);
   }
 
   /**
@@ -114,8 +142,8 @@ export class Ridership {
   }
 
   /**
-   * `entriesPerHour` over the busiest station-hour in the data (a Times Sq
-   * stop in the weekday evening rush): 0 for empty, 1 for that peak.
+   * `entriesPerHour` over the busiest station-hour in the data (47-50 Sts
+   * in the weekday evening rush): 0 for empty, 1 for that peak.
    */
   busyness(station: string, date: Date): number | undefined {
     const entries = this.entriesPerHour(station, date);
@@ -132,12 +160,44 @@ export class Ridership {
     return Math.min(1, entries / this.systemPeak);
   }
 
+  /**
+   * Riders in an average subway car around `date`: an estimate, the
+   * system's entries in the hour riding about 25 minutes each, over the
+   * cars the schedule runs then.
+   */
+  ridersPerCar(date: Date): number {
+    return this.blend(
+      date,
+      (t) => this.ridersPerCarByHour[DAY_TYPES.indexOf(t.day)]?.[t.hour] ?? 0,
+    );
+  }
+
+  /**
+   * The five-year average for the New York hour `date` falls in, without
+   * blending or the month, so a card can say it plainly. Stops that are one
+   * station with others get the whole station's count. Undefined for a stop
+   * the data lacks or whose count is only an estimated share.
+   */
+  stationHour(station: string, date: Date): StationHour | undefined {
+    if (!this.stations.has(station) || this.estimated.has(station)) return undefined;
+    const { day, hour } = newYorkTime(date);
+    const i = DAY_TYPES.indexOf(day) * HOURS + hour;
+    const group = this.sharedWith.get(station) ?? [station];
+    let entries = 0;
+    for (const id of group) entries += this.stations.get(id)?.[i] ?? 0;
+    return { entries, day, hour, shared: group.length > 1 };
+  }
+
   /** The value at the hours either side of `date`, weighted by the minutes. */
   private blend(date: Date, at: (t: NewYorkTime) => number): number {
-    const before = newYorkTime(new Date(date.getTime() - HALF_HOUR_MS));
-    const after = newYorkTime(new Date(date.getTime() + HALF_HOUR_MS));
-    const w = before.minute / 60;
-    return (1 - w) * this.inMonth(before, at) + w * this.inMonth(after, at);
+    const ms = date.getTime();
+    if (ms !== this.lastMs || !this.lastBefore || !this.lastAfter) {
+      this.lastMs = ms;
+      this.lastBefore = newYorkTime(new Date(ms - HALF_HOUR_MS));
+      this.lastAfter = newYorkTime(new Date(ms + HALF_HOUR_MS));
+    }
+    const w = this.lastBefore.minute / 60;
+    return (1 - w) * this.inMonth(this.lastBefore, at) + w * this.inMonth(this.lastAfter, at);
   }
 
   private inMonth(t: NewYorkTime, at: (t: NewYorkTime) => number): number {
@@ -149,7 +209,12 @@ export class Ridership {
 export function parseRidership(raw: RawRidership): Ridership {
   const grid = (rows: number[][], width: number): boolean =>
     rows.length === DAY_TYPES.length && rows.every((row) => row.length === width);
-  if (!(raw.peak > 0) || !grid(raw.system, HOURS) || !grid(raw.months, 12)) {
+  if (
+    !(raw.peak > 0) ||
+    !grid(raw.system, HOURS) ||
+    !grid(raw.months, 12) ||
+    !grid(raw.ridersPerCar, HOURS)
+  ) {
     throw new Error('ridership.json has the wrong shape');
   }
   for (const [id, levels] of Object.entries(raw.stations)) {

@@ -19,7 +19,10 @@ function sample(): RawRidership {
     peak: 1000,
     system,
     months,
-    stations: { X: levels },
+    stations: { X: levels, Y: levels, Z: levels },
+    shared: [['X', 'Y']],
+    estimated: ['Z'],
+    ridersPerCar: flat(24, 2),
   };
 }
 
@@ -75,6 +78,22 @@ describe('Ridership', () => {
     expect(ridership.systemFactor(new Date('2026-06-05T12:30:00Z'))).toBeCloseTo(1);
     // 3:30am, a tenth of the rush.
     expect(ridership.systemFactor(new Date('2026-06-05T07:30:00Z'))).toBeCloseTo(0.1);
+  });
+
+  it('gives a card the hour as it is, for the whole station', () => {
+    // 8:59am on a December Friday is still the 8am hour, with no month factor.
+    expect(ridership.stationHour('X', new Date('2026-12-18T13:59:00Z'))).toEqual({
+      entries: 2000,
+      day: 'weekday',
+      hour: 8,
+      shared: true,
+    });
+    expect(ridership.stationHour('Z', new Date('2026-12-18T13:59:00Z'))).toBeUndefined();
+  });
+
+  it('estimates riders per car with the month factor', () => {
+    expect(ridership.ridersPerCar(new Date('2026-06-05T12:30:00Z'))).toBeCloseTo(2);
+    expect(ridership.ridersPerCar(new Date('2026-12-18T13:30:00Z'))).toBeCloseTo(1.8);
   });
 
   it('rejects a file of the wrong shape', () => {

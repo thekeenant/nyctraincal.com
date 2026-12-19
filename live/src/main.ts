@@ -22,6 +22,7 @@ import type { Life } from './people';
 import { placeHash, readPlace } from './place-link';
 import { StopPanel } from './stop-panel';
 import { StopSearch } from './stop-search';
+import { loadRidership } from './ridership';
 import { readTheme, type Theme } from './theme';
 import { Ropes } from './ropes';
 import { CAR_WIDTH_LINES, Fleet, RIDER_SIZE } from './trains';
@@ -915,6 +916,16 @@ async function start(): Promise<void> {
   ropes = new Ropes(trackShapes, LINE_METERS, groupOf);
   crowd = new Crowd(map, trackShapes, LINE_METERS, LINE_METERS * CAR_WIDTH_LINES);
   fleet.people = crowd;
+  // Real crowd sizes and the cards' ridership lines once the data loads;
+  // without it the made-up counts stay and the cards leave the lines out.
+  loadRidership().then(
+    (data) => {
+      if (crowd) crowd.ridership = data;
+      panel.ridership = data;
+      detail.ridership = data;
+    },
+    () => undefined,
+  );
   if (debug) Object.assign(window, { liveCrowd: crowd, liveTrackOffset: trackOffset });
   layers = new LineLayers(map, lineWidthAt);
   layers.faded = picks.faded;

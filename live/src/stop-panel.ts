@@ -1,14 +1,20 @@
 // The open stop's panel: its name and the trains due there, by line and the
-// way they go, counting down live. Picked lines come first.
+// way they go, counting down live. Picked lines come first. Under the name,
+// how many people come in there at this hour, once the ridership data loads.
 
 import { arrivalsAt, minutesText, type ArrivalGroup } from './arrivals';
 import type { SubwayMap } from './geometry';
+import type { Ridership } from './ridership';
+import { stationLine } from './ridership-text';
 import type { LiveTrain } from './trains-api';
 
 export class StopPanel {
   /** The open stop's id, if one is open. */
   stop: string | null = null;
+  /** Real average ridership, once it has loaded. */
+  ridership: Ridership | null = null;
   private shownKey = '';
+  private readonly ridershipLine: HTMLElement;
 
   /** `closed` runs when someone closes the panel. */
   constructor(
@@ -22,6 +28,9 @@ export class StopPanel {
       this.close();
       closed();
     });
+    const line = panel.querySelector('.live-stop-ridership');
+    if (!(line instanceof HTMLElement)) throw new Error('.live-stop-ridership is missing');
+    this.ridershipLine = line;
   }
 
   open(id: string): void {
@@ -50,12 +59,17 @@ export class StopPanel {
     const groups = arrivalsAt(map, trains, this.stop, now).sort(
       (a, b) => Number(first(b.route)) - Number(first(a.route)),
     );
+    const hour = this.ridership?.stationHour(this.stop, new Date(now * 1000));
+    const ridden = hour ? stationLine(hour) : '';
     const key =
       stationName +
+      ridden +
       JSON.stringify(groups.map((g) => [g.route, g.to, g.inSeconds.map(minutesText)]));
     if (key === this.shownKey) return;
     this.shownKey = key;
     this.name.textContent = stationName;
+    this.ridershipLine.textContent = ridden;
+    this.ridershipLine.hidden = !ridden;
     if (!groups.length) {
       const empty = document.createElement('li');
       empty.className = 'live-arrival-empty';
