@@ -37,9 +37,18 @@ export interface Mover {
   line: string;
   /** How far it swings further right on curves at a point, if it does. */
   swing?: (along: number) => number;
+  /**
+   * Which train it is and everything but `d` its body's shape depends on:
+   * a train with the same key and front as when last laid down keeps its
+   * body, so standing trains cost nothing to place again.
+   */
+  memo?: { id: string; key: string };
 }
 
-interface Body {
+/** Train bodies kept from frame to frame, by train. */
+export type BodyMemo = Map<string, { key: string; d: number; body: Body }>;
+
+export interface Body {
   line: string;
   xs: number[];
   ys: number[];
@@ -65,21 +74,27 @@ export class Spacing {
   constructor(
     private readonly reach: number,
     private readonly overlap: number,
+    private readonly memo: BodyMemo = new Map(),
   ) {}
 
   /** Puts a train's body where it is now. */
   place(m: Mover): void {
     this.remove(m);
-    const xs: number[] = [];
-    const ys: number[] = [];
-    const back = Math.max(0, m.d - m.length * TAIL_SLACK - BODY_STEP_METERS);
-    for (let along = m.d; ; along -= BODY_STEP_METERS) {
-      const at = Math.max(back, along);
-      const [x, y] = trackPoint(m, at);
-      xs.push(x);
-      ys.push(y);
-      if (at <= back) break;
+    const body = this.bodyOf(m);
+    for (const key of body.cells) {
+      let set = this.grid.get(key);
+      if (!set) this.grid.set(key, (set = new Set()));
+      set.add(m);
     }
+    this.bodies.set(m, body);
+  }
+
+  // A train's body where it is: kept from last frame if it has not moved.
+  private bodyOf(m: Mover): Body {
+    const { memo } = m;
+    const kept = memo ? this.memo.get(memo.id) : undefined;
+    if (memo && kept?.key === memo.key && kept.d === m.d) return kept.body;
+    const { xs, ys } = trace(m);
     const cells = new Set<number>();
     const pad = this.reach + GAP_METERS;
     for (let i = 0; i < xs.length; i++) {
@@ -89,12 +104,7 @@ export class Spacing {
         for (const cy of [cellOf(y - pad), cellOf(y + pad)]) cells.add(cellKey(cx, cy));
       }
     }
-    for (const key of cells) {
-      let set = this.grid.get(key);
-      if (!set) this.grid.set(key, (set = new Set()));
-      set.add(m);
-    }
-    this.bodies.set(m, {
+    const body: Body = {
       line: m.line,
       xs,
       ys,
@@ -103,7 +113,9 @@ export class Spacing {
       minY: Math.min(...ys) - this.reach,
       maxX: Math.max(...xs) + this.reach,
       maxY: Math.max(...ys) + this.reach,
-    });
+    };
+    if (memo) this.memo.set(memo.id, { key: memo.key, d: m.d, body });
+    return body;
   }
 
   /** Takes a train off: it left the map. */
@@ -205,6 +217,21 @@ export class Spacing {
       yield body;
     }
   }
+}
+
+// The points down the middle of a train's body, front to back.
+function trace(m: Mover): { xs: number[]; ys: number[] } {
+  const xs: number[] = [];
+  const ys: number[] = [];
+  const back = Math.max(0, m.d - m.length * TAIL_SLACK - BODY_STEP_METERS);
+  for (let along = m.d; ; along -= BODY_STEP_METERS) {
+    const at = Math.max(back, along);
+    const [x, y] = trackPoint(m, at);
+    xs.push(x);
+    ys.push(y);
+    if (at <= back) break;
+  }
+  return { xs, ys };
 }
 
 function trackPoint(m: Mover, along: number): [number, number] {

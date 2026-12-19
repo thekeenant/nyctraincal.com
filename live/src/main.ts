@@ -244,6 +244,7 @@ function requestFrame(): void {
 
 function frame(time: number): void {
   frameRequested = false;
+  const started = performance.now();
   const interacting = pointers.size > 0 || time - lastInput < 250;
   const dt = Math.min(0.5, (time - lastTime) / 1000);
   lastTime = time;
@@ -287,6 +288,10 @@ function frame(time: number): void {
       view.worldY(view.height) + 200,
     ];
     fleet.inView = (x, y) => x >= v0 && x <= v1 && y >= w0 && y <= w1;
+    // Trains this far out of sight, a screen or 2 km, may move less often.
+    const reach = Math.max(2000, view.worldX(view.width) - view.worldX(0));
+    const [f0, g0, f1, g1] = [v0 - reach, w0 - reach, v1 + reach, w1 + reach];
+    fleet.watched = (x, y) => x >= f0 && x <= f1 && y >= g0 && y <= g1;
     fleet.update(map, trains, now, dt, LINE_METERS);
     // Hidden walkers stay where they are, to be there again on zooming in.
     fleet.dwell(dt);
@@ -428,7 +433,12 @@ function frame(time: number): void {
   // With reduced motion, draw only while something is changing.
   const busy = interacting || viewMoved || Boolean(layers?.busy);
   if (!reducedMotion.matches || busy) requestFrame();
+  // How long each frame's own work takes, for measuring with ?debug.
+  if (debug) frameTimes.push(performance.now() - started);
 }
+
+const frameTimes: number[] = [];
+if (debug) Object.assign(window, { liveFrameTimes: frameTimes });
 
 // ---- Input ---------------------------------------------------------------
 

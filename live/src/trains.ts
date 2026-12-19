@@ -26,7 +26,7 @@ import {
   swingOf,
   type PlacedTrain,
 } from './train-motion';
-import { Spacing, type Mover } from './train-spacing';
+import { Spacing, type BodyMemo, type Mover } from './train-spacing';
 import type { LiveTrain } from './trains-api';
 import type { View } from './view';
 
@@ -111,6 +111,9 @@ export interface Stroke {
   roped: boolean;
 }
 
+// Trains far out of sight move once in this many frames.
+const FAR_EVERY = 4;
+
 export class Fleet {
   placed: PlacedTrain[] = [];
   /** Station id to the cars of trains standing there with doors open. */
@@ -129,8 +132,18 @@ export class Fleet {
       appear: number;
       est: number;
       estSpeed: number;
+      /** Seconds it has not moved for, far from the view, to make up. */
+      owed: number;
     }
   >();
+  /**
+   * Where trains move every frame. Trains well outside it, out of sight,
+   * move every few frames by the time they missed, so a zoomed-in view
+   * runs only the trains it can see at full rate.
+   */
+  watched: (x: number, y: number) => boolean = () => true;
+  // Frames run, to share the far trains' turns among frames.
+  private frames = 0;
   /** The people riding and waiting, when there are any. */
   people: Riders | null = null;
   /** Whether people are shown: only then do trains stop at platforms. */
@@ -144,6 +157,11 @@ export class Fleet {
   inView: (x: number, y: number) => boolean = () => false;
   // Seconds since the first trains came, when the first view fills in.
   private age = 0;
+  // Each train's body as last laid down, kept while it stands still.
+  private readonly bodies: BodyMemo = new Map();
+  // Each train's cars this frame, worked out once: a train placed anew
+  // each frame is a new key.
+  private carsAt = new WeakMap<PlacedTrain, { lineMeters: number; doors: CarDoor[] }>();
   private comingAt = new Map<string, Coming[]>();
   // Trips that came to the end of their run: gone from the map for good,
   // even while the MTA still lists them there.
@@ -156,8 +174,13 @@ export class Fleet {
    */
   update(map: SubwayMap, trains: LiveTrain[], now: number, dt: number, lineMeters: number): void {
     if (trains.length) this.age += dt;
+    this.frames++;
     const all: PlacedTrain[] = [];
-    const moving = new Map<string, { est: number; estSpeed: number; fresh: boolean }>();
+    const moving = new Map<
+      string,
+      { est: number; estSpeed: number; fresh: boolean; dt: number; resting: boolean }
+    >();
+    const before = new Map(this.placed.map((p) => [p.train.tripId, p]));
     // The MTA's feeds sometimes list a trip twice, at different stops; one
     // train is drawn once, from its first listing.
     const listed = new Set<string>();
@@ -165,6 +188,26 @@ export class Fleet {
       if (listed.has(train.tripId)) continue;
       listed.add(train.tripId);
       if (this.finished.has(train.tripId)) continue;
+      const last = this.shown.get(train.tripId);
+      const owed = (last?.owed ?? 0) + dt;
+      // Far out of sight, a train sits out all but one frame in a few, then
+      // makes up the time: everything else holds as it was, every move
+      // still checked against every train.
+      const prev = before.get(train.tripId);
+      if (prev && last && !this.myTurn(train.tripId)) {
+        const head = pointAt(prev.placed.shape, prev.d);
+        if (!this.watched(head.x, head.y)) {
+          all.push(prev);
+          moving.set(train.tripId, {
+            est: last.est,
+            estSpeed: last.estSpeed,
+            fresh: false,
+            dt: owed,
+            resting: true,
+          });
+          continue;
+        }
+      }
       const placed = placeTrain(map, train, now);
       if (!placed) continue;
       // Trips still waiting at their first stop to start later are not out
@@ -178,7 +221,6 @@ export class Fleet {
       // the whole train is beside the platform, and never off either end
       // of its track.
       placed.d = frontAt(placed.shape, placed.d, length);
-      const last = this.shown.get(train.tripId);
       // The same train as last frame, near where it was: it moves on from
       // there. Anything else (new, rerouted, or the estimate far off after a
       // sleeping tab) starts where the estimate is.
@@ -187,9 +229,9 @@ export class Fleet {
       // How fast the estimate itself is moving, smoothed: the MTA's times
       // move it in steps.
       const estSpeed =
-        same && dt > 0
+        same && owed > 0
           ? last.estSpeed +
-            (Math.max(0, (est - last.est) / dt) - last.estSpeed) * Math.min(1, dt * EST_EASE)
+            (Math.max(0, (est - last.est) / owed) - last.estSpeed) * Math.min(1, owed * EST_EASE)
           : 0;
       all.push({
         train,
@@ -203,7 +245,7 @@ export class Fleet {
         swing: same ? last.swing : 0,
         appear: same ? last.appear : 0,
       });
-      moving.set(train.tripId, { est, estSpeed, fresh: !same });
+      moving.set(train.tripId, { est, estSpeed, fresh: !same, dt: owed, resting: false });
     }
     // How far each train may go this frame: not into the train ahead on its
     // track, whatever the line, nor past a platform where people are still
@@ -249,7 +291,7 @@ export class Fleet {
     // move: trains already out are laid down first, then each moves in turn
     // against where the others are.
     const carWidth = lineMeters * CAR_WIDTH_LINES;
-    const spacing = new Spacing(carWidth * SPACING_REACH, carWidth * SPACING_OVERLAP);
+    const spacing = new Spacing(carWidth * SPACING_REACH, carWidth * SPACING_OVERLAP, this.bodies);
     const movers = new Map<PlacedTrain, Mover>();
     for (const p of all) {
       const mover = {
@@ -259,6 +301,7 @@ export class Fleet {
         side: sideOf(p, lineMeters),
         line: lineOf(p.train.route),
         swing: swingOf(p),
+        memo: { id: p.train.tripId, key: bodyKey(p, lineMeters) },
       };
       movers.set(p, mover);
       if (!moving.get(p.train.tripId)?.fresh) spacing.place(mover);
@@ -266,7 +309,8 @@ export class Fleet {
     for (const p of all) {
       const m = moving.get(p.train.tripId);
       const mover = movers.get(p);
-      if (!m || !mover) continue;
+      // A train sitting this frame out stays where it was laid down.
+      if (!m || !mover || m.resting) continue;
       // No train runs off the end of its track.
       const limit = Math.min(limits.get(p) ?? Infinity, p.placed.shape.length);
       if (m.fresh) {
@@ -285,13 +329,13 @@ export class Fleet {
       const from = p.d;
       const stopping = (p.speed * p.speed) / (2 * BRAKE) + SPACING_LOOK_METERS;
       const room = spacing.room(mover, from, from + stopping, SPACING_LOOK_STEP_METERS);
-      drive(p, m.est, m.estSpeed, Math.min(limit, room), dt);
+      drive(p, m.est, m.estSpeed, Math.min(limit, room), m.dt);
       // ...and never moves into it, even if something came into its way
       // this frame.
       const allowed = spacing.room(mover, from, p.d);
       if (allowed < p.d) {
         p.d = allowed;
-        p.speed = dt > 0 ? (allowed - from) / dt : 0;
+        p.speed = m.dt > 0 ? (allowed - from) / m.dt : 0;
       }
       mover.d = p.d;
       spacing.place(mover);
@@ -321,6 +365,7 @@ export class Fleet {
         appear: p.appear,
         est: m?.est ?? p.d,
         estSpeed: m?.estSpeed ?? 0,
+        owed: m?.resting ? m.dt : 0,
       });
       const dwell = this.dwells.get(p.train.tripId);
       p.stopped =
@@ -332,9 +377,16 @@ export class Fleet {
     }
     this.lineMeters = lineMeters;
     for (const id of this.dwells.keys()) if (!this.shown.has(id)) this.dwells.delete(id);
+    for (const id of this.bodies.keys()) if (!this.shown.has(id)) this.bodies.delete(id);
     this.people?.forget(new Set(this.shown.keys()));
     this.placed = all;
     this.comingAt = this.walking ? comingTo(all, this.dwells, now) : new Map<string, Coming[]>();
+  }
+
+  // Whether a train far out of sight moves this frame: each takes one
+  // frame in FAR_EVERY, spread by its trip.
+  private myTurn(tripId: string): boolean {
+    return seedOf(tripId) % FAR_EVERY === this.frames % FAR_EVERY;
   }
 
   // Lets people on through a standing train's doors at a station.
@@ -363,7 +415,11 @@ export class Fleet {
       if (dwell.phase === 'done') {
         // Free to go, but while it still stands at the platform its doors
         // stay open: nobody watches a train wait there with them shut.
-        if (Math.abs(p.d - dwell.d) < 1 && p.speed < 0.5) this.openDoors(dwell.station, p);
+        // Only where people are shown: anywhere else nobody would board.
+        if (Math.abs(p.d - dwell.d) < 1 && p.speed < 0.5) {
+          const head = pointAt(p.placed.shape, p.d);
+          if (this.near(head.x, head.y)) this.openDoors(dwell.station, p);
+        }
         continue;
       }
       const ahead = stationsFrom(p.placed.shape, p.length, dwell.d);
@@ -671,8 +727,19 @@ export class Fleet {
   // The cars of a stopped train, for walkers: middles and seats in meters on
   // the train's side of the line, and the way out to that side.
   private carDoors(p: PlacedTrain, lineMeters: number): CarDoor[] {
-    const { cars, carMeters, train } = p;
     const taken = this.ridersOf(p);
+    // Where the cars are holds for the frame; who sits in them may not.
+    let cars = this.carsAt.get(p);
+    if (cars?.lineMeters !== lineMeters) {
+      cars = { lineMeters, doors: this.placeCars(p, lineMeters) };
+      this.carsAt.set(p, cars);
+    }
+    return cars.doors.map((door) => ({ ...door, used: taken[door.car] ?? 0 }));
+  }
+
+  // Each car's middle, heading and seats, for a train where it is now.
+  private placeCars(p: PlacedTrain, lineMeters: number): CarDoor[] {
+    const { cars, carMeters, train } = p;
     const doors: CarDoor[] = [];
     const chain = carChain(p, lineMeters);
     for (let c = 0; c < cars; c++) {
@@ -697,7 +764,7 @@ export class Fleet {
         hy: q.dy,
         half: width / 2,
         seats,
-        used: taken[c] ?? 0,
+        used: 0,
       });
     }
     return doors;
@@ -823,3 +890,10 @@ function comingTo(
 
 export { CAR_WIDTH_LINES, type PlacedTrain } from './train-motion';
 export { drive, sideOf, swingOf } from './train-motion';
+
+// Everything but where its front is that a train's body depends on: its
+// track, length, side and swing, the swing only once it shows.
+function bodyKey(p: PlacedTrain, lineMeters: number): string {
+  const swing = p.swing < 0.5 ? 0 : p.swing;
+  return `${p.placed.shape.id}|${String(p.length)}|${String(lineMeters)}|${String(p.d - p.length / 2)}|${String(swing)}`;
+}
