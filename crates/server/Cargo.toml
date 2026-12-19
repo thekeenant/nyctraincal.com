@@ -50,9 +50,9 @@ reqwest = "0.13"
 csv = "1"
 # Embeds web/ into the binary, with content types guessed from extensions.
 rust-embed = { version = "8", features = ["mime-guess"] }
-# Derives the subway-map.json shape in build-subway-map.
+# Derives the subway-map.json shape in build-subway-map and the usage file.
 serde.workspace = true
-# Writes subway-map.json and the trains.json response.
+# Writes subway-map.json, the trains.json response and the usage file.
 serde_json.workspace = true
 # Async runtime, TCP listener, signals for graceful shutdown, a cleanup timer.
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
@@ -68,8 +68,6 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 [dev-dependencies]
 # Matchers that report every failed expectation in one run.
 googletest = "0.14"
-# Parses alerts.json responses in handler tests.
-serde_json.workspace = true
 # `oneshot` to call the router without a socket.
 tower = { version = "0.5", features = ["util"] }
 

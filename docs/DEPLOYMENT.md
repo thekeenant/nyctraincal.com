@@ -12,7 +12,8 @@ ready but not deployed. Run one of them for a domain, not both.
 - Production: https://nyctraincal.com, the Docker image on the owner's VPS
   behind Caddy, which terminates TLS.
 
-No staging. The service holds no data, so a bad deploy is fixed by rolling
+No staging. The only data the service keeps is the usage counts behind
+`/statsz` (a JSON file on a volume), so a bad deploy is fixed by rolling
 back (below).
 
 ## Secrets
@@ -55,7 +56,13 @@ services:
       # default (loopback and private ranges) fits Caddy on the same Docker
       # network. Use "none" if the container is published directly.
       # TRUSTED_PROXIES: "172.16.0.0/12"
+      # The image already sets USAGE_FILE=/data/usage.json.
+    volumes:
+      - nyctraincal-data:/data   # usage counts for /statsz
     networks: [web]
+
+volumes:
+  nyctraincal-data:
 
 networks:
   web:
@@ -158,6 +165,8 @@ Nothing else is versioned: the site ships inside the image or the Worker.
 ## Monitoring
 
 - `GET /healthz` for an uptime probe.
+- `GET /statsz` for usage: calendar devices and fetches per line and day,
+  saved to `USAGE_FILE` every minute and on shutdown. The server only.
 - Server logs go to stdout (`docker compose logs nyctraincal`); set
   `RUST_LOG` to change the level. Worker logs: `npx wrangler tail`.
 - Problems are filed as GitHub issues.

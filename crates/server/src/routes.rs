@@ -1,10 +1,11 @@
 //! HTTP handlers and the router.
 
+use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 
 use axum::Json;
 use axum::Router;
-use axum::extract::{Path, State};
+use axum::extract::{ConnectInfo, Path, State};
 use axum::http::header::{
     CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, REFERRER_POLICY, USER_AGENT,
     X_CONTENT_TYPE_OPTIONS,
@@ -23,9 +24,11 @@ use tower_governor::governor::{GovernorConfig, GovernorConfigBuilder};
 use tracing::{error, info};
 
 use crate::assets::{self, Asset};
-use crate::client_ip::{ClientIpKeyExtractor, TrustedProxies};
+use crate::client_ip::{self, ClientIpKeyExtractor, TrustedProxies};
 use crate::config::GtagId;
 use crate::mta::{CachedFeed, FeedSource};
+use crate::statsz;
+use crate::usage::{Client, Usage};
 
 /// Feeds change slowly and the server caches them for 30 seconds anyway.
 const FEED_CACHE_CONTROL: &str = "public, max-age=60";
@@ -54,6 +57,9 @@ pub(crate) fn rate_limit(trusted_proxies: TrustedProxies) -> Option<RateLimit> {
 pub(crate) struct AppState<S> {
     feed: Arc<CachedFeed<S>>,
     analytics_js: Arc<str>,
+    usage: Arc<Usage>,
+    /// For the client IP behind each counted device (see `usage`).
+    trusted_proxies: Arc<TrustedProxies>,
 }
 
 // A derive would require `S: Clone`; only the Arcs are cloned.
@@ -62,15 +68,24 @@ impl<S> Clone for AppState<S> {
         Self {
             feed: Arc::clone(&self.feed),
             analytics_js: Arc::clone(&self.analytics_js),
+            usage: Arc::clone(&self.usage),
+            trusted_proxies: Arc::clone(&self.trusted_proxies),
         }
     }
 }
 
 impl<S: FeedSource> AppState<S> {
-    pub(crate) fn new(source: S, gtag_id: Option<&GtagId>) -> Self {
+    pub(crate) fn new(
+        source: S,
+        gtag_id: Option<&GtagId>,
+        usage: Arc<Usage>,
+        trusted_proxies: TrustedProxies,
+    ) -> Self {
         Self {
             feed: Arc::new(CachedFeed::new(source)),
             analytics_js: gtag_id.map(analytics_js).unwrap_or_default().into(),
+            usage,
+            trusted_proxies: Arc::new(trusted_proxies),
         }
     }
 }
@@ -107,6 +122,7 @@ pub(crate) fn router<S: FeedSource>(state: AppState<S>, rate_limit: Arc<RateLimi
     Router::new()
         .route("/analytics.js", get(analytics::<S>))
         .route("/healthz", get(healthz))
+        .route("/statsz", get(statsz_page::<S>))
         .route("/trains/{line}", get(train_page))
         .route("/live", get(live_page))
         .route("/sitemap.xml", get(sitemap))
@@ -174,11 +190,13 @@ fn user_agent(headers: &HeaderMap) -> String {
     }
 }
 
-/// Loads the feed and writes the one log line per feed request.
+/// Loads the feed, counts the request (see `usage`) and writes the one log
+/// line per feed request.
 async fn load_feed<S: FeedSource>(
     state: &AppState<S>,
     line: Line,
     route: FeedRoute,
+    peer: SocketAddr,
     headers: &HeaderMap,
 ) -> Result<Feed, ApiError> {
     let (bytes, cache) = state.feed.bytes(MTA_ALERTS_URL).await.map_err(|err| {
@@ -192,6 +210,15 @@ async fn load_feed<S: FeedSource>(
         user_agent = user_agent(headers),
         "feed request"
     );
+    let agent = user_agent(headers);
+    let client = match route {
+        FeedRoute::Ics => Client::of_calendar(&agent),
+        FeedRoute::AlertsJson => Client::Preview,
+    };
+    let ip: IpAddr = client_ip::client_ip(peer.ip(), headers, &state.trusted_proxies);
+    state
+        .usage
+        .record(Utc::now().date_naive(), line, client, ip, &agent);
     Feed::parse(&bytes, Utc::now()).map_err(|err| {
         error!(error = %err, "parsing the MTA feed failed");
         ApiError::Upstream
@@ -201,10 +228,11 @@ async fn load_feed<S: FeedSource>(
 async fn calendar<S: FeedSource>(
     State(state): State<AppState<S>>,
     Path(line): Path<String>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
     headers: HeaderMap,
 ) -> Result<Response, ApiError> {
     let line = parse_line(&line)?;
-    let feed = load_feed(&state, line, FeedRoute::Ics, &headers).await?;
+    let feed = load_feed(&state, line, FeedRoute::Ics, peer, &headers).await?;
     Ok((
         [
             (CONTENT_TYPE, "text/calendar; charset=utf-8"),
@@ -218,10 +246,11 @@ async fn calendar<S: FeedSource>(
 async fn alerts<S: FeedSource>(
     State(state): State<AppState<S>>,
     Path(line): Path<String>,
+    ConnectInfo(peer): ConnectInfo<SocketAddr>,
     headers: HeaderMap,
 ) -> Result<Response, ApiError> {
     let line = parse_line(&line)?;
-    let feed = load_feed(&state, line, FeedRoute::AlertsJson, &headers).await?;
+    let feed = load_feed(&state, line, FeedRoute::AlertsJson, peer, &headers).await?;
     let events: Vec<_> = feed
         .upcoming_for(line, Utc::now())
         .into_iter()
@@ -269,6 +298,18 @@ async fn analytics<S: FeedSource>(State(state): State<AppState<S>>) -> Response 
             (CACHE_CONTROL, ANALYTICS_CACHE_CONTROL),
         ],
         state.analytics_js.to_string(),
+    )
+        .into_response()
+}
+
+/// The usage counts. Not cached: they change with every fetch.
+async fn statsz_page<S: FeedSource>(State(state): State<AppState<S>>) -> Response {
+    (
+        [
+            (CONTENT_TYPE, "text/html; charset=utf-8"),
+            (CACHE_CONTROL, "no-store"),
+        ],
+        statsz::page(&state.usage, Utc::now().date_naive()),
     )
         .into_response()
 }
@@ -423,7 +464,11 @@ mod tests {
     fn app<S: FeedSource>(source: S, gtag_id: Option<&str>) -> Router {
         let gtag_id = gtag_id.map(|id| id.parse().unwrap());
         let rate_limit = Arc::new(rate_limit(TrustedProxies::default()).unwrap());
-        router(AppState::new(source, gtag_id.as_ref()), rate_limit)
+        let usage = Arc::new(Usage::default());
+        router(
+            AppState::new(source, gtag_id.as_ref(), usage, TrustedProxies::default()),
+            rate_limit,
+        )
     }
 
     struct Reply {
@@ -497,6 +542,30 @@ mod tests {
         expect_true!(lowercase.body == EXPECTED_A);
         let bare = get(app(FixtureFeed::default(), None), "/api/calendars/train/A").await;
         expect_true!(bare.body == EXPECTED_A);
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn statsz_counts_calendar_devices_behind_the_proxy() {
+        let app = app(FixtureFeed::default(), None);
+        for client in ["198.51.100.7", "198.51.100.7", "198.51.100.8"] {
+            get_from(
+                app.clone(),
+                "/api/calendars/train/E.ics",
+                CADDY_PEER,
+                Some(client),
+            )
+            .await;
+        }
+        let reply = get(app, "/statsz").await;
+        expect_that!(reply.status, eq(StatusCode::OK));
+        expect_that!(reply.cache_control, eq("no-store"));
+        expect_that!(
+            reply.body,
+            contains_substring(
+                "<tr><td>E</td><td>0</td><td></td><td>0</td><td>2</td><td>0</td></tr>"
+            )
+        );
     }
 
     #[gtest]
