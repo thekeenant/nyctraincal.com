@@ -6,7 +6,8 @@ use axum::Json;
 use axum::Router;
 use axum::extract::{Path, State};
 use axum::http::header::{
-    CACHE_CONTROL, CONTENT_TYPE, REFERRER_POLICY, USER_AGENT, X_CONTENT_TYPE_OPTIONS,
+    CACHE_CONTROL, CONTENT_TYPE, ETAG, IF_NONE_MATCH, REFERRER_POLICY, USER_AGENT,
+    X_CONTENT_TYPE_OPTIONS,
 };
 use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri};
 use axum::response::{IntoResponse, Response};
@@ -30,6 +31,10 @@ const FEED_CACHE_CONTROL: &str = "public, max-age=60";
 /// Train positions go stale fast; the page polls about this often.
 const TRAINS_CACHE_CONTROL: &str = "public, max-age=15";
 const ANALYTICS_CACHE_CONTROL: &str = "public, max-age=3600";
+/// The site's own files may be kept but must be checked with us before each
+/// use (a short 304 when unchanged), so a deploy shows at once. Without
+/// this, Cloudflare kept scripts and styles for four hours after a deploy.
+const ASSET_CACHE_CONTROL: &str = "public, no-cache";
 const MAX_ALERTS: usize = 100;
 const MAX_CONCURRENT_API_REQUESTS: usize = 50;
 
@@ -271,40 +276,60 @@ async fn healthz() -> &'static str {
 }
 
 /// The single-page app handles `/trains/{line}` itself; unknown lines 404 here.
-async fn train_page(Path(line): Path<String>) -> Response {
+async fn train_page(Path(line): Path<String>, request: HeaderMap) -> Response {
     if parse_line(&line).is_err() {
         return not_found();
     }
-    asset_response("index.html")
+    asset_response("index.html", &request)
 }
 
-async fn live_page() -> Response {
-    asset_response("live.html")
+async fn live_page(request: HeaderMap) -> Response {
+    asset_response("live.html", &request)
 }
 
-async fn static_file(uri: Uri) -> Response {
+async fn static_file(uri: Uri, request: HeaderMap) -> Response {
     let path = uri.path().trim_start_matches('/');
     if path.is_empty() || path.ends_with('/') {
-        asset_response(&format!("{path}index.html"))
+        asset_response(&format!("{path}index.html"), &request)
     } else {
-        asset_response(path)
+        asset_response(path, &request)
     }
 }
 
-fn asset_response(path: &str) -> Response {
+fn asset_response(path: &str, request: &HeaderMap) -> Response {
     match assets::get(path) {
-        Some(asset) => serve(asset),
+        Some(asset) => serve(asset, request),
         None => not_found(),
     }
 }
 
-fn serve(asset: Asset) -> Response {
+fn serve(asset: Asset, request: &HeaderMap) -> Response {
+    let Ok(etag) = HeaderValue::from_str(&asset.etag) else {
+        error!(etag = asset.etag, "invalid entity tag");
+        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    };
+    let cached = [
+        (CACHE_CONTROL, HeaderValue::from_static(ASSET_CACHE_CONTROL)),
+        (ETAG, etag),
+    ];
+    let unchanged = request
+        .get_all(IF_NONE_MATCH)
+        .iter()
+        .filter_map(|value| value.to_str().ok())
+        .flat_map(|value| value.split(','))
+        .any(|tag| {
+            let tag = tag.trim();
+            tag == "*" || tag.trim_start_matches("W/") == asset.etag
+        });
+    if unchanged {
+        return (StatusCode::NOT_MODIFIED, cached).into_response();
+    }
     let is_html = asset.is_html();
     let Ok(content_type) = HeaderValue::from_str(&asset.content_type) else {
         error!(content_type = asset.content_type, "invalid content type");
         return StatusCode::INTERNAL_SERVER_ERROR.into_response();
     };
-    let mut response = ([(CONTENT_TYPE, content_type)], asset.body).into_response();
+    let mut response = (cached, [(CONTENT_TYPE, content_type)], asset.body).into_response();
     let headers = response.headers_mut();
     headers.insert(X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
     if is_html {
@@ -547,6 +572,44 @@ mod tests {
             expect_that!(reply.status, eq(StatusCode::OK), "{path}");
             expect_that!(reply.content_type, eq("text/html; charset=utf-8"), "{path}");
         }
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn site_files_are_checked_before_each_use() {
+        for path in ["/", "/live", "/app.css", "/trains/A"] {
+            let reply = get(app(FixtureFeed::default(), None), path).await;
+            expect_that!(reply.cache_control, eq(ASSET_CACHE_CONTROL), "{path}");
+        }
+    }
+
+    #[gtest]
+    #[tokio::test]
+    async fn an_unchanged_site_file_is_not_sent_again() {
+        let send = |tag: Option<String>| {
+            let mut request = Request::get("/app.css");
+            if let Some(tag) = tag {
+                request = request.header(IF_NONE_MATCH, tag);
+            }
+            let mut request = request.body(Body::empty()).unwrap();
+            request
+                .extensions_mut()
+                .insert(ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 4000))));
+            app(FixtureFeed::default(), None).oneshot(request)
+        };
+        let first = send(None).await.unwrap();
+        let tag = first
+            .headers()
+            .get(ETAG)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_owned();
+        expect_that!(first.status(), eq(StatusCode::OK));
+        let again = send(Some(format!("W/{tag}"))).await.unwrap();
+        expect_that!(again.status(), eq(StatusCode::NOT_MODIFIED));
+        let other = send(Some("\"0000\"".to_owned())).await.unwrap();
+        expect_that!(other.status(), eq(StatusCode::OK));
     }
 
     #[gtest]

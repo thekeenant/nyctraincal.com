@@ -16,6 +16,8 @@ struct Web;
 pub(crate) struct Asset {
     pub(crate) body: Cow<'static, [u8]>,
     pub(crate) content_type: String,
+    /// A strong entity tag from the file's SHA-256, quoted for the header.
+    pub(crate) etag: String,
 }
 
 impl Asset {
@@ -24,11 +26,22 @@ impl Asset {
     }
 }
 
+const HEX: &[u8; 16] = b"0123456789abcdef";
+
 /// The file at `path` (relative to `web/`, no leading slash), if there is one.
 pub(crate) fn get(path: &str) -> Option<Asset> {
     let file = Web::get(path)?;
+    let hash: String =
+        file.metadata.sha256_hash()[..16]
+            .iter()
+            .fold(String::new(), |mut hex, byte| {
+                hex.push(char::from(HEX[usize::from(byte >> 4)]));
+                hex.push(char::from(HEX[usize::from(byte & 0xf)]));
+                hex
+            });
     Some(Asset {
         content_type: content_type(file.metadata.mimetype()),
+        etag: format!("\"{hash}\""),
         body: file.data,
     })
 }
@@ -57,6 +70,14 @@ mod tests {
         let index = get("index.html").expect("web/index.html exists");
         expect_that!(index.content_type, eq("text/html; charset=utf-8"));
         expect_true!(index.is_html());
+    }
+
+    #[gtest]
+    fn tags_each_file_by_its_content() {
+        let index = get("index.html").expect("web/index.html exists");
+        let live = get("live.html").expect("web/live.html exists");
+        expect_that!(index.etag.len(), eq(34));
+        expect_that!(index.etag, not(eq(&live.etag)));
     }
 
     #[gtest]

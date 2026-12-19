@@ -84,6 +84,10 @@ function crowd(): Crowd {
   return new Crowd(map, shapes, LINE_METERS, CAR_METERS);
 }
 
+// The clock the crowd runs on, a tenth of a second a step.
+let clock = 1_797_600_000;
+const tick = (): number => (clock += 0.1);
+
 describe('Crowd', () => {
   it('walls off both tracks and the gap between them', () => {
     const { platforms } = crowd();
@@ -97,7 +101,7 @@ describe('Crowd', () => {
   it('keeps 5 to 30 waiting on the platform their train pulls in beside', () => {
     const c = crowd();
     for (let i = 0; i < 600; i++) {
-      c.step(0.1, stations, trains());
+      c.step(0.1, stations, trains(), tick());
       for (const p of c.positions) expect(c.platforms.blocked(p.x, p.y)).toBe(false);
     }
     const waiting = c.positions.filter((p) => p.state === 'waiting');
@@ -111,7 +115,7 @@ describe('Crowd', () => {
 
   it('keeps every two waiting people apart', () => {
     const c = crowd();
-    for (let i = 0; i < 300; i++) c.step(0.1, stations, trains());
+    for (let i = 0; i < 300; i++) c.step(0.1, stations, trains(), tick());
     const people = c.positions.filter((p) => p.state === 'waiting');
     for (let i = 0; i < people.length; i++) {
       for (let j = i + 1; j < people.length; j++) {
@@ -125,11 +129,11 @@ describe('Crowd', () => {
 
   it('boards the same people into seats of their own, one dot each', () => {
     const c = crowd();
-    for (let i = 0; i < 100; i++) c.step(0.1, stations, trains());
+    for (let i = 0; i < 100; i++) c.step(0.1, stations, trains(), tick());
     const waitingIds = new Set(c.positions.filter((p) => p.state === 'waiting').map((p) => p.id));
     for (let i = 0; i < 2000 && c.ridersOf('t').length < 4; i++) {
       const used = c.ridersOf('t').reduce((a, r) => a | (1 << r.seat), 0);
-      c.step(0.1, stations, trains('S', used));
+      c.step(0.1, stations, trains('S', used), tick());
       // A seat is drawn taken only once its person sits in it: no dot shows
       // in the car before someone walks in.
       const drawn = c.seats('t', 1, () => ({
@@ -159,9 +163,9 @@ describe('Crowd', () => {
 
   it('lets a rider off at their stop as the same person, onto the platform', () => {
     const c = crowd();
-    for (let i = 0; i < 100; i++) c.step(0.1, stations, trains());
+    for (let i = 0; i < 100; i++) c.step(0.1, stations, trains(), tick());
     for (let i = 0; i < 2000 && c.ridersOf('t').length < 1; i++) {
-      c.step(0.1, stations, trains('S'));
+      c.step(0.1, stations, trains('S'), tick());
     }
     const [rider] = c.ridersOf('t');
     if (!rider) throw new Error('nobody boarded');
@@ -170,7 +174,7 @@ describe('Crowd', () => {
     expect(c.dueOff('t', stop, [stop])).toContain(rider);
     expect(c.stepOff(door(1500, 1 << rider.seat), rider, stop)).toBe(true);
     expect(c.ridersOf('t')).not.toContain(rider);
-    for (let i = 0; i < 40; i++) c.step(0.1, [], trains());
+    for (let i = 0; i < 40; i++) c.step(0.1, [], trains(), tick());
     const off = c.where(id);
     expect(off?.kind).toBe('walking');
     if (off?.kind === 'walking') expect(c.platforms.blocked(off.x, off.y)).toBe(false);

@@ -31,6 +31,13 @@
   font: inherit; text-align: left; cursor: pointer; pointer-events: auto;
 }
 .live-card-toggle .chev { margin: 0; }
+/* Says what a tap does, so the title bar reads as a control. */
+.live-card-fold {
+  display: inline-flex; align-items: center; gap: 2px;
+  font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--text-muted);
+}
+.live-card[data-state="open"] .when-closed,
+.live-card[data-state="closed"] .when-open { display: none; }
 .live-card[data-state="open"] .live-card-toggle .chev { transform: rotate(180deg); }
 .live-card[data-state="closed"] { padding-bottom: 0; }
 .live-card[data-state="closed"] .live-card-body { display: none; }

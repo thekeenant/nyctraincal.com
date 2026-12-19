@@ -15,6 +15,7 @@
 // - People keep room from each other, and grow in and shrink out, so no
 //   dot pops or lands on another.
 
+import { arrivalSeed, arrivalsBetween, seedFromText, seededRandom } from './crowd-clock';
 import { softenEdges, type Pencil } from './pencil';
 import { addBlob } from './draw';
 import type { Direction, Shape, SubwayMap } from './geometry';
@@ -33,6 +34,8 @@ const DUE_SOON_SECONDS = 240;
 const MAX_WAIT_SECONDS = 300;
 // How often a station short of its crowd gets another person, per second.
 const ARRIVALS_PER_STATION_SECOND = 0.5;
+// A station seen for the first time has those who came this long before.
+const CROWD_PAST_SECONDS = 300;
 // Walking pace in meters a second, sped up so it reads at a glance.
 const PACE = 6.4;
 // Waiting people shuffle about this far from their spot, this slowly.
@@ -191,6 +194,8 @@ export class Crowd implements Riders {
   private readonly bridges = new Map<string, Bridge>();
   private readonly aboard = new Map<string, Rider[]>();
   private readonly seen = new Set<string>();
+  // The clock at the last step, in seconds since the epoch.
+  private clock: number | null = null;
   private nextId = 1;
 
   constructor(
@@ -375,7 +380,7 @@ export class Crowd implements Riders {
    * Moves everyone `dt` seconds on. `stations` are on screen; `trains` say
    * which trains are coming where, and which stand with doors open.
    */
-  step(dt: number, stations: StationSpot[], trains: Trains): void {
+  step(dt: number, stations: StationSpot[], trains: Trains, now: number): void {
     // Bridges fade in while anyone needs one, and away after the last.
     for (const [key, b] of this.bridges) {
       b.shown = Math.max(0, Math.min(1, b.shown + (b.users > 0 ? dt : -dt) / BRIDGE_FADE_SECONDS));
@@ -383,7 +388,7 @@ export class Crowd implements Riders {
       const awaited = this.walkers.some((w) => w.state === 'crossing' && w.bridge === b);
       if (b.users <= 0 && b.shown <= 0 && !awaited) this.bridges.delete(key);
     }
-    this.spawn(dt, stations, trains);
+    this.spawn(now, stations, trains);
     this.walkers = this.walkers.filter((w) => this.move(w, dt, trains));
     this.makeRoom(dt);
   }
@@ -459,8 +464,8 @@ export class Crowd implements Riders {
 
   // ---- Inside ------------------------------------------------------------
 
-  private newLife(ride: Leg, trip: Trip | null): Life {
-    return { id: this.nextId++, seed: randomSeed(), ride, trip, leg: 0 };
+  private newLife(ride: Leg, trip: Trip | null, seed: number): Life {
+    return { id: this.nextId++, seed, ride, trip, leg: 0 };
   }
 
   // Riders already on a train coming into view: each got on a few stops
@@ -472,14 +477,17 @@ export class Crowd implements Riders {
     for (let car = 0; car < cars; car++) {
       const count = Math.floor(hashText(`${tripId}:${String(car)}`) * MAX_SEEDED_PER_CAR) + 1;
       for (let seat = 0; seat < count; seat++) {
-        const k = Math.min(start.ahead.length - 1, Math.floor(Math.random() * 6));
+        // The same riders for everyone: each from the trip, car and seat.
+        const random = seededRandom(seedFromText(`${tripId}:${String(car)}:${String(seat)}`));
+        const k = Math.min(start.ahead.length - 1, Math.floor(random() * 6));
         const ride: Leg = {
           route: start.route,
           direction: start.direction,
           board: start.boarded,
           alight: start.ahead[k] ?? '',
         };
-        riders.push({ life: this.newLife(ride, null), car, seat, stayed: null });
+        const life = this.newLife(ride, null, Math.floor(random() * 1e9));
+        riders.push({ life, car, seat, stayed: null });
       }
     }
     return riders;
@@ -489,7 +497,7 @@ export class Crowd implements Riders {
   // they get off.
   private knowTrip(life: Life): void {
     if (life.trip) return;
-    life.trip = this.router.planFrom(life.ride.board, life.ride, Math.random);
+    life.trip = this.router.planFrom(life.ride.board, life.ride, seededRandom(life.seed));
     life.leg = 0;
     life.ride = life.trip.legs[0] ?? life.ride;
   }
@@ -501,7 +509,12 @@ export class Crowd implements Riders {
     if (i >= 0) riders.splice(i, 1);
   }
 
-  private spawn(dt: number, stations: StationSpot[], trains: Trains): void {
+  // People come onto platforms at the moments the clock gives each station,
+  // the same for everyone; a station seen for the first time already has
+  // those who came in the last few minutes.
+  private spawn(now: number, stations: StationSpot[], trains: Trains): void {
+    const since = this.clock ?? now;
+    this.clock = now;
     const waiting = new Map<string, number>();
     for (const w of this.walkers) {
       if (w.state === 'arriving' || w.state === 'waiting') {
@@ -512,46 +525,54 @@ export class Crowd implements Riders {
       const coming = trains.coming(s.id).filter((c) => c.eta < DUE_SOON_SECONDS);
       if (!coming.length) continue;
       const target = Math.round(MIN_CROWD + (MAX_CROWD - MIN_CROWD) * hashText(`${s.id}crowd`));
-      const have = waiting.get(s.id) ?? 0;
+      let have = waiting.get(s.id) ?? 0;
       if (have >= target) continue;
-      // A station seen for the first time already has its crowd, growing in.
       const fresh = !this.seen.has(s.id);
       this.seen.add(s.id);
-      const count = fresh
-        ? target - have
-        : Math.random() < ARRIVALS_PER_STATION_SECOND * dt
-          ? 1
-          : 0;
-      for (let i = 0; i < count && !this.full; i++) this.arrive(s.id, coming, fresh);
+      // Newest first, for a fresh crowd, so it is those who came last.
+      const slots = fresh
+        ? arrivalsBetween(
+            s.id,
+            now - CROWD_PAST_SECONDS,
+            now,
+            ARRIVALS_PER_STATION_SECOND,
+          ).reverse()
+        : arrivalsBetween(s.id, since, now, ARRIVALS_PER_STATION_SECOND);
+      for (const slot of slots) {
+        if (have >= target || this.full) break;
+        if (this.arrive(s.id, coming, fresh, slot)) have++;
+      }
     }
   }
 
   // Someone comes onto a platform at `station` for a trip whose first train
-  // is one of those coming soon, and waits where it pulls in.
-  private arrive(station: string, coming: Coming[], fresh: boolean): void {
-    const trip = this.router.plan(station, Math.random, (leg) => coming.some((c) => fits(c, leg)));
+  // is one of those coming soon, and waits where it pulls in. All about
+  // them follows from the station and the moment they came.
+  private arrive(station: string, coming: Coming[], fresh: boolean, slot: number): boolean {
+    const random = seededRandom(arrivalSeed(station, slot));
+    const seed = Math.floor(random() * 1e9);
+    const trip = this.router.plan(station, random, (leg) => coming.some((c) => fits(c, leg)));
     const first = trip?.legs[0];
-    if (!trip || !first) return;
+    if (!trip || !first) return false;
     const choices = coming.filter((c) => fits(c, first));
-    const train = choices[Math.floor(Math.random() * Math.min(2, choices.length))];
-    if (!train) return;
-    const spot = this.platforms.spotFor(train.shape, train.d, Math.random);
-    if (!spot) return;
+    const train = choices[Math.floor(random() * Math.min(2, choices.length))];
+    if (!train) return false;
+    const spot = this.platforms.spotFor(train.shape, train.d, random);
+    if (!spot) return false;
     // Later arrivals walk in along the platform.
-    const from = fresh
-      ? spot
-      : this.platforms.alongFrom(spot, 30 + Math.random() * 40, Math.random);
-    if (!from) return;
+    const from = fresh ? spot : this.platforms.alongFrom(spot, 30 + random() * 40, random);
+    if (!from) return false;
     this.walkers.push({
-      life: this.newLife(first, trip),
+      life: this.newLife(first, trip, seed),
       walk: { x: from[0], y: from[1], path: [spot], size: 0 },
       state: fresh ? 'waiting' : 'arriving',
       station,
       tripId: train.tripId,
       home: spot,
-      rest: Math.random() * 3,
+      rest: random() * 3,
       waited: 0,
     });
+    return true;
   }
 
   // Moves one person; false once they are gone (into a seat, or away).
@@ -965,10 +986,6 @@ function firstFreeSeat(door: CarDoor): number {
 
 function easeOut(t: number): number {
   return 1 - (1 - t) * (1 - t);
-}
-
-function randomSeed(): number {
-  return Math.floor(Math.random() * 1e9);
 }
 
 // A number in 0..1 from text, the same every time.
