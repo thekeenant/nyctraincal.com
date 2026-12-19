@@ -6,7 +6,8 @@ import { trackKey, type Car } from './ropes';
 import { pointAt, placeTrain, type Placed, type Shape, type SubwayMap } from './geometry';
 import { FADED_ALPHA } from './line-picks';
 import type { CarDoor, Coming, Riders, RiderStart } from './people';
-import { softenEdges, type Pencil } from './pencil';
+import { softenEdges, type Pencil, type PencilPin } from './pencil';
+import { Spacing, type Mover } from './train-spacing';
 import type { LiveTrain } from './trains-api';
 import type { View } from './view';
 
@@ -98,6 +99,9 @@ export interface PlacedTrain {
   /** From 0 to 1 as a train placed afresh fades in. */
   appear: number;
 }
+
+// A rider in a car: where, their seed, and the car's pencil pin.
+type Rider = [number, number, number, PencilPin];
 
 /** Colors for one line: its marker stroke and its cars. */
 export interface TrainLook {
@@ -250,18 +254,53 @@ export class Fleet {
       limits.set(p, Math.min(limits.get(p) ?? Infinity, dwell.d));
       p.placed = { ...p.placed, stoppedAt: dwell.station };
     }
+    // No train's front ever moves into another train, checked on every
+    // move: trains already out are laid down first, then each moves in turn
+    // against where the others are.
+    const spacing = new Spacing(lineMeters * CAR_WIDTH_LINES * SPACING_REACH);
+    const movers = new Map<PlacedTrain, Mover>();
+    for (const p of all) {
+      const mover = {
+        shape: p.placed.shape,
+        d: p.d,
+        length: p.length,
+        side: sideOf(p, lineMeters),
+      };
+      movers.set(p, mover);
+      if (!moving.get(p.train.tripId)?.fresh) spacing.place(mover);
+    }
     for (const p of all) {
       const m = moving.get(p.train.tripId);
-      if (!m) continue;
+      const mover = movers.get(p);
+      if (!m || !mover) continue;
       // No train runs off the end of its track.
       const limit = Math.min(limits.get(p) ?? Infinity, p.placed.shape.length);
       if (m.fresh) {
-        // A train coming into view is put where it may be at once.
-        p.d = Math.min(p.d, limit);
+        // A train coming into view is put where it may be at once, back from
+        // there until its whole body is clear; with no room, it waits off
+        // the map.
+        let d = Math.min(p.d, limit);
+        while (d >= 0 && !spacing.clearAt(mover, d)) d -= FRESH_STEP_METERS;
+        p.d = d;
         p.appear = Math.min(1, p.appear + dt / APPEAR_SECONDS);
+        mover.d = d;
+        if (d >= 0) spacing.place(mover);
         continue;
       }
-      drive(p, m.est, m.estSpeed, limit, dt);
+      // Brakes in time for whatever is in its way...
+      const from = p.d;
+      const stopping = (p.speed * p.speed) / (2 * BRAKE) + SPACING_LOOK_METERS;
+      const room = spacing.room(mover, from, from + stopping, SPACING_LOOK_STEP_METERS);
+      drive(p, m.est, m.estSpeed, Math.min(limit, room), dt);
+      // ...and never moves into it, even if something came into its way
+      // this frame.
+      const allowed = spacing.room(mover, from, p.d);
+      if (allowed < p.d) {
+        p.d = allowed;
+        p.speed = dt > 0 ? (allowed - from) / dt : 0;
+      }
+      mover.d = p.d;
+      spacing.place(mover);
       // A train at the end of its run leaves the map, so one behind it can
       // come in; nothing ever moves backward.
       if (p.d >= p.placed.shape.length - 1 && m.est >= p.placed.shape.length - 1) {
@@ -270,6 +309,10 @@ export class Fleet {
       }
     }
     for (const id of this.finished) if (!listed.has(id)) this.finished.delete(id);
+    for (const p of all) {
+      const mover = movers.get(p);
+      if (mover && p.d < 0) spacing.remove(mover);
+    }
     // A train pushed back past the start of its line waits off the map.
     for (let i = all.length - 1; i >= 0; i--) if ((all[i]?.d ?? 0) < 0) all.splice(i, 1);
     this.shown.clear();
@@ -378,7 +421,9 @@ export class Fleet {
     const meters = roped ? stroke.lineMeters : layerWidth / layerView.scale;
     const carWidth = Math.max(3, width * CAR_WIDTH_LINES);
     // Riders by how opaque their train is drawn.
-    const riderLists = new Map<number, [number, number, number][]>();
+    // Riders by how opaque their train is drawn, then by car, each with the
+    // car's pin, so their shading moves with it.
+    const riderLists = new Map<number, Rider[]>();
     this.hits = [];
     const byColor = new Map<string, [number, number, number, number, number][]>();
     for (const p of this.placed) {
@@ -449,12 +494,13 @@ export class Fleet {
           // Each rider in their own seat, the same spot a walker sat down in.
           const spots = riderSpots(SEATS, pieceLength, carWidth, seed + c);
           const seats = taken[c] ?? 0;
+          const pin: PencilPin = [x, y, angle, seed + c * 31];
           spots.forEach(([lx, ly], r) => {
             if (!(seats & (1 << r))) return;
             // Riders fade in with their train, never popping in after it.
             let list = riderLists.get(alpha);
             if (!list) riderLists.set(alpha, (list = []));
-            list.push([x + lx * cos - ly * sin, y + lx * sin + ly * cos, seed + c * 7 + r]);
+            list.push([x + lx * cos - ly * sin, y + lx * sin + ly * cos, seed + c * 7 + r, pin]);
           });
         }
       }
@@ -464,23 +510,33 @@ export class Fleet {
     for (const [key, list] of byColor) {
       // Just the cars, shaded in their color with no outline, their edges
       // rubbed lighter so they fade out the way a pencil's do.
+      // Each car's shading is pinned to the car, so it moves and turns
+      // with it rather than the car sliding over a fixed texture.
       const [color = '', alpha = '1'] = key.split('|');
       ctx.globalAlpha = Number(alpha);
-      ctx.beginPath();
-      for (const [x, y, len, angle, seed] of list) addCar(ctx, x, y, len, carWidth, angle, seed);
-      pencil.shade(ctx, color);
-      softenEdges(ctx, carWidth * 0.18);
+      for (const [x, y, len, angle, seed] of list) {
+        ctx.beginPath();
+        addCar(ctx, x, y, len, carWidth, angle, seed);
+        pencil.shade(ctx, color, [x, y, angle, seed]);
+        softenEdges(ctx, carWidth * 0.18);
+      }
       ctx.globalAlpha = 1;
     }
     for (const [alpha, list] of riderLists) {
-      if (!list.length) continue;
       ctx.globalAlpha = alpha;
-      ctx.beginPath();
-      for (const [x, y, seed] of list) {
-        addBlob(ctx, x, y, carWidth * RIDER_SIZE, carWidth * RIDER_SIZE * 0.95, seed);
+      // One path per car, shaded with the car's pin, over the car's color,
+      // which shows through the tooth.
+      let i = 0;
+      while (i < list.length) {
+        const pin = list[i]?.[3];
+        if (!pin) break;
+        ctx.beginPath();
+        for (; i < list.length && list[i]?.[3] === pin; i++) {
+          const [x, y, seed] = list[i] ?? [0, 0, 0];
+          addBlob(ctx, x, y, carWidth * RIDER_SIZE, carWidth * RIDER_SIZE * 0.95, seed);
+        }
+        pencil.shade(ctx, ink, pin, false);
       }
-      // Over the car's color, which shows through the tooth.
-      pencil.shade(ctx, ink, false);
     }
     ctx.globalAlpha = 1;
   }
@@ -638,6 +694,15 @@ const SNAP_METERS = 5000;
 const CATCH_SPEED_PER_METER = 0.15;
 const CATCH_MAX_SPEED = 160;
 const CATCH_ACCEL_PER_METER = 0.02;
+// Two trains touch where one's track comes within this many car widths of
+// the other's: under one, so trains on tracks side by side never hold each
+// other up. A train looks this far past where it could stop for anything in
+// its way, checking every few meters; one placed afresh where another is
+// steps back this far at a time until clear.
+const SPACING_REACH = 0.8;
+const SPACING_LOOK_METERS = 30;
+const SPACING_LOOK_STEP_METERS = 4;
+const FRESH_STEP_METERS = 10;
 // A train placed afresh fades in over this many seconds.
 const APPEAR_SECONDS = 0.6;
 

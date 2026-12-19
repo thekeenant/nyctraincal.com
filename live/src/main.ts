@@ -271,7 +271,7 @@ function frame(time: number): void {
     };
     // Walkers are the same size as the riders in the cars.
     const radius = view.scale * LINE_METERS * CAR_WIDTH_LINES * RIDER_SIZE;
-    pencil.frame(view, ratio);
+    pencil.frame(ratio);
     fleet.draw(ctx, view, stroke, (route) => lookOf(theme, route), pencil, theme.ink, picks.faded);
     walking?.draw(ctx, view, pencil, radius, theme.ink);
     const hoverRing =

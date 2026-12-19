@@ -5,23 +5,26 @@
 // Filling with a pattern costs no more than a flat fill: no extra sheet.
 
 import { hash } from './draw';
-import type { View } from './view';
 
 const TOOTH_TILE = 128;
 // How much color is rubbed off right at an edge.
 const EDGE_RUB = 0.55;
 
+/**
+ * Where a shape's shading is pinned, in the view's pixels: its middle, the
+ * way it faces in radians, and a seed that picks its own part of the tooth.
+ * The shading moves and turns with the shape.
+ */
+export type PencilPin = [number, number, number, number];
+
 export class Pencil {
   private readonly patterns = new Map<string, CanvasPattern | null>();
   private tooth: HTMLCanvasElement | null = null;
-  private matrix = new DOMMatrix();
+  private ratio = 1;
 
-  /** Pins the tooth to the map for this frame, so it moves with it. */
-  frame(view: View, ratio: number): void {
-    const tile = TOOTH_TILE / ratio;
-    const ox = (view.x(0) % tile) - tile;
-    const oy = (view.y(0) % tile) - tile;
-    this.matrix = new DOMMatrix([1 / ratio, 0, 0, 1 / ratio, ox, oy]);
+  /** The device pixels per view pixel this frame, so the tooth stays fine. */
+  frame(ratio: number): void {
+    this.ratio = ratio;
   }
 
   /**
@@ -31,7 +34,7 @@ export class Pencil {
    * Shading over something meant to show through, like riders in a car,
    * passes `clear` false.
    */
-  shade(ctx: CanvasRenderingContext2D, color: string, clear = true): void {
+  shade(ctx: CanvasRenderingContext2D, color: string, pin: PencilPin, clear = true): void {
     const pattern = this.patternOf(ctx, color);
     if (clear) {
       ctx.save();
@@ -40,7 +43,17 @@ export class Pencil {
       ctx.fill();
       ctx.restore();
     }
-    if (pattern) pattern.setTransform(this.matrix);
+    if (pattern) {
+      const [x, y, angle, seed] = pin;
+      const shift = (seed % 97) * 1.3;
+      pattern.setTransform(
+        new DOMMatrix()
+          .translate(x, y)
+          .rotate((angle * 180) / Math.PI)
+          .scale(1 / this.ratio)
+          .translate(shift, shift * 0.7),
+      );
+    }
     ctx.fillStyle = pattern ?? color;
     ctx.fill();
   }
