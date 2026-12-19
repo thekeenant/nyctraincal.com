@@ -644,7 +644,10 @@ export class Fleet {
             seed,
           });
         }
-        this.hits.push({ train, shape, x, y, r: Math.max(pieceLength, carWidth) / 2 + 4 });
+        // A train flying off cannot be tapped: its card would close at once.
+        if (!p.leaving) {
+          this.hits.push({ train, shape, x, y, r: Math.max(pieceLength, carWidth) / 2 + 4 });
+        }
         if (!whole && carWidth >= 7) {
           const cos = Math.cos(angle);
           const sin = Math.sin(angle);
