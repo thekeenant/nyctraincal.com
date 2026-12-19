@@ -4,7 +4,7 @@
 // could lose.
 
 import { LINE_METERS, ROPE_LINE_PIXELS, lineWidthAt } from '../draw';
-import { drawnShapes, type Shape, type SubwayMap } from '../geometry';
+import { buildMap, drawnShapes, type RawMap, type Shape, type SubwayMap } from '../geometry';
 import { Ink } from '../ink';
 import { LineLayers, lookOf } from '../layers';
 import { Pencil } from '../pencil';
@@ -13,11 +13,20 @@ import { readTheme, type Theme } from '../theme';
 import { Fleet } from '../trains';
 import { fetchTrains, type LiveTrain } from '../trains-api';
 import { View } from '../view';
+import { boxAround, cropMap, trainsNear } from './crop';
 
 const POLL_MS = 15000;
 // Times Sq-42 St (the 1, 2 and 3), where the 7, the shuttle and the N, Q, R
 // and W meet them, with 42 St-Port Authority's A, C and E just west.
 const CENTER_STATION = '127';
+// Meters each way from there that track is kept for. The widest band shows
+// about 1,200 m each way across and 400 m up and down; the rest is room for
+// trains to come in already moving.
+const MAP_HALF_WIDTH = 3000;
+const MAP_HALF_HEIGHT = 2200;
+// Frames are drawn at most this often: plenty for trains gliding by, and
+// half the work of the screen's own rate.
+const FRAME_MS = 1000 / 30;
 // Pixels per meter: close enough that each car reads as a car, far enough
 // that several lines and their trains are in the band. Wide screens see more.
 const PHONE_SCALE = 0.9;
@@ -29,6 +38,20 @@ const VIEW_MARGIN = 200;
 // picture holds until the next poll.
 const STILL_FRAMES = 8;
 const STILL_STEP_SECONDS = 0.5;
+// Canvas pixels per CSS pixel. The band is faded behind text, where a soft
+// picture reads the same as a sharp one, at a quarter of the pixels a
+// phone's screen would ask for.
+const MAX_RATIO = 1;
+
+/** The map around the backdrop's spot, built from that part of the track only. */
+export async function loadBackdropMap(): Promise<SubwayMap> {
+  const response = await fetch('/subway-map.json');
+  if (!response.ok) throw new Error(`map ${response.status}`);
+  const raw = (await response.json()) as RawMap;
+  const center = raw.stations.find(([id]) => id === CENTER_STATION);
+  if (!center) throw new Error(`no station ${CENTER_STATION}`);
+  return buildMap(cropMap(raw, boxAround(center[2], center[3], MAP_HALF_WIDTH, MAP_HALF_HEIGHT)));
+}
 
 export class BackdropMap {
   private readonly ctx: CanvasRenderingContext2D;
@@ -99,7 +122,7 @@ export class BackdropMap {
   }
 
   resize(): void {
-    this.ratio = Math.min(window.devicePixelRatio || 1, 2);
+    this.ratio = Math.min(window.devicePixelRatio || 1, MAX_RATIO);
     const rect = this.canvas.getBoundingClientRect();
     this.view.width = rect.width;
     this.view.height = rect.height;
@@ -126,7 +149,7 @@ export class BackdropMap {
     try {
       const body = await fetchTrains();
       this.clockSkew = body.generatedAt - Date.now() / 1000;
-      this.trains = body.trains;
+      this.trains = trainsNear(body.trains, this.map);
       this.settledFrames = 0;
       this.requestFrame();
     } catch (error) {
@@ -147,6 +170,10 @@ export class BackdropMap {
   private frame(time: number): void {
     this.frameRequested = false;
     if (!this.running) return;
+    if (this.lastTime && time - this.lastTime < FRAME_MS - 2) {
+      this.requestFrame();
+      return;
+    }
     const dt = this.lastTime ? Math.min(0.5, (time - this.lastTime) / 1000) : 0;
     this.lastTime = time;
     const { view, layers, fleet, ctx } = this;
