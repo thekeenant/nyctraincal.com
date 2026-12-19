@@ -2,15 +2,7 @@
 // the hand-drawn lines once per view, with trains and people gliding over
 // them every frame.
 
-import {
-  LINE_METERS,
-  ROPE_LINE_PIXELS,
-  laneOffset,
-  lineOf,
-  lineWidthAt,
-  paperTile,
-  trackOffset,
-} from './draw';
+import { LINE_METERS, ROPE_LINE_PIXELS, lineWidthAt, paperTile, trackOffset } from './draw';
 import { drawnShapes, loadMap, type Shape, type SubwayMap } from './geometry';
 import { LineLayers, MARGIN, lookOf } from './layers';
 import { Ink } from './ink';
@@ -18,6 +10,8 @@ import { Pencil } from './pencil';
 import { setUpThemeToggle } from './theme-toggle';
 import { setUpLiveCard } from './live-card';
 import { setUpIntroVideo } from './intro-video';
+import { Flight, fitBox } from './camera-flight';
+import { lineAt } from './line-hit';
 import { uncoveredMiddle } from './clear-middle';
 import { Crowd } from './people';
 import { DetailPanel } from './detail-panel';
@@ -35,8 +29,6 @@ import { fetchTrains, type LiveTrain } from './trains-api';
 import { View } from './view';
 
 const POLL_MS = 15000;
-const FLIGHT_MS = 700; // showing a whole trip
-const FIT_PAD_PIXELS = 48; // room around a whole trip, for its flags
 const SETTLE_MS = 180; // redraw the lines this long after the view stops moving
 // While zooming, the lines are redrawn once their drawing is this many times
 // too big or too small.
@@ -146,11 +138,7 @@ function zoomAt(factor: number, sx: number, sy: number): void {
 let zoomAnimation: { from: number; to: number; x: number; y: number; start: number } | null = null;
 let glide: { x: number; y: number } | null = null;
 // A smooth move of the whole camera, to show a trip from end to end.
-let flight: {
-  from: [number, number, number];
-  to: [number, number, number];
-  start: number;
-} | null = null;
+let flight: Flight | null = null;
 const ZOOM_MS = 260;
 const GLIDE_SLOWING = 4;
 
@@ -172,39 +160,26 @@ function stopMotion(): void {
   flight = null;
 }
 
-// Flies the camera to show the box [x0, y0, x1, y1] (map meters) whole in
-// the part of the map no card covers.
-function flyTo([x0, y0, x1, y1]: [number, number, number, number]): void {
-  const [sx, sy] = uncoveredMiddle(canvas);
-  // The uncovered area is about twice the distance from its middle to the
-  // nearer edge each way.
-  const w = Math.max(80, 2 * Math.min(sx, view.width - sx) - 2 * FIT_PAD_PIXELS);
-  const h = Math.max(80, 2 * Math.min(sy, view.height - sy) - 2 * FIT_PAD_PIXELS);
-  const scale = clampScale(Math.min(w / Math.max(1, x1 - x0), h / Math.max(1, y1 - y0)));
-  const cx = (x0 + x1) / 2 - (sx - view.width / 2) / scale;
-  const cy = (y0 + y1) / 2 - (sy - view.height / 2) / scale;
-  const to: [number, number, number] = [cx, cy, scale];
+// Flies the camera to show the box (map meters) whole in the part of the
+// map no card covers.
+function flyTo(box: [number, number, number, number]): void {
+  const to = fitBox(box, view.width, view.height, uncoveredMiddle(canvas), clampScale);
   if (reducedMotion.matches) {
     [view.cx, view.cy, view.scale] = to;
     moved();
     return;
   }
-  flight = { from: [view.cx, view.cy, view.scale], to, start: performance.now() };
+  flight = new Flight([view.cx, view.cy, view.scale], to, performance.now());
   requestFrame();
 }
 
 // Moves any zoom, glide or flight on by one frame.
 function stepMotion(time: number, dt: number): void {
   if (flight) {
-    const t = Math.min(1, (time - flight.start) / FLIGHT_MS);
-    const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-    const [fx, fy, fs] = flight.from;
-    const [tx, ty, ts] = flight.to;
-    view.scale = fs * (ts / fs) ** e;
-    view.cx = fx + (tx - fx) * e;
-    view.cy = fy + (ty - fy) * e;
+    const [camera, done] = flight.at(time);
+    [view.cx, view.cy, view.scale] = camera;
     moved();
-    if (t >= 1) flight = null;
+    if (done) flight = null;
   }
   if (zoomAnimation) {
     const t = Math.min(1, (time - zoomAnimation.start) / ZOOM_MS);
@@ -621,8 +596,6 @@ const STATION_REACH = 12;
 // The zoom a found stop is shown at, in pixels per meter: cars and walkers
 // both show.
 const STOP_SCALE = 2.5;
-// How close, in pixels, a tap must be to a line to pick it.
-const LINE_TAP_PIXELS = 14;
 
 /** The train car or station under a point on the map, if any. */
 function targetAt(x: number, y: number): Target | null {
@@ -873,51 +846,9 @@ function tapAt(x: number, y: number): void {
     if (trainShown) closeDetail();
     // A tap on a line adds every line of its color to your lines, or takes
     // them all off.
-    const line = lineAt(x, y);
+    const line = lineAt(view, trackShapes, lineWidthAt(view.scale), x, y);
     if (line) picks.toggleColor(line, (l) => lookOf(theme, l).marker);
   }
-}
-
-// The line under a point, if any: the nearest drawn line within a finger's
-// reach of it, where the lines are drawn at this zoom.
-function lineAt(x: number, y: number): string | null {
-  const width = lineWidthAt(view.scale);
-  const reach = Math.max(LINE_TAP_PIXELS, width);
-  const meters = width / view.scale;
-  const wx = view.worldX(x);
-  const wy = view.worldY(y);
-  const r = reach / view.scale;
-  let best: string | null = null;
-  let bestD = reach;
-  for (const shape of trackShapes) {
-    const off = laneOffset(shape, meters);
-    const { xs, ys } = shape;
-    for (let i = 1; i < xs.length; i++) {
-      const ax = xs[i - 1] ?? 0;
-      const ay = ys[i - 1] ?? 0;
-      const bx = xs[i] ?? 0;
-      const by = ys[i] ?? 0;
-      if (Math.max(ax, bx) < wx - r - Math.abs(off) || Math.min(ax, bx) > wx + r + Math.abs(off))
-        continue;
-      if (Math.max(ay, by) < wy - r - Math.abs(off) || Math.min(ay, by) > wy + r + Math.abs(off))
-        continue;
-      const length = Math.hypot(bx - ax, by - ay) || 1;
-      const nx = -(by - ay) / length;
-      const ny = (bx - ax) / length;
-      const px = ax + nx * off;
-      const py = ay + ny * off;
-      const t = Math.max(
-        0,
-        Math.min(1, ((wx - px) * (bx - ax) + (wy - py) * (by - ay)) / length ** 2),
-      );
-      const d = Math.hypot(wx - (px + (bx - ax) * t), wy - (py + (by - ay) * t)) * view.scale;
-      if (d < bestD) {
-        bestD = d;
-        best = lineOf(shape.route);
-      }
-    }
-  }
-  return best;
 }
 
 // The person under a point: someone walking, or a rider in a car.
