@@ -6,6 +6,9 @@ import type { CarDoor, Walk } from './people';
 
 // Steps on a boarder's walk: beside the door, the edge, the door, the
 // car's middle, the aisle, the seat.
+/** Seats in a car: four columns, a seat each side of the aisle. */
+export const SEATS_PER_CAR = 8;
+
 export const BOARD_PATH = 6;
 // People side by side in a door are this far apart, about a shoulder.
 export const LANE_METERS = 0.55;

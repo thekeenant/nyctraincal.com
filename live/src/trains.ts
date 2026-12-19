@@ -5,6 +5,7 @@
 import { addBlob, addCar, bendAt, lineOf, riderSpots, seedOf } from './draw';
 import { trackKey, type Car } from './ropes';
 import { pointAt, placeTrain, type Shape, type SubwayMap } from './geometry';
+import { SEATS_PER_CAR } from './car-doors';
 import { FADED_ALPHA } from './line-picks';
 import { KID_SIZE } from './parties';
 import type { CarDoor, Coming, Riders, RiderStart } from './people';
@@ -79,7 +80,6 @@ interface Dwell {
   held: number;
 }
 // Riders a car can show; riderSpots has this many seats.
-const SEATS = 8;
 
 function trainSize(route: string): [number, number] {
   return TRAIN_SIZES[route] ?? (/^\d/.test(route) ? NUMBERED_TRAIN : LETTERED_TRAIN);
@@ -529,7 +529,7 @@ export class Fleet {
           const cos = Math.cos(angle);
           const sin = Math.sin(angle);
           // Each rider in their own seat, the same spot a walker sat down in.
-          const spots = riderSpots(SEATS, pieceLength, carWidth, seed + c);
+          const spots = riderSpots(SEATS_PER_CAR, pieceLength, carWidth, seed + c);
           const seats = taken[c] ?? 0;
           const small = kids[c] ?? 0;
           const pin: PencilPin = [x, y, angle, seed + c * 31];
@@ -676,7 +676,7 @@ export class Fleet {
       const ny = q.dx;
       const { x, y } = link;
       const width = lineMeters * CAR_WIDTH_LINES;
-      const spots = riderSpots(SEATS, carMeters, width, seedOf(train.tripId) + c);
+      const spots = riderSpots(SEATS_PER_CAR, carMeters, width, seedOf(train.tripId) + c);
       const seats = spots.map(([lx, ly]): [number, number] => [
         x + q.dx * lx + nx * ly,
         y + q.dy * lx + ny * ly,
