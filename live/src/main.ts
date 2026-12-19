@@ -284,7 +284,7 @@ function frame(time: number): void {
     fleet.update(map, trains, now, dt, LINE_METERS);
     // Hidden walkers stay where they are, to be there again on zooming in.
     fleet.dwell(dt);
-    walking?.step(dt, shown.stations, fleet);
+    walking?.step(dt, shown.stations, fleet, Date.now() / 1000 + clockSkew);
 
     const layerView = shown.view;
     const k = view.scale / layerView.scale;
