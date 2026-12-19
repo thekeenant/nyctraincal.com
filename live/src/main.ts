@@ -2,8 +2,16 @@
 // the hand-drawn lines once per view, with trains and people gliding over
 // them every frame.
 
-import { laneOffset, lineOf, paperTile, trackOffset } from './draw';
-import { loadMap, type Shape, type SubwayMap } from './geometry';
+import {
+  LINE_METERS,
+  ROPE_LINE_PIXELS,
+  laneOffset,
+  lineOf,
+  lineWidthAt,
+  paperTile,
+  trackOffset,
+} from './draw';
+import { drawnShapes, loadMap, type Shape, type SubwayMap } from './geometry';
 import { LineLayers, lookOf } from './layers';
 import { Ink } from './ink';
 import { Pencil } from './pencil';
@@ -33,21 +41,9 @@ const SETTLE_MS = 180; // redraw the lines this long after the view stops moving
 const STRETCH_LIMIT = 1.25;
 const MIN_SCALE = 0.02; // pixels per meter
 const MAX_SCALE = 6;
-// The marker line is drawn this many meters wide (a real track pair is
-// about 10), never thinner than a pen. Cars are a little wider, and much
-// longer (15 to 23 m), so they read as cars, not squares.
-const LINE_METERS = 6;
-const MIN_LINE_PIXELS = 2.5;
 // Walkers show once a line is this many pixels wide, where one reads as a
 // person.
 const PEOPLE_LINE_PIXELS = 6;
-// From this line width in pixels the lines are ropes, drawn every frame,
-// that trains carry and drag; below it they are drawn once per view.
-const ROPE_LINE_PIXELS = 4;
-
-function lineWidthAt(scale: number): number {
-  return Math.max(MIN_LINE_PIXELS, scale * LINE_METERS);
-}
 
 function element<T extends HTMLElement>(id: string, type: new () => T): T {
   const found = document.getElementById(id);
@@ -188,14 +184,6 @@ function panBy(dx: number, dy: number): void {
   view.cx -= dx / view.scale;
   view.cy -= dy / view.scale;
   moved();
-}
-
-// Northbound shapes stand for each line's track; a route with none draws
-// its southbound ones.
-function drawnShapes(subway: SubwayMap): Shape[] {
-  const all = [...subway.shapes.values()];
-  const hasNorth = new Set(all.filter((s) => s.direction === 'N').map((s) => s.route));
-  return all.filter((s) => s.direction === 'N' || !hasNorth.has(s.route));
 }
 
 function peopleVisible(): boolean {

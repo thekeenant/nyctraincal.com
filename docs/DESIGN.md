@@ -82,6 +82,7 @@ paint, so the page never flashes the wrong theme.
 | Subscribe actions (Google, Apple, Outlook, Copy link) | `web/index.html`, links built in `web/app.js` |
 | Upcoming changes list, skeleton, empty and error states | `web/app.js` |
 | Theme toggle | `web/index.html`, `web/app.js` |
+| Live map backdrop behind the title (no people, cards or gestures; one link to `/live`) | `web/index.html`, `web/app.css`, `live/src/backdrop/` |
 
 ### Usage rules
 
