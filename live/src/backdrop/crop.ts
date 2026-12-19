@@ -1,7 +1,7 @@
 // The backdrop shows one small area of the map, so it builds only the
-// track, land and parks in and around that area, and follows only the
-// trains heading for a stop on that track: a small part of the network and of
-// the trains, which keeps loading and each frame short.
+// track and parks in and around that area, with all the water, and follows
+// only the trains heading for a stop on that track: a small part of the
+// network and of the trains, which keeps loading and each frame short.
 
 import type { Box, RawMap, SubwayMap } from '../geometry';
 import type { LiveTrain } from '../trains-api';
@@ -84,7 +84,7 @@ function overlaps(box: Box, flat: number[]): boolean {
 
 /**
  * The map as far as it reaches `box`: each shape's stretch inside it, and
- * the land and parks that overlap it. Stations stay, since shapes name
+ * the parks that overlap it, and all the water. Stations stay, since shapes name
  * their stops by id.
  */
 export function cropMap(raw: RawMap, box: Box): RawMap {
@@ -104,7 +104,9 @@ export function cropMap(raw: RawMap, box: Box): RawMap {
   return {
     stations: raw.stations,
     shapes,
-    land: (raw.land ?? []).filter((ring) => overlaps(box, ring)),
+    // Whole: its rings are stored as steps, so a box check would need them
+    // decoded, and the layers skip the rings out of view anyway.
+    water: raw.water ?? [],
     parks: (raw.parks ?? []).filter((ring) => overlaps(box, ring)),
   };
 }

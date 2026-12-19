@@ -32,15 +32,22 @@ export class Pencil {
    * first, so a line or a trip's band never shows through; the paper is
    * the canvas's background, so it shows through the tooth as it should.
    * Shading over something meant to show through, like riders in a car,
-   * passes `clear` false.
+   * passes `clear` false. A path of outlines with holes in them (water
+   * around islands) passes `rule` even-odd.
    */
-  shade(ctx: CanvasRenderingContext2D, color: string, pin: PencilPin, clear = true): void {
+  shade(
+    ctx: CanvasRenderingContext2D,
+    color: string,
+    pin: PencilPin,
+    clear = true,
+    rule: CanvasFillRule = 'nonzero',
+  ): void {
     const pattern = this.patternOf(ctx, color);
     if (clear) {
       ctx.save();
       ctx.globalCompositeOperation = 'destination-out';
       ctx.fillStyle = '#000';
-      ctx.fill();
+      ctx.fill(rule);
       ctx.restore();
     }
     if (pattern) {
@@ -55,7 +62,7 @@ export class Pencil {
       );
     }
     ctx.fillStyle = pattern ?? color;
-    ctx.fill();
+    ctx.fill(rule);
   }
 
   private patternOf(ctx: CanvasRenderingContext2D, color: string): CanvasPattern | null {

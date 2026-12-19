@@ -2,7 +2,7 @@
 // for people. Shapes are added to paths in screen pixels so the caller can
 // fill many at once.
 
-import type { Ring, Shape } from './geometry';
+import type { Box, Ring, Shape } from './geometry';
 import type { View } from './view';
 
 // The marker line is drawn this many meters wide (a real track pair is
@@ -259,42 +259,66 @@ export function markerBends(width: number): number[] {
   return width < 5 ? [0] : [0, 7];
 }
 
-/** A shoreline: a thin, shaky pencil line, closed. */
+/**
+ * The shoreline: thin, shaky pencil lines around the rings in view, in one
+ * stroke, leaving out any side that runs along `cut`, the box the water is
+ * cut to, which is no shore.
+ */
 export function strokeOutline(
   ctx: CanvasRenderingContext2D,
   view: View,
-  ring: Ring,
+  rings: Ring[],
   color: string,
   width: number,
+  cut: Box | null = null,
 ): void {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.lineJoin = 'round';
   ctx.beginPath();
-  addRingPath(ctx, view, ring, 40);
+  for (const ring of rings) {
+    if (view.sees(ring.box, 20)) addRingPath(ctx, view, ring, 40, cut);
+  }
   ctx.stroke();
 }
 
 /**
  * Adds a ring to the current path, bent like the rest of the drawing;
- * `pass` picks its set of bends.
+ * `pass` picks its set of bends. Sides along `cut` are left out, and the
+ * ring is then left open.
  */
 export function addRingPath(
   ctx: CanvasRenderingContext2D,
   view: View,
   ring: Ring,
   pass: number,
+  cut: Box | null = null,
 ): void {
   const { xs, ys } = ring;
   let px: number | null = null;
   let py = 0;
+  let last = 0;
   for (let i = 0; i <= xs.length; i++) {
     const j = i % xs.length;
     const x = view.x(xs[j] ?? 0);
     const y = view.y(ys[j] ?? 0);
     if (px !== null && i < xs.length && Math.abs(x - px) + Math.abs(y - py) < 3) continue;
+    if (px !== null && cut && alongCut(cut, xs, ys, last, j)) {
+      const [dx, dy] = bendAt(xs[j] ?? 0, ys[j] ?? 0, view.scale, pass);
+      ctx.moveTo(x + dx, y + dy);
+      px = x;
+      py = y;
+      last = j;
+      continue;
+    }
     const fromX = px ?? x;
-    const steps = px === null ? 1 : Math.max(1, Math.floor(Math.hypot(x - px, y - py) / 14));
+    // Off the drawing a side needs no bends: a straight line costs one
+    // point where a bent one costs one every 14 pixels, and water's long
+    // edges run far past the screen zoomed in.
+    const steps =
+      px === null || offView(view, px, py, x, y)
+        ? 1
+        : Math.max(1, Math.floor(Math.hypot(x - px, y - py) / 14));
     for (let s = 1; s <= steps; s++) {
       const sx = px === null ? x : fromX + ((x - fromX) * s) / steps;
       const sy = px === null ? y : py + ((y - py) * s) / steps;
@@ -304,8 +328,30 @@ export function addRingPath(
     }
     px = x;
     py = y;
+    last = j;
   }
-  ctx.closePath();
+  if (!cut) ctx.closePath();
+}
+
+// Whether the side from point a to point b runs along one side of the box.
+function alongCut(cut: Box, xs: number[], ys: number[], a: number, b: number): boolean {
+  const [ax, ay, bx, by] = [xs[a], ys[a], xs[b], ys[b]];
+  return (
+    (ax === bx && (ax === cut.minX || ax === cut.maxX)) ||
+    (ay === by && (ay === cut.minY || ay === cut.maxY))
+  );
+}
+
+// Whether a segment lies wholly past one side of the view, with room for
+// the bends.
+function offView(view: View, ax: number, ay: number, bx: number, by: number): boolean {
+  const m = 100;
+  return (
+    (ax < -m && bx < -m) ||
+    (ay < -m && by < -m) ||
+    (ax > view.width + m && bx > view.width + m) ||
+    (ay > view.height + m && by > view.height + m)
+  );
 }
 
 /** A rough blob, added to the current path: stations, riders, walkers. */

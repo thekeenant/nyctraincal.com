@@ -225,3 +225,32 @@ edit.
   Production responses reach browsers as zstd from Cloudflare (checked with
   `curl`), so the server does not compress; a local Lighthouse run flags
   "text compression" for that reason only.
+
+- **The live map's water is the Census Bureau's TIGER hydrography, and the
+  parks are cut to the shore** (2026-12-18). The owner found it hard to see
+  where the land is, and saw park green past the shoreline. The water
+  (rivers, bays, the ocean and lakes) comes from the TIGER areal
+  hydrography, through TIGERweb's query service as GeoJSON, for a box
+  around the city: it covers New Jersey, Westchester and Nassau shores as
+  well as the city's, in one consistent dataset, and is public domain.
+  NYC's shoreline-clipped borough boundaries only cover the city, so water
+  drawn as "outside the boroughs" would flood New Jersey; OpenStreetMap's
+  water polygons are built for the whole planet (a download near 1 GB) and
+  would need assembling. The builder merges the pieces, cuts them to the
+  box, drops ponds and islands under 50,000 square meters (they do not
+  read at map zoom; Liberty Island just stays) and simplifies to 20 m: the
+  water is soft shading, not a street map. Its rings are stored as a first
+  point and then steps, which gzip packs to about half; only the water, so
+  the other layers keep their format. The page has to load fast on phones,
+  and the whole file stays near 140 KB gzipped (122 KB before the water):
+  at 10 m and plain points the water alone was 96 KB gzipped. The parks
+  are cut to the borough land, reach up to 25 m out over the real water,
+  and are then cut out of the water as drawn, all in the builder: no green
+  lies on drawn water and none stops short of a simplified shore. The page
+  draws the faint shoreline along the water's own edge so line and
+  shading agree; the borough outlines it drew before (25 m, from another
+  dataset, so off from the water by up to tens of meters) are dropped from
+  the file. Polygon union, intersection, difference and buffer come from
+  the `geo` crate, in the builder only. Sources:
+  https://www.census.gov/programs-surveys/geography/guidance/tiger-data-products-guide.html
+  and https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Hydro/MapServer/1.

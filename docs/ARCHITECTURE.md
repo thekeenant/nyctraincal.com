@@ -52,14 +52,16 @@ hours. Nothing is pushed.
 1. `/live` loads `subway-map.json` once: each track shape's points and the
    distance along it of every stop, in meters from a point in Manhattan.
    `cargo run -p nyctraincal-server --bin build-subway-map -- <gtfs folder>
-   <boroughs.geojson> <parks.geojson>...` rebuilds it from the MTA's static
-   subway GTFS when shapes change. The faint shorelines come from NYC Open
-   Data's shoreline-clipped borough boundaries
-   (https://data.cityofnewyork.us/resource/gthc-hcne.geojson), the parks
-   from NYC Parks' properties
-   (https://data.cityofnewyork.us/resource/enfh-gkve.geojson) plus the few
-   parks the city does not run, from OpenStreetMap. The binary's doc
-   comment has the exact downloads.
+   <boroughs.geojson> <water.geojson> <parks.geojson>...` rebuilds it from
+   the MTA's static subway GTFS when shapes change. The water (rivers,
+   bays, the ocean and lakes, with the faint shoreline drawn along its
+   edge) is the Census Bureau's TIGER areal hydrography from TIGERweb,
+   merged and cut to a box around the city. The parks are NYC Parks'
+   properties (https://data.cityofnewyork.us/resource/enfh-gkve.geojson)
+   plus the few parks the city does not run, from OpenStreetMap, cut to
+   NYC Open Data's shoreline-clipped borough boundaries
+   (https://data.cityofnewyork.us/resource/gthc-hcne.geojson) and out of
+   the water. The binary's doc comment has the exact downloads.
 2. Every 15 seconds the page calls `GET /api/trains.json`. The edge fetches
    the eight MTA trip feeds (each cached 30 seconds, like the alerts feed),
    and `live_trains(feeds, now)` in core lists every train that has a
