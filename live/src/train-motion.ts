@@ -99,11 +99,12 @@ const HARD_BRAKE = 6;
 const FOLLOW_RATE = 0.3;
 export const EST_EASE = 0.7;
 export const SNAP_METERS = 5000;
-// A train far behind its estimate zooms to catch up: its top speed and
+// A train far behind its estimate hurries to catch up: its top speed and
 // how hard it speeds up and brakes grow with the gap (per meter of gap),
-// up to CATCH_MAX_SPEED, then ease back to normal as it closes in.
+// up to CATCH_MAX_SPEED, about a fast express's top speed, so it never
+// visibly flashes ahead, then ease back to normal as it closes in.
 const CATCH_SPEED_PER_METER = 0.15;
-const CATCH_MAX_SPEED = 160;
+const CATCH_MAX_SPEED = 40;
 const CATCH_ACCEL_PER_METER = 0.02;
 
 // A train placed afresh fades in over this many seconds.
