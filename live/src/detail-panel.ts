@@ -1,6 +1,8 @@
 // The panel for a tapped person or train. A person's shows their trip,
 // leg by leg, and what they are doing now; a train's says where it goes
-// and adds its line to your lines or takes it off.
+// and adds its line to your lines or takes it off. On a phone it is a
+// strip along the bottom with the title and one status line; the more
+// button opens the rest.
 
 import { minutesText } from './arrivals';
 import { lineOf } from './draw';
@@ -23,6 +25,7 @@ export interface PersonNow {
 
 export class DetailPanel {
   private shownKey = '';
+  private readonly more: HTMLButtonElement;
 
   /**
    * `closed` runs when someone closes it, `toggleLine` adds or drops a
@@ -41,6 +44,18 @@ export class DetailPanel {
       this.close();
       closed();
     });
+    const more = panel.querySelector('.live-detail-more');
+    if (!(more instanceof HTMLButtonElement)) throw new Error('.live-detail-more is missing');
+    this.more = more;
+    more.addEventListener('click', () => {
+      this.expand(more.getAttribute('aria-expanded') !== 'true');
+    });
+  }
+
+  /** Opens or folds the rest of the card; only a phone shows it folded. */
+  private expand(open: boolean): void {
+    this.panel.classList.toggle('is-expanded', open);
+    this.more.setAttribute('aria-expanded', String(open));
   }
 
   get open(): boolean {
@@ -50,6 +65,7 @@ export class DetailPanel {
   close(): void {
     this.panel.hidden = true;
     this.shownKey = '';
+    this.expand(false);
   }
 
   /** Shows a person's trip; cheap to call every frame. */
@@ -63,6 +79,7 @@ export class DetailPanel {
     this.shownKey = key;
     this.panel.hidden = false;
     this.title.textContent = trip?.reason ?? 'On their way';
+    this.more.setAttribute('aria-label', 'Show trip');
     const from = paragraph('live-detail-from', trip ? `From ${trip.from}` : '');
     const now_ = paragraph('live-detail-status', status);
     const legs = document.createElement('ol');
@@ -102,6 +119,7 @@ export class DetailPanel {
     this.shownKey = key;
     this.panel.hidden = false;
     this.title.replaceChildren(bullet(route), text.title);
+    this.more.setAttribute('aria-label', 'Show next stops');
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'live-detail-action';
