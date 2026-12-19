@@ -15,6 +15,8 @@ export interface Theme {
   park: string;
   /** The flags where a followed trip starts and ends. */
   flags: [string, string];
+  /** The soft blue the water is shaded in. */
+  water: string;
   dark: boolean;
   byLine: Map<string, Look>;
 }
@@ -77,6 +79,7 @@ export function readTheme(): Theme {
     ink,
     park: token('--park'),
     flags: [token('--flag-start'), token('--flag-end')],
+    water: token('--water'),
     dark,
     byLine,
   };
