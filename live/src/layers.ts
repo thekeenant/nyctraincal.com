@@ -80,6 +80,9 @@ export class LineLayers {
   /** Whether a route is drawn faded: someone picked other lines. */
   faded: (route: string) => boolean = () => false;
 
+  /** Whether the water, parks and shoreline are drawn; a real map under the lines has its own. */
+  paper = true;
+
   get busy(): boolean {
     return this.building !== null;
   }
@@ -141,6 +144,10 @@ export class LineLayers {
     sc.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     out.clearRect(0, 0, v.width, v.height);
     const width = this.lineWidthAt(v.scale);
+    // A real map under the lines has its own water and parks.
+    const { water, parks }: { water: Ring[]; parks: Ring[] } = this.paper
+      ? this.map
+      : { water: [], parks: [] };
     this.pencil.frame(this.ratio);
     // The water, then the parks: each one path of outlines and holes
     // (islands, ponds) filled even-odd, pinned to the map, which neither
@@ -149,18 +156,18 @@ export class LineLayers {
     yield* this.shadeRings(
       out,
       v,
-      this.map.water,
+      water,
       theme.water,
       theme.dark ? WATER_ALPHA_DARK : WATER_ALPHA_LIGHT,
       Math.min(WATER_EDGE_PIXELS, v.scale * WATER_EDGE_PER_SCALE),
       80,
     );
-    this.fadeWaterCut(out, v);
+    if (this.paper) this.fadeWaterCut(out, v);
     yield;
     yield* this.shadeRings(
       out,
       v,
-      this.map.parks,
+      parks,
       theme.park,
       theme.dark ? PARK_ALPHA_DARK : PARK_ALPHA_LIGHT,
       PARK_EDGE_PIXELS,
@@ -171,7 +178,7 @@ export class LineLayers {
     // water's own edge, so line and shading always agree.
     out.globalAlpha = theme.dark ? 0.22 : 0.18;
     const outline = Math.max(1, Math.min(2.5, v.scale * 3));
-    strokeOutline(out, v, this.map.water, theme.ink, outline, this.waterCut);
+    strokeOutline(out, v, water, theme.ink, outline, this.waterCut);
     out.globalAlpha = 1;
     yield;
     const visible = shapes.filter((s) => v.sees(s.box, 40));

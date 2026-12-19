@@ -259,3 +259,56 @@
 .live-intro-link { border: 1px solid var(--border-strong); color: var(--text); background: transparent; }
 .live-intro-go { border: 0; background: var(--primary); color: var(--primary-text); }
 .live-intro-go:hover { background: var(--primary-hover); }
+
+/* A real map under the lines (streets or aerial photos), drawn by MapLibre.
+   It never takes input; the canvas over it does. */
+.live-base { position: absolute; inset: 0; pointer-events: none; }
+.live-base[hidden] { display: none; }
+.live-base.maplibregl-map { overflow: hidden; }
+.live-base .maplibregl-canvas { position: absolute; left: 0; top: 0; }
+
+/* The layer button, square to stand apart from zoom, and its chooser. */
+.live-layers { position: relative; }
+.live-layers-btn { border-radius: var(--radius-sm); }
+.live-layers-menu {
+  position: absolute; right: 0; bottom: calc(100% + var(--space-2));
+  display: flex; gap: var(--space-1); padding: var(--space-2);
+  background: var(--surface); color: var(--text);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.live-layers-menu[hidden] { display: none; }
+.live-layer {
+  display: grid; justify-items: center; gap: var(--space-1);
+  min-width: 72px; min-height: var(--target); padding: var(--space-1);
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.live-layer:hover { background: var(--surface-2); }
+.live-layer-thumb {
+  display: block; width: 64px; height: 64px; overflow: hidden;
+  border-radius: calc(var(--radius-sm) - 2px); background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.live-layer-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.live-layer[aria-pressed="true"] { color: var(--focus); }
+.live-layer[aria-pressed="true"] .live-layer-thumb { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus); }
+.live-layer .when-dark, .is-dark .live-layer .when-light { display: none; }
+.is-dark .live-layer .when-dark { display: block; }
+/* On a phone the zoom buttons are a row beside the status, with no room for a
+   third: the layer button sits over them, and steps aside while a stop,
+   train or person strip is open there. */
+@media (max-width: 719px) {
+  .live-layers { position: absolute; right: 0; bottom: calc(100% + var(--space-2)); }
+  .live:has(.live-stop:not([hidden])) .live-layers { display: none; }
+}
+
+/* The credit a real map needs, small along the bottom edge. */
+.live-map-credit {
+  position: absolute; z-index: 1; right: 0; bottom: env(safe-area-inset-bottom);
+  max-width: 100%; margin: 0; padding: 0 var(--space-2);
+  background: var(--surface); color: var(--text-muted);
+  border-top-left-radius: var(--radius-sm);
+  font-size: 11px; line-height: 16px;
+}
+.live-map-credit[hidden] { display: none; }
+.live-map-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

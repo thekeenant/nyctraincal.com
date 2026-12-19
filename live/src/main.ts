@@ -2,7 +2,15 @@
 // the hand-drawn lines once per view, with trains and people gliding over
 // them every frame.
 
-import { LINE_METERS, ROPE_LINE_PIXELS, lineWidthAt, paperTile, trackOffset } from './draw';
+import {
+  LINE_METERS,
+  ROPE_LINE_PIXELS,
+  lanesOpen,
+  lineWidthAt,
+  paperTile,
+  setLanesOpen,
+  trackOffset,
+} from './draw';
 import { drawnShapes, loadMap, type Shape, type SubwayMap } from './geometry';
 import { LineLayers, MARGIN, lookOf } from './layers';
 import { Ink } from './ink';
@@ -10,6 +18,7 @@ import { Pencil } from './pencil';
 import { setUpThemeToggle } from './theme-toggle';
 import { setUpLiveCard } from './live-card';
 import { setUpIntroVideo } from './intro-video';
+import { setUpLayerPicker } from './layer-picker';
 import { setUpMapKeys } from './map-keys';
 import { Flight, fitBox } from './camera-flight';
 import { lineAt } from './line-hit';
@@ -77,6 +86,7 @@ function groupOf(route: string): string {
   return group;
 }
 const ink = new Ink();
+const ground = setUpLayerPicker(reducedMotion, groundChanged, setStatus);
 const pencil = new Pencil();
 let trains: LiveTrain[] = [];
 let clockSkew = 0; // server seconds minus this device's
@@ -93,7 +103,10 @@ function applyTheme(): void {
   theme = readTheme();
   // The paper is the canvas's CSS background, so the browser composites it
   // instead of the page repainting it every frame.
-  canvas.style.backgroundImage = `url(${paperTile(theme.paper, theme.grain)})`;
+  // A real map under the lines takes the paper's place.
+  canvas.style.backgroundImage = ground.paper
+    ? `url(${paperTile(theme.paper, theme.grain)})`
+    : 'none';
   viewMoved = true;
   viewMovedAt = 0;
   requestFrame();
@@ -259,6 +272,7 @@ function frame(time: number): void {
     // go blurry or the wrong width while the fingers move.
     const drawnScale = layers.shown?.view.scale ?? view.scale;
     const stretched = Math.abs(Math.log(view.scale / drawnScale)) > Math.log(STRETCH_LIMIT);
+    layers.paper = ground.paper;
     if (viewMoved && (settled || (stretched && !layers.busy))) {
       layers.start(view, theme, trackShapes, lineWidthAt(view.scale) < ROPE_LINE_PIXELS);
       viewMoved = false;
@@ -267,6 +281,7 @@ function frame(time: number): void {
   }
 
   ctx.clearRect(0, 0, view.width, view.height);
+  ground.follow(view, theme.dark);
   const shown = layers?.shown;
   if (map && shown) {
     const now = Date.now() / 1000 + clockSkew;
@@ -890,6 +905,25 @@ function savePlace(): void {
   }, 400);
 }
 
+// The ropes and the walkers' walls follow the lanes, which close over a real
+// map, so they are built again when the paper comes or goes.
+function buildTracks(): void {
+  if (!map) return;
+  setLanesOpen(ground.paper);
+  if (followed !== null) closeDetail();
+  ropes = new Ropes(trackShapes, LINE_METERS, groupOf);
+  const ridership = crowd?.ridership ?? null;
+  crowd = new Crowd(map, trackShapes, LINE_METERS, LINE_METERS * CAR_WIDTH_LINES);
+  crowd.ridership = ridership;
+  fleet.people = crowd;
+  if (debug) Object.assign(window, { liveCrowd: crowd, liveTrackOffset: trackOffset });
+}
+
+function groundChanged(): void {
+  if (ground.paper !== lanesOpen()) buildTracks();
+  applyTheme();
+}
+
 // ---- Start ---------------------------------------------------------------
 
 async function start(): Promise<void> {
@@ -914,9 +948,7 @@ async function start(): Promise<void> {
     return;
   }
   trackShapes = drawnShapes(map);
-  ropes = new Ropes(trackShapes, LINE_METERS, groupOf);
-  crowd = new Crowd(map, trackShapes, LINE_METERS, LINE_METERS * CAR_WIDTH_LINES);
-  fleet.people = crowd;
+  buildTracks();
   // Real crowd sizes and the cards' ridership lines once the data loads;
   // without it the made-up counts stay and the cards leave the lines out.
   loadRidership().then(
@@ -927,7 +959,6 @@ async function start(): Promise<void> {
     },
     () => undefined,
   );
-  if (debug) Object.assign(window, { liveCrowd: crowd, liveTrackOffset: trackOffset });
   layers = new LineLayers(map, lineWidthAt);
   layers.faded = picks.faded;
   const rect = canvas.getBoundingClientRect();

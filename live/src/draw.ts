@@ -78,8 +78,22 @@ export const TRACK_HALF_LINES = 1;
 // Wide enough for a platform strip between neighbors' tracks, where crowds
 // wait.
 const LANE_LINES = 6;
+// Over a real street map the lanes close up, so every line runs on its own
+// street; lines that share one then draw over each other, as their tracks do.
+let open = true;
+
+/** Whether the lanes are open, as they are on the paper. */
+export function lanesOpen(): boolean {
+  return open;
+}
+
+/** Opens the lanes for the paper or closes them over a real map. */
+export function setLanesOpen(value: boolean): void {
+  open = value;
+}
 
 export function laneOffset(shape: Pick<Shape, 'route' | 'direction'>, width: number): number {
+  if (!open) return 0;
   const lane = LANES[lineOf(shape.route)] ?? 0;
   return lane * width * LANE_LINES * (shape.direction === 'S' ? -1 : 1);
 }
