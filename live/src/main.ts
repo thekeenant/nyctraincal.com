@@ -23,7 +23,7 @@ import { Crowd } from './people';
 import { DetailPanel } from './detail-panel';
 import { LinePicks } from './line-picks';
 import { stationText, stopEntries, trainText, type PickText } from './picks';
-import { drawTripRoute } from './trip-route';
+import { drawTripFlags, drawTripRoute, tripBounds, tripEnds } from './trip-route';
 import type { Life } from './people';
 import { placeHash, readPlace } from './place-link';
 import { StopPanel } from './stop-panel';
@@ -35,6 +35,8 @@ import { fetchTrains, type LiveTrain } from './trains-api';
 import { View } from './view';
 
 const POLL_MS = 15000;
+const FLIGHT_MS = 700; // showing a whole trip
+const FIT_PAD_PIXELS = 48; // room around a whole trip, for its flags
 const SETTLE_MS = 180; // redraw the lines this long after the view stops moving
 // While zooming, the lines are redrawn once their drawing is this many times
 // too big or too small.
@@ -143,6 +145,12 @@ function zoomAt(factor: number, sx: number, sy: number): void {
 // glide after a fling, in pixels a second. Both stop at a touch.
 let zoomAnimation: { from: number; to: number; x: number; y: number; start: number } | null = null;
 let glide: { x: number; y: number } | null = null;
+// A smooth move of the whole camera, to show a trip from end to end.
+let flight: {
+  from: [number, number, number];
+  to: [number, number, number];
+  start: number;
+} | null = null;
 const ZOOM_MS = 260;
 const GLIDE_SLOWING = 4;
 
@@ -161,10 +169,43 @@ function animateZoom(factor: number, sx: number, sy: number): void {
 function stopMotion(): void {
   zoomAnimation = null;
   glide = null;
+  flight = null;
 }
 
-// Moves any zoom or glide on by one frame.
+// Flies the camera to show the box [x0, y0, x1, y1] (map meters) whole in
+// the part of the map no card covers.
+function flyTo([x0, y0, x1, y1]: [number, number, number, number]): void {
+  const [sx, sy] = uncoveredMiddle(canvas);
+  // The uncovered area is about twice the distance from its middle to the
+  // nearer edge each way.
+  const w = Math.max(80, 2 * Math.min(sx, view.width - sx) - 2 * FIT_PAD_PIXELS);
+  const h = Math.max(80, 2 * Math.min(sy, view.height - sy) - 2 * FIT_PAD_PIXELS);
+  const scale = clampScale(Math.min(w / Math.max(1, x1 - x0), h / Math.max(1, y1 - y0)));
+  const cx = (x0 + x1) / 2 - (sx - view.width / 2) / scale;
+  const cy = (y0 + y1) / 2 - (sy - view.height / 2) / scale;
+  const to: [number, number, number] = [cx, cy, scale];
+  if (reducedMotion.matches) {
+    [view.cx, view.cy, view.scale] = to;
+    moved();
+    return;
+  }
+  flight = { from: [view.cx, view.cy, view.scale], to, start: performance.now() };
+  requestFrame();
+}
+
+// Moves any zoom, glide or flight on by one frame.
 function stepMotion(time: number, dt: number): void {
+  if (flight) {
+    const t = Math.min(1, (time - flight.start) / FLIGHT_MS);
+    const e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    const [fx, fy, fs] = flight.from;
+    const [tx, ty, ts] = flight.to;
+    view.scale = fs * (ts / fs) ** e;
+    view.cx = fx + (tx - fx) * e;
+    view.cy = fy + (ty - fy) * e;
+    moved();
+    if (t >= 1) flight = null;
+  }
   if (zoomAnimation) {
     const t = Math.min(1, (time - zoomAnimation.start) / ZOOM_MS);
     const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
@@ -232,7 +273,7 @@ function frame(time: number): void {
   lastTime = time;
 
   stepMotion(time, dt);
-  if (zoomAnimation || glide) requestFrame();
+  if (zoomAnimation || glide || flight) requestFrame();
   if (layers) {
     const settled = time - viewMovedAt > SETTLE_MS && !pointers.size;
     // While a pinch or zoom goes on, the lines are redrawn whenever the
@@ -289,7 +330,16 @@ function frame(time: number): void {
     const follow = followNow();
     const life = follow?.life;
     if (life?.trip) {
-      drawTripRoute(ctx, view, map, life.trip.legs, life.leg, LINE_METERS, theme.ink);
+      drawTripRoute(
+        ctx,
+        view,
+        map,
+        life.trip.legs,
+        life.leg,
+        LINE_METERS,
+        (route) => lookOf(theme, route).marker,
+        theme.ink,
+      );
     }
     if (!roped || !shown.withLines) {
       ctx.drawImage(
@@ -329,6 +379,9 @@ function frame(time: number): void {
       trainShown,
     );
     walking?.draw(ctx, view, pencil, radius, theme.ink);
+    // The flags at either end of a followed trip stand over everything.
+    const ends = life?.trip ? tripEnds(map, life.trip.legs) : null;
+    if (ends) drawTripFlags(ctx, view, ends, pencil, theme.ink, theme.flags);
     const hoverRing =
       hoveredPerson !== null && hoveredPerson !== followed ? personPoint(hoveredPerson) : null;
     if (hoverRing) {
@@ -747,6 +800,14 @@ const detail = new DetailPanel(
     // Close enough to see people, if zoomed out since.
     if (followCamera && !peopleVisible()) view.scale = Math.max(view.scale, STOP_SCALE);
     moved();
+  },
+  () => {
+    // The whole trip in view, start flag to end flag; following stops.
+    const legs = followNow()?.life.trip?.legs;
+    const box = map && legs ? tripBounds(map, legs) : null;
+    if (!box) return;
+    followCamera = false;
+    flyTo(box);
   },
 );
 

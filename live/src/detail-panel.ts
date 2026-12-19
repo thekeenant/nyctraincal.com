@@ -29,7 +29,8 @@ export class DetailPanel {
 
   /**
    * `closed` runs when someone closes it, `toggleLine` adds or drops a
-   * line, and `follow` turns the map following the person or train shown on or off.
+   * line, `follow` turns the map following the person or train shown on or
+   * off, and `showTrip` zooms out to a person's whole trip.
    */
   constructor(
     private readonly panel: HTMLElement,
@@ -39,6 +40,7 @@ export class DetailPanel {
     closed: () => void,
     private readonly toggleLine: (line: string) => void,
     private readonly follow: () => void,
+    private readonly showTrip: () => void,
   ) {
     close.addEventListener('click', () => {
       this.close();
@@ -95,7 +97,20 @@ export class DetailPanel {
     if (where) {
       parts.push(this.followButton(now.following));
     }
+    if (trip?.legs.length) parts.push(this.tripButton());
     this.body.replaceChildren(...parts);
+  }
+
+  // Zooms out to the whole trip, from its green flag to its red one.
+  private tripButton(): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'live-detail-action';
+    button.textContent = 'Show whole trip';
+    button.addEventListener('click', () => {
+      this.showTrip();
+    });
+    return button;
   }
 
   // Following on or off; dragging the map also lets them go.
