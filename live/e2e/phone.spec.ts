@@ -77,12 +77,16 @@ test('the train card folds its next stops', async ({ page }, info) => {
   await showATrain(page);
   const more = page.locator('#detail-more');
   await expect(more).toHaveAttribute('aria-label', 'Show next stops');
-  await expect(page.locator('.live-detail-action')).toBeHidden();
+  // Folded, the follow and add-line buttons both wait behind the chevron.
+  for (const action of await page.locator('.live-detail-action').all()) {
+    await expect(action).toBeHidden();
+  }
   await expectButtonsTappable(page);
   await shoot(page, info, 'train-folded');
 
   await more.tap();
-  await expect(page.locator('.live-detail-action')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Follow|^Following/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /your lines$/ })).toBeVisible();
   await expectButtonsTappable(page);
   await shoot(page, info, 'train-open');
 });
