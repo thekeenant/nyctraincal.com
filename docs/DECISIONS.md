@@ -225,3 +225,28 @@ edit.
   Production responses reach browsers as zstd from Cloudflare (checked with
   `curl`), so the server does not compress; a local Lighthouse run flags
   "text compression" for that reason only.
+
+- **The live map's water is the Census Bureau's TIGER hydrography, and the
+  parks are cut to the shore** (2026-12-18). The owner found it hard to see
+  where the land is, and saw park green past the shoreline. The water
+  (rivers, bays, the ocean and lakes) comes from the TIGER areal
+  hydrography, through TIGERweb's query service as GeoJSON, for a box
+  around the city: it covers New Jersey, Westchester and Nassau shores as
+  well as the city's, in one consistent dataset, and is public domain.
+  NYC's shoreline-clipped borough boundaries only cover the city, so water
+  drawn as "outside the boroughs" would flood New Jersey; OpenStreetMap's
+  water polygons are built for the whole planet (a download near 1 GB) and
+  would need assembling. The builder merges the pieces, cuts them to the
+  box, drops ponds and islands under 20,000 square meters and simplifies to
+  10 m: about 233 KB of water; 5 m would be about 340 KB for detail that
+  only shows zoomed far in. The parks are cut to the borough land and out
+  of the water in the builder, so no green reaches past the shore by
+  construction, and the page draws the faint shoreline along the water's
+  own edge so line and shading agree; the borough outlines it drew before
+  (25 m, from another dataset, so off from the water by up to tens of
+  meters) are dropped from the file. In all `subway-map.json` grows 39%
+  (534 KB to 744 KB) and 69% gzipped (122 KB to 207 KB). Polygon union,
+  intersection and difference come from the `geo` crate, in the builder
+  only. Sources:
+  https://www.census.gov/programs-surveys/geography/guidance/tiger-data-products-guide.html
+  and https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Hydro/MapServer/1.

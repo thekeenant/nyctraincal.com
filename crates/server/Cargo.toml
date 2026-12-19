@@ -35,6 +35,9 @@ bytes = "1"
 governor = { version = "0.10", default-features = false }
 # CIDR ranges for TRUSTED_PROXIES.
 ipnet = "2"
+# Polygon union, clipping and difference in build-subway-map: water from
+# many pieces, parks cut to the shore.
+geo = { version = "0.34", default-features = false }
 # Async cache with a TTL that coalesces concurrent misses into one fetch.
 moka = { version = "0.12", features = ["future"] }
 # HTTP client for the MTA feed; its default TLS is rustls, so no OpenSSL.
