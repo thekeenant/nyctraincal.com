@@ -10,6 +10,8 @@ import { Pencil } from './pencil';
 import { setUpThemeToggle } from './theme-toggle';
 import { setUpLiveCard } from './live-card';
 import { setUpIntroVideo } from './intro-video';
+import { setUpLayerPicker } from './layer-picker';
+import { setUpMapKeys } from './map-keys';
 import { Flight, fitBox } from './camera-flight';
 import { lineAt } from './line-hit';
 import { uncoveredMiddle } from './clear-middle';
@@ -81,6 +83,7 @@ function groupOf(route: string): string {
   return group;
 }
 const ink = new Ink();
+const ground = setUpLayerPicker(reducedMotion, groundChanged, setStatus);
 const pencil = new Pencil();
 let trains: LiveTrain[] = [];
 let clockSkew = 0; // server seconds minus this device's
@@ -97,7 +100,10 @@ function applyTheme(): void {
   theme = readTheme();
   // The paper is the canvas's CSS background, so the browser composites it
   // instead of the page repainting it every frame.
-  canvas.style.backgroundImage = `url(${paperTile(theme.paper, theme.grain)})`;
+  // A real map under the lines takes the paper's place.
+  canvas.style.backgroundImage = ground.paper
+    ? `url(${paperTile(theme.paper, theme.grain)})`
+    : 'none';
   viewMoved = true;
   viewMovedAt = 0;
   requestFrame();
@@ -265,6 +271,7 @@ function frame(time: number): void {
     const inLimit = layers.shown?.withLines === false ? SOFT_STRETCH_LIMIT : STRETCH_LIMIT;
     const stretch = view.scale / drawnScale;
     const stretched = stretch > inLimit || stretch < 1 / STRETCH_LIMIT;
+    layers.paper = ground.paper;
     if (viewMoved && (settled || (stretched && !layers.busy))) {
       layers.start(view, theme, trackShapes, lineWidthAt(view.scale) < ROPE_LINE_PIXELS);
       viewMoved = false;
@@ -273,6 +280,7 @@ function frame(time: number): void {
   }
 
   ctx.clearRect(0, 0, view.width, view.height);
+  ground.follow(view, theme.dark);
   const shown = layers?.shown;
   if (map && shown) {
     const now = Date.now() / 1000 + clockSkew;
@@ -584,29 +592,8 @@ canvas.addEventListener(
   { passive: false },
 );
 
-const KEY_STEP = 80;
-const KEY_PANS: Partial<Record<string, [number, number]>> = {
-  ArrowLeft: [KEY_STEP, 0],
-  ArrowRight: [-KEY_STEP, 0],
-  ArrowUp: [0, KEY_STEP],
-  ArrowDown: [0, -KEY_STEP],
-};
-
-canvas.addEventListener('keydown', (event) => {
-  const pan = KEY_PANS[event.key];
-  if (pan) panBy(...pan);
-  else if (event.key === '+' || event.key === '=') {
-    animateZoom(1.4, view.width / 2, view.height / 2);
-  } else if (event.key === '-') animateZoom(1 / 1.4, view.width / 2, view.height / 2);
-  else return;
-  event.preventDefault();
-});
-
-element('zoom-in', HTMLButtonElement).addEventListener('click', () => {
-  animateZoom(1.5, view.width / 2, view.height / 2);
-});
-element('zoom-out', HTMLButtonElement).addEventListener('click', () => {
-  animateZoom(1 / 1.5, view.width / 2, view.height / 2);
+setUpMapKeys(canvas, panBy, (factor) => {
+  animateZoom(factor, view.width / 2, view.height / 2);
 });
 
 // ---- Labels and search ---------------------------------------------------
@@ -917,6 +904,23 @@ function savePlace(): void {
   }, 400);
 }
 
+// The ropes and walkers' walls follow the lanes, which a real map closes.
+function buildTracks(): void {
+  if (!map) return;
+  if (followed !== null) closeDetail();
+  ropes = new Ropes(trackShapes, LINE_METERS, groupOf);
+  const ridership = crowd?.ridership ?? null;
+  crowd = new Crowd(map, trackShapes, LINE_METERS, LINE_METERS * CAR_WIDTH_LINES);
+  crowd.ridership = ridership;
+  fleet.people = crowd;
+  if (debug) Object.assign(window, { liveCrowd: crowd, liveTrackOffset: trackOffset });
+}
+
+function groundChanged(lanesMoved: boolean): void {
+  if (lanesMoved) buildTracks();
+  applyTheme();
+}
+
 // ---- Start ---------------------------------------------------------------
 
 async function start(): Promise<void> {
@@ -941,9 +945,7 @@ async function start(): Promise<void> {
     return;
   }
   trackShapes = drawnShapes(map);
-  ropes = new Ropes(trackShapes, LINE_METERS, groupOf);
-  crowd = new Crowd(map, trackShapes, LINE_METERS, LINE_METERS * CAR_WIDTH_LINES);
-  fleet.people = crowd;
+  buildTracks();
   // Real crowd sizes and the cards' ridership lines once the data loads;
   // without it the made-up counts stay and the cards leave the lines out.
   loadRidership().then(
@@ -954,7 +956,6 @@ async function start(): Promise<void> {
     },
     () => undefined,
   );
-  if (debug) Object.assign(window, { liveCrowd: crowd, liveTrackOffset: trackOffset });
   layers = new LineLayers(map, lineWidthAt);
   layers.faded = picks.faded;
   const rect = canvas.getBoundingClientRect();

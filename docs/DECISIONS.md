@@ -165,6 +165,58 @@ edit.
   pixel per CSS pixel, and loads only once the band is on screen. That put
   `/` back at 99 to 100.
 
+- **Real maps under the live map: OpenFreeMap streets, NYS aerial photos**
+  (2026-12-18). The owner asked for a toggle to "a real openstreet map
+  background", with options "kinda like google maps". `/live` has a layer
+  button in the corner with three choices: Paper (the hand-drawn map, the
+  default), Streets and Satellite. The choice is kept in `localStorage`.
+  - Streets: OpenFreeMap's hosted vector tiles, `positron` in light theme
+    and `dark` in dark theme, drawn by MapLibre GL JS. OpenFreeMap is free
+    with no key, no account, no request limit and no cookies, and allows
+    commercial use (https://openfreemap.org/,
+    https://openfreemap.org/tos/). Its credit is required:
+    "OpenFreeMap © OpenMapTiles © OpenStreetMap contributors"
+    (https://openfreemap.org/#attribution), shown along the map's bottom
+    edge while Streets is on. Alternatives: OpenStreetMap's own raster
+    tiles (raster only, and the OSM Foundation's tile usage policy limits
+    third-party use, https://operations.osmfoundation.org/policies/tiles/),
+    MapTiler, Stadia, Mapbox (keys and accounts, paid past a free tier).
+  - Satellite: New York State ITS's 2024 orthoimagery
+    (https://orthos.its.ny.gov/arcgis/rest/services/wms/2024/MapServer),
+    about 30 cm a pixel citywide, as cached Web Mercator tiles with CORS,
+    over USGS The National Map's imagery (public domain, to zoom 16) where
+    the state's flight stops. The state says the imagery is "available at
+    no cost" and that "web services are also available for use in GIS
+    software or map applications" (https://gis.ny.gov/orthoimagery-faqs,
+    https://gis.ny.gov/orthoimagery); USGS map services are public domain
+    with no usage restrictions
+    (https://www.usgs.gov/faqs/what-are-terms-uselicensing-map-services-and-data-national-map).
+    The state publishes no formal license text; if one is wanted in
+    writing, nysgis@its.ny.gov is the contact. Rejected: Esri World
+    Imagery (its terms need an ArcGIS account and key outside ArcGIS),
+    NYC's own tiles (moved behind a developer portal that needs sign-up).
+  - MapLibre GL JS 5 is installed from npm and bundled by Vite, as its own
+    chunk (about 305 KB gzipped) loaded only when Streets or Satellite is
+    picked: Paper loads no map library and no tiles. It never takes input;
+    our gestures drive it. Alternatives: Leaflet with raster tiles (no
+    vector streets in dark theme without a paid style), drawing the vector
+    tiles ourselves (far more code).
+  - Alignment: our map is in meters on a flat projection from 40.73,
+    -73.95; MapLibre draws Web Mercator. Each frame the view moves,
+    `live/src/map-camera.ts` turns the view's middle back into latitude
+    and longitude exactly, sets the zoom so north and south match, and
+    stretches the map east and west by the rest (0.5% to 0.9% across the
+    system; left out, the edges of a desktop screen drift by about 6 px).
+    Measured against MapLibre's own projection, points across the screen
+    land within 0.01 px at street zoom and 0.6 px zoomed all the way out,
+    at Times Sq, Atlantic Av, Flushing, Coney Island and the Bronx.
+    MapLibre draws in the same frame (`redraw()`), so it never trails a
+    pan or a followed train.
+  - With a real map on, our paper, water, shoreline and parks are hidden, and the
+    lanes that put lines sharing a street side by side close up, so every
+    line runs on its own street; lines that share one draw over each
+    other, as their tracks do.
+
 ## Search and sharing
 
 - **Each page's head is written by the edges, from core** (2026-12-18).

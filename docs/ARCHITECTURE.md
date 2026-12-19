@@ -82,6 +82,12 @@ hours. Nothing is pushed.
    each platform and fills each new train from it at the shared clock's
    hour, and the station and train cards say the hour's numbers; until it
    loads, the made-up counts stand in.
+5. The layer button can put a real map under the lines: OpenFreeMap's
+   streets or New York State's aerial photos (docs/DECISIONS.md). MapLibre
+   GL JS draws it, loaded as its own chunk only when one is picked, with
+   its camera set from the page's view every frame
+   (`live/src/map-camera.ts`). Its tiles come straight from those
+   providers to the browser; the edges are not involved.
 
 ## Layers
 
