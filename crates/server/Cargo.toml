@@ -22,7 +22,7 @@ path = "src/bin/build-subway-map.rs"
 
 [[bin]]
 name = "build-ridership"
-path = "src/bin/build-ridership.rs"
+path = "src/bin/build-ridership/main.rs"
 
 [dependencies]
 nyctraincal-core.workspace = true

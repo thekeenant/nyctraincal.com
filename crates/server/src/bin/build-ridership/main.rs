@@ -2,10 +2,13 @@
 //! live map in an average hour, from the MTA's real counts:
 //!
 //! ```text
-//! cargo run -p nyctraincal-server --bin build-ridership -- [answers folder]
+//! curl -LO https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip
+//! unzip gtfs_subway.zip -d gtfs
+//! cargo run -p nyctraincal-server --bin build-ridership -- gtfs [answers folder]
 //! ```
 //!
-//! With a folder, each answer is kept there and reused by the next run.
+//! With an answers folder, each answer from data.ny.gov is kept there and
+//! reused by the next run.
 //!
 //! It reads `web/subway-map.json` for the map's stations and asks NY Open
 //! Data (data.ny.gov, Socrata) for sums it computes on its side, so nothing
@@ -23,12 +26,17 @@
 //! The years are the last five full ones, 2021 to 2025. Each hour's count is
 //! divided by how many such days the five years had, which gives average
 //! entries per hour for a weekday, a Saturday and a Sunday. A complex shared
-//! by several map stations (Times Sq-42 St, with the Port Authority stop, is five) is split evenly among
-//! them, so its crowd is not drawn five times. Staten Island Railway stops
-//! without fare control get a share of St George's riders (see
-//! `split_among_stops`). The month factors say how much
-//! busier each month is than its year's average for that kind of day,
-//! averaged over the five years.
+//! by several map stations (Times Sq-42 St, with the Port Authority stop, is
+//! five) is split evenly among them, so its crowd is not drawn five times;
+//! the file lists those groups so a card can give the whole count. Staten
+//! Island Railway stops without fare control get a share of St George's
+//! riders (see `split_among_stops`) and are listed as estimates. The month
+//! factors say how much busier each month is than its year's average for
+//! that kind of day, averaged over the five years.
+//!
+//! Riders per car is an estimate: the system's entries in an hour, each
+//! riding `TRIP_MINUTES`, over the cars the static GTFS schedule runs then
+//! (see `cars_in_service`).
 //!
 //! The data is the MTA's, published on data.ny.gov under the OPEN-NY Terms
 //! of Use (https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52) with
@@ -45,6 +53,8 @@ use serde::de::DeserializeOwned;
 use tokio::task::JoinSet;
 use tracing::info;
 
+mod cars_in_service;
+
 const FIRST_YEAR: i32 = 2021;
 const LAST_YEAR: i32 = 2025;
 /// The 2020-2024 dataset, and the one that starts in 2025.
@@ -56,6 +66,8 @@ const ST_GEORGE: &str = "S31";
 /// Queries in flight at once, and tries per query.
 const PARALLEL_QUERIES: usize = 6;
 const MAX_TRIES: u32 = 3;
+/// About how long a subway ride lasts, for the riders-per-car estimate.
+const TRIP_MINUTES: f64 = 25.0;
 /// The tram to Roosevelt Island has a complex id too but is not on the map.
 const MODES: &str = "transit_mode in ('subway', 'staten_island_railway')";
 /// A station's 72 hours are one string of these, one character an hour:
@@ -138,6 +150,12 @@ struct Output {
     months: [[f64; 12]; 3],
     /// GTFS stop id to 72 levels: weekday, Saturday, Sunday, hours 0 to 23.
     stations: BTreeMap<String, String>,
+    /// Map stops that are one complex, whose counts add up to its count.
+    shared: Vec<Vec<String>>,
+    /// Stops whose count is an estimated share, not their own.
+    estimated: Vec<String>,
+    /// Estimated riders in an average car, per day type and hour.
+    riders_per_car: Week,
 }
 
 /// Entries per hour for each day type and hour of the day.
@@ -149,7 +167,12 @@ type MonthSums = BTreeMap<i32, [[f64; 12]; 3]>;
 async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt().with_target(false).init();
     let web = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web");
-    let cache = std::env::args().nth(1).map(PathBuf::from);
+    let gtfs = std::env::args()
+        .nth(1)
+        .map(PathBuf::from)
+        .context("usage: build-ridership <gtfs folder> [answers folder]")?;
+    let cache = std::env::args().nth(2).map(PathBuf::from);
+    let cars = cars_in_service::cars_in_service(&gtfs)?;
 
     let map_text = std::fs::read_to_string(web.join("subway-map.json"))
         .context("reading web/subway-map.json")?;
@@ -172,7 +195,26 @@ async fn main() -> anyhow::Result<()> {
         .collect();
 
     let (by_complex, month_sums) = fetch_years(cache.as_deref()).await?;
-    let (per_stop, system) = split_among_stops(&map_stops, &stations, &by_complex)?;
+    let Split {
+        per_stop,
+        shared,
+        estimated,
+    } = split_among_stops(&map_stops, &stations, &by_complex)?;
+    let mut system = [[0.0; 24]; 3];
+    for week in per_stop.values() {
+        for (d, day) in week.iter().enumerate() {
+            for (h, entries) in day.iter().enumerate() {
+                system[d][h] += entries;
+            }
+        }
+    }
+    let mut riders_per_car = [[0.0; 24]; 3];
+    for d in 0..3 {
+        for h in 0..24 {
+            let riding = system[d][h] * TRIP_MINUTES / 60.0;
+            riders_per_car[d][h] = (riding / cars[d][h] * 10.0).round() / 10.0;
+        }
+    }
 
     let peak = per_stop
         .values()
@@ -201,6 +243,9 @@ async fn main() -> anyhow::Result<()> {
         system: system.map(|day| day.map(f64::round)),
         months: month_factors(&month_sums),
         stations,
+        shared,
+        estimated,
+        riders_per_car,
     };
     let path = web.join("ridership.json");
     let text = serde_json::to_string(&output)?;
@@ -319,7 +364,7 @@ fn between(year: i32, month: u32, end_year: i32, end_month: u32) -> String {
     )
 }
 
-/// Gives each map station an even share of its complex, and sums the map.
+/// Gives each map station an even share of its complex.
 ///
 /// The Staten Island Railway takes fares only at St George and
 /// Tompkinsville, so its other stops have no count: riders who board there
@@ -329,7 +374,7 @@ fn split_among_stops(
     map_stops: &[String],
     stations: &HashMap<String, StationRow>,
     by_complex: &HashMap<String, Week>,
-) -> anyhow::Result<(BTreeMap<String, Week>, Week)> {
+) -> anyhow::Result<Split> {
     let mut stops_in: HashMap<&str, u32> = HashMap::new();
     for stop in map_stops {
         let station = stations
@@ -362,19 +407,34 @@ fn split_among_stops(
     *st_george = st_george.map(|day| day.map(|e| e / 2.0));
     let spread = 1.0 / f64::from(u32::try_from(unmeasured_sir.len())?);
     let each = st_george.map(|day| day.map(|e| e * spread));
-    for stop in unmeasured_sir {
-        per_stop.insert(stop, each);
+    for stop in &unmeasured_sir {
+        per_stop.insert(stop.clone(), each);
     }
 
-    let mut system = [[0.0; 24]; 3];
-    for week in per_stop.values() {
-        for (d, day) in week.iter().enumerate() {
-            for (h, entries) in day.iter().enumerate() {
-                system[d][h] += entries;
-            }
-        }
+    let mut by_complex_stops: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    for stop in map_stops {
+        by_complex_stops
+            .entry(stations[stop].complex_id.as_str())
+            .or_default()
+            .push(stop.clone());
     }
-    Ok((per_stop, system))
+    let shared = by_complex_stops
+        .into_values()
+        .filter(|stops| stops.len() > 1)
+        .collect();
+    Ok(Split {
+        per_stop,
+        shared,
+        estimated: unmeasured_sir,
+    })
+}
+
+/// Each map stop's share, the stops that are one complex, and the stops
+/// whose share is an estimate.
+struct Split {
+    per_stop: BTreeMap<String, Week>,
+    shared: Vec<Vec<String>>,
+    estimated: Vec<String>,
 }
 
 /// Each month's average day over its year's, per day type, averaged over
