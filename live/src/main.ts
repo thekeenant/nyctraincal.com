@@ -12,7 +12,7 @@ import {
   trackOffset,
 } from './draw';
 import { drawnShapes, loadMap, type Shape, type SubwayMap } from './geometry';
-import { LineLayers, lookOf } from './layers';
+import { LineLayers, MARGIN, lookOf } from './layers';
 import { Ink } from './ink';
 import { Pencil } from './pencil';
 import { setUpThemeToggle } from './theme-toggle';
@@ -356,11 +356,18 @@ function frame(time: number): void {
       const ease = Math.min(1, dt * 3);
       view.cx += (target[0] - (sx - view.width / 2) / view.scale - view.cx) * ease;
       view.cy += (target[1] - (sy - view.height / 2) / view.scale - view.cy) * ease;
-      // Following never holds the line layer back: it redraws a moment
-      // after each move, so it is never left stretched from another zoom.
-      if (!viewMoved) {
+      // The line layer is drawn with room around the screen, so following
+      // only redraws it as the camera nears the edge of that room: a
+      // redraw every moment made following a train stutter.
+      const drawn = layers?.shown?.view;
+      if (
+        !viewMoved &&
+        drawn &&
+        (Math.abs(view.cx - drawn.cx) * view.scale > view.width * MARGIN * 0.5 ||
+          Math.abs(view.cy - drawn.cy) * view.scale > view.height * MARGIN * 0.5)
+      ) {
         viewMoved = true;
-        viewMovedAt = time;
+        viewMovedAt = time - SETTLE_MS;
       }
       savePlace();
     }

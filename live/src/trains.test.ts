@@ -68,11 +68,12 @@ describe('drive', () => {
     return { p, est, maxStep, maxDv, maxAhead, caughtAt };
   }
 
-  it('zooms to catch up from far behind, never jumping', () => {
-    const run = chase(3000, 90);
-    // Caught up within a minute, at most 160 m/s: under 3 m a frame.
-    expect(run.caughtAt).toBeLessThan(60);
-    expect(run.maxStep).toBeLessThan(160 / 60 + 0.01);
+  it('hurries to catch up from far behind, never jumping', () => {
+    const run = chase(3000, 200);
+    // Caught up within a few minutes, at most 40 m/s, about a fast
+    // express: under 0.7 m a frame, so it never flashes ahead.
+    expect(run.caughtAt).toBeLessThan(150);
+    expect(run.maxStep).toBeLessThan(40 / 60 + 0.01);
     // Speed changes smoothly frame to frame, and it does not shoot past.
     expect(run.maxDv).toBeLessThan(1.5);
     expect(run.maxAhead).toBeLessThan(30);

@@ -19,6 +19,7 @@ import {
   carChain,
   drive,
   followLimits,
+  frontAt,
   sideOf,
   swingOf,
   type PlacedTrain,
@@ -167,13 +168,18 @@ export class Fleet {
       // yet: the MTA lists them well ahead.
       const waiting = train.arrival !== null && train.arrival - now > START_SOON_SECONDS;
       if (placed.d < 1 && waiting) continue;
+      const [cars, carMeters] = trainSize(train.route);
+      const length = cars * (carMeters + CAR_GAP_METERS);
+      // The MTA places a train by its stations; it is drawn by its front,
+      // which stands past the middle of a platform by half the train, so
+      // the whole train is beside the platform, and never off either end
+      // of its track.
+      placed.d = frontAt(placed.shape, placed.d, length);
       const last = this.shown.get(train.tripId);
       // The same train as last frame, near where it was: it moves on from
       // there. Anything else (new, rerouted, or the estimate far off after a
       // sleeping tab) starts where the estimate is.
       const same = last?.shapeId === placed.shape.id && Math.abs(last.d - placed.d) < SNAP_METERS;
-      const [cars, carMeters] = trainSize(train.route);
-      const length = cars * (carMeters + CAR_GAP_METERS);
       const est = placed.d;
       // How fast the estimate itself is moving, smoothed: the MTA's times
       // move it in steps.
@@ -209,7 +215,7 @@ export class Fleet {
       let dwell = this.dwells.get(id);
       if (dwell && dwell.shapeId !== shape.id) dwell = undefined;
       if (!dwell || dwell.phase === 'done') {
-        const next = nextStopOf(shape, p.d, dwell?.station);
+        const next = nextStopOf(shape, p.length, p.d, dwell?.station);
         if (next && next[1] - p.d < APPROACH_METERS) {
           dwell = {
             station: next[0],
@@ -228,7 +234,7 @@ export class Fleet {
       const head = pointAt(shape, p.d);
       const shown = this.walking && this.near(head.x, head.y);
       if (late || (!shown && p.d >= dwell.d - 0.5)) {
-        this.people?.dropOff(id, dwell.station, stationsFrom(shape, dwell.d));
+        this.people?.dropOff(id, dwell.station, stationsFrom(shape, p.length, dwell.d));
         dwell.phase = 'done';
         continue;
       }
@@ -357,7 +363,7 @@ export class Fleet {
         if (Math.abs(p.d - dwell.d) < 1 && p.speed < 0.5) this.openDoors(dwell.station, p);
         continue;
       }
-      const ahead = stationsFrom(p.placed.shape, dwell.d);
+      const ahead = stationsFrom(p.placed.shape, p.length, dwell.d);
       if (dwell.phase === 'arriving') {
         if (!p.stopped) continue;
         dwell.phase = 'alighting';
@@ -702,19 +708,39 @@ const HALO_ALPHA = 0.16;
 const HALO_MAX_PIXELS = 7;
 
 // The first stop at or ahead of `d` (bar `skip`, the one just made).
-function nextStopOf(shape: Shape, d: number, skip?: string): [string, number] | undefined {
-  return shape.stops.find(([id, sd]) => sd >= d - 1 && id !== skip);
+function nextStopOf(
+  shape: Shape,
+  length: number,
+  d: number,
+  skip?: string,
+): [string, number] | undefined {
+  return stopsFor(shape, length).find(([id, sd]) => sd >= d - 1 && id !== skip);
 }
 
 // The stations from the stop at `d` on, in order.
-function stationsFrom(shape: Shape, d: number): string[] {
-  return shape.stops.filter(([, sd]) => sd >= d - 1).map(([id]) => id);
+function stationsFrom(shape: Shape, length: number, d: number): string[] {
+  return stopsFor(shape, length)
+    .filter(([, sd]) => sd >= d - 1)
+    .map(([id]) => id);
+}
+
+// A shape's stops, each where a train this long stands its front there.
+const frontStops = new WeakMap<Shape, Map<number, [string, number][]>>();
+function stopsFor(shape: Shape, length: number): [string, number][] {
+  let byLength = frontStops.get(shape);
+  if (!byLength) frontStops.set(shape, (byLength = new Map<number, [string, number][]>()));
+  let stops = byLength.get(length);
+  if (!stops) {
+    stops = shape.stops.map(([id, sd]): [string, number] => [id, frontAt(shape, sd, length)]);
+    byLength.set(length, stops);
+  }
+  return stops;
 }
 
 // Who a train coming into view already carries: where they got on (a stop
 // or a few behind) and the stops still ahead.
 function riderStart(p: PlacedTrain): RiderStart {
-  const { stops } = p.placed.shape;
+  const stops = stopsFor(p.placed.shape, p.length);
   const next = Math.max(
     0,
     stops.findIndex(([, sd]) => sd >= p.d - 1),
@@ -742,9 +768,10 @@ function comingTo(
     const { shape } = p.placed;
     const dwell = dwells.get(p.train.tripId);
     const times = new Map(p.train.upcoming);
-    const next = shape.stops.findIndex(([, sd]) => sd >= p.d - 1);
+    const stops = stopsFor(shape, p.length);
+    const next = stops.findIndex(([, sd]) => sd >= p.d - 1);
     if (next < 0) continue;
-    for (const [station, sd] of shape.stops.slice(next, next + STOPS_AHEAD)) {
+    for (const [station, sd] of stops.slice(next, next + STOPS_AHEAD)) {
       // Due now only once it stands at the platform: pulling in, it is
       // still on its way, however late the MTA says it is.
       const here =

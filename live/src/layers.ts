@@ -20,7 +20,7 @@ import { Pencil, softenEdges } from './pencil';
 import type { Look, Theme } from './theme';
 import { View } from './view';
 
-const MARGIN = 0.15; // extra drawing around the view, for panning
+export const MARGIN = 0.15; // extra drawing around the view, for panning
 const BUDGET_MS = 7;
 // Parks are shaded lightly, a wash under the lines, with their edges rubbed
 // soft across this many pixels.
