@@ -5,6 +5,20 @@
 import type { Ring, Shape } from './geometry';
 import type { View } from './view';
 
+// The marker line is drawn this many meters wide (a real track pair is
+// about 10), never thinner than a pen. Cars are a little wider, and much
+// longer (15 to 23 m), so they read as cars, not squares.
+export const LINE_METERS = 6;
+const MIN_LINE_PIXELS = 2.5;
+// From this line width in pixels the lines are ropes, drawn every frame,
+// that trains carry and drag; below it they are drawn once per view.
+export const ROPE_LINE_PIXELS = 4;
+
+/** How wide a line is drawn, in pixels, at a zoom in pixels per meter. */
+export function lineWidthAt(scale: number): number {
+  return Math.max(MIN_LINE_PIXELS, scale * LINE_METERS);
+}
+
 // Each line family sits in its own lane so lines that share track (A and D
 // on Central Park West, N and B in Brooklyn) show side by side instead of
 // on top of each other. Lanes are line widths from the shape's center.
