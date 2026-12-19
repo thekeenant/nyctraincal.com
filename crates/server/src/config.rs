@@ -1,6 +1,7 @@
 //! Settings read from the environment once at startup.
 
 use std::fmt;
+use std::path::PathBuf;
 use std::str::FromStr;
 
 use crate::client_ip::TrustedProxies;
@@ -14,6 +15,9 @@ pub(crate) struct Config {
     pub(crate) gtag_id: Option<GtagId>,
     /// Peers whose forwarding headers name the real client (`TRUSTED_PROXIES`).
     pub(crate) trusted_proxies: TrustedProxies,
+    /// Where the usage counts are saved (`USAGE_FILE`); unset keeps them in
+    /// memory only.
+    pub(crate) usage_file: Option<PathBuf>,
 }
 
 /// A Google Analytics measurement id. It is pasted into JavaScript, so only
@@ -45,6 +49,7 @@ impl Config {
         let port = lookup("PORT");
         let gtag_id = lookup("GTAG_ID");
         let trusted_proxies = lookup("TRUSTED_PROXIES");
+        let usage_file = non_blank(lookup("USAGE_FILE").as_deref()).map(PathBuf::from);
 
         let port = match non_blank(port.as_deref()) {
             None => DEFAULT_PORT,
@@ -63,6 +68,7 @@ impl Config {
             port,
             gtag_id,
             trusted_proxies,
+            usage_file,
         })
     }
 }
@@ -115,6 +121,7 @@ mod tests {
                 port: 3000,
                 gtag_id: None,
                 trusted_proxies: TrustedProxies::default(),
+                usage_file: None,
             }))
         );
     }
@@ -127,6 +134,7 @@ mod tests {
                 port: 3000,
                 gtag_id: None,
                 trusted_proxies: TrustedProxies::default(),
+                usage_file: None,
             }))
         );
     }
@@ -138,11 +146,13 @@ mod tests {
                 ("PORT", "8080"),
                 ("GTAG_ID", "G-AB_12-c"),
                 ("TRUSTED_PROXIES", "203.0.113.0/24"),
+                ("USAGE_FILE", "/data/usage.json"),
             ]),
             ok(eq(&Config {
                 port: 8080,
                 gtag_id: Some(GtagId("G-AB_12-c".to_owned())),
                 trusted_proxies: "203.0.113.0/24".parse().unwrap(),
+                usage_file: Some(PathBuf::from("/data/usage.json")),
             }))
         );
     }

@@ -58,6 +58,19 @@ edit.
   gets `packages: write`. Why: a moved tag cannot change what runs, and a
   compromised step cannot write to the repo.
 
+- **Usage counts in a JSON file, server only** (2026-12-19, #26). The server
+  counts feed fetches per day, line and client (Apple, Google, Outlook,
+  other calendar, page preview), and distinct devices from a hash of client
+  IP and User-Agent with a random salt per day. The salt and hashes are
+  dropped when the day ends, so no IP is stored and past days keep only
+  counts. It is saved to `USAGE_FILE` every minute and shown at `/statsz`,
+  open to anyone, since it holds only totals. Why: calendar apps fetch the
+  feeds directly, so Google Analytics never sees subscribers, and the
+  request log is lost on each restart. A JSON file of a few kilobytes a day
+  needs no database. The Worker does not serve `/statsz`: it has no storage,
+  and it is not deployed. Google fetches each feed once for all its users,
+  so Google counts show only which lines have a subscriber.
+
 ## Product
 
 - **JSON alerts endpoint instead of the FullCalendar month grid**

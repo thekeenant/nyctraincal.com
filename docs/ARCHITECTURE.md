@@ -103,7 +103,7 @@ core, so the two targets cannot drift.
 
 ## Routes
 
-Both edges serve the same routes with the same responses.
+Both edges serve the same routes with the same responses, except `/statsz`.
 
 | Route | Server | Worker |
 | --- | --- | --- |
@@ -112,6 +112,7 @@ Both edges serve the same routes with the same responses.
 | `GET /analytics.js` | handler (empty without `GTAG_ID`) | Worker first |
 | `GET /api/trains.json` | handler | Worker first |
 | `GET /healthz` | handler | Worker first |
+| `GET /statsz` | usage counts page | not served (no storage) |
 | `GET /`, `/index.html` | `index.html` with the home page's head | Worker first, same |
 | `GET /trains/{line}` | `index.html` with the line's own head | Worker first, same |
 | `GET /live`, `/live.html` | `live.html` with its head | Worker first, same |
