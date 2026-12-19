@@ -297,6 +297,38 @@ function frame(time: number): void {
     fleet.dwell(dt);
     walking?.step(dt, shown.stations, fleet, Date.now() / 1000 + clockSkew);
 
+    // The camera moves before anything is drawn, so a frame shows the one
+    // moment: what it follows, and the map around it, where they are now.
+    const follow = followNow();
+    // The camera keeps the person or train followed in the middle of the
+    // map no card covers, not under a card.
+    const target = follow?.at ?? (trainShown ? fleet.middleOf(trainShown, LINE_METERS) : null);
+    if (followCamera && target) {
+      const [sx, sy] = uncoveredMiddle(canvas);
+      // It follows a smoothed spot: a walker's small steps around others
+      // never shake the view, and it glides after a long step.
+      const smooth = (followSmooth ??= [target[0], target[1]]);
+      const settle = Math.min(1, dt * 8);
+      smooth[0] += (target[0] - smooth[0]) * settle;
+      smooth[1] += (target[1] - smooth[1]) * settle;
+      const ease = Math.min(1, dt * 3);
+      view.cx += (smooth[0] - (sx - view.width / 2) / view.scale - view.cx) * ease;
+      view.cy += (smooth[1] - (sy - view.height / 2) / view.scale - view.cy) * ease;
+      // The line layer is drawn with room around the screen, so following
+      // only redraws it as the camera nears the edge of that room: a
+      // redraw every moment made following a train stutter.
+      const drawn = layers?.shown?.view;
+      if (
+        !viewMoved &&
+        drawn &&
+        (Math.abs(view.cx - drawn.cx) * view.scale > view.width * MARGIN * 0.5 ||
+          Math.abs(view.cy - drawn.cy) * view.scale > view.height * MARGIN * 0.5)
+      ) {
+        viewMoved = true;
+        viewMovedAt = time - SETTLE_MS;
+      }
+      savePlace();
+    } else followSmooth = null;
     const layerView = shown.view;
     const k = view.scale / layerView.scale;
     // Snapped to whole device pixels when not scaling, so the cached lines
@@ -307,8 +339,6 @@ function frame(time: number): void {
     // the lines and the view is zoomed out, so nothing snaps on a zoom.
     const roped =
       ropes !== null && (lineWidthAt(view.scale) >= ROPE_LINE_PIXELS || !shown.withLines);
-    // A followed person's trip lies under the lines and the trains.
-    const follow = followNow();
     const life = follow?.life;
     if (life?.trip) {
       drawTripRoute(
@@ -381,29 +411,6 @@ function frame(time: number): void {
       ctx.beginPath();
       ctx.arc(view.x(follow.at[0]), view.y(follow.at[1]), radius * 2.6 + 3, 0, Math.PI * 2);
       ctx.stroke();
-    }
-    // The camera keeps the person or train followed in the middle of the
-    // map no card covers, not under a card.
-    const target = follow?.at ?? (trainShown ? fleet.middleOf(trainShown, LINE_METERS) : null);
-    if (followCamera && target) {
-      const [sx, sy] = uncoveredMiddle(canvas);
-      const ease = Math.min(1, dt * 3);
-      view.cx += (target[0] - (sx - view.width / 2) / view.scale - view.cx) * ease;
-      view.cy += (target[1] - (sy - view.height / 2) / view.scale - view.cy) * ease;
-      // The line layer is drawn with room around the screen, so following
-      // only redraws it as the camera nears the edge of that room: a
-      // redraw every moment made following a train stutter.
-      const drawn = layers?.shown?.view;
-      if (
-        !viewMoved &&
-        drawn &&
-        (Math.abs(view.cx - drawn.cx) * view.scale > view.width * MARGIN * 0.5 ||
-          Math.abs(view.cy - drawn.cy) * view.scale > view.height * MARGIN * 0.5)
-      ) {
-        viewMoved = true;
-        viewMovedAt = time - SETTLE_MS;
-      }
-      savePlace();
     }
     if (trainShown) {
       const hit = fleet.placed.find((t) => t.train.tripId === trainShown);
@@ -762,6 +769,8 @@ let followed: number | null = null;
 let hoveredPerson: number | null = null;
 // Their trip, kept after they leave so the card can say they arrived.
 let followedLife: Life | null = null;
+// Where the camera is heading while it follows, smoothed.
+let followSmooth: [number, number] | null = null;
 let followCamera = false;
 let trainShown: string | null = null;
 
