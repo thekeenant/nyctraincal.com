@@ -243,6 +243,7 @@ function requestFrame(): void {
 
 function frame(time: number): void {
   frameRequested = false;
+  const started = performance.now();
   const interacting = pointers.size > 0 || time - lastInput < 250;
   const dt = Math.min(0.5, (time - lastTime) / 1000);
   lastTime = time;
@@ -427,7 +428,12 @@ function frame(time: number): void {
   // With reduced motion, draw only while something is changing.
   const busy = interacting || viewMoved || Boolean(layers?.busy);
   if (!reducedMotion.matches || busy) requestFrame();
+  // How long each frame's own work takes, for measuring with ?debug.
+  if (debug) frameTimes.push(performance.now() - started);
 }
+
+const frameTimes: number[] = [];
+if (debug) Object.assign(window, { liveFrameTimes: frameTimes });
 
 // ---- Input ---------------------------------------------------------------
 
