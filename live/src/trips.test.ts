@@ -26,6 +26,20 @@ describe('Router', () => {
     expect(legs?.[0]?.board).toBe(idOf('Borough Hall'));
   });
 
+  it('changes only where the MTA has a transfer', () => {
+    const plaza = router.complexOf('718');
+    expect(plaza).toContain('R09');
+    // Canal St on the 1 and on the A, C and E share a name, not a station.
+    const canalOn = (route: string): string =>
+      [...map.stations.values()].find(
+        (s) =>
+          s.name === 'Canal St' &&
+          (map.byStation.get(s.id) ?? []).some((shape) => shape.route === route),
+      )?.id ?? '';
+    expect(canalOn('1')).not.toBe('');
+    expect(router.complexOf(canalOn('1'))).not.toContain(canalOn('A'));
+  });
+
   it('chains legs: each starts where the last ended, or in its complex', () => {
     let seed = 1;
     const random = (): number => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
