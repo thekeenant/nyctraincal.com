@@ -142,8 +142,16 @@ mod tests {
         );
         let page = get("live.html").expect("web/live.html exists");
         let page = String::from_utf8_lossy(&page.body).into_owned();
+        // Each committed file it links to carries its own fingerprint. The
+        // live map's built script is checked only where it was built: CI's
+        // Rust job serves web/ without web/build/.
         expect_that!(page, contains_substring(format!("/app.css?v={print}")));
-        expect_that!(page.contains("?v=\""), eq(false));
+        let live_css = Web::get("live.css").expect("web/live.css exists");
+        let live_print = fingerprint(&live_css.metadata.sha256_hash());
+        expect_that!(
+            page,
+            contains_substring(format!("/live.css?v={live_print}"))
+        );
     }
 
     #[gtest]
