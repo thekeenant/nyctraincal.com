@@ -1,7 +1,7 @@
 // The trains: where each one is drawn this frame, the riders in its cars,
 // and which ones stand at a station with their doors open.
 
-import { addBlob, addCar, bendAt, riderSpots, seedOf, trackOffset } from './draw';
+import { addBlob, addCar, bendAt, lineOf, riderSpots, seedOf, trackOffset } from './draw';
 import { trackKey, type Car } from './ropes';
 import { pointAt, placeTrain, type Placed, type Shape, type SubwayMap } from './geometry';
 import { FADED_ALPHA } from './line-picks';
@@ -258,7 +258,8 @@ export class Fleet {
     // No train's front ever moves into another train, checked on every
     // move: trains already out are laid down first, then each moves in turn
     // against where the others are.
-    const spacing = new Spacing(lineMeters * CAR_WIDTH_LINES * SPACING_REACH);
+    const carWidth = lineMeters * CAR_WIDTH_LINES;
+    const spacing = new Spacing(carWidth * SPACING_REACH, carWidth * SPACING_OVERLAP);
     const movers = new Map<PlacedTrain, Mover>();
     for (const p of all) {
       const mover = {
@@ -266,6 +267,8 @@ export class Fleet {
         d: p.d,
         length: p.length,
         side: sideOf(p, lineMeters),
+        line: lineOf(p.train.route),
+        swing: swingOf(p),
       };
       movers.set(p, mover);
       if (!moving.get(p.train.tripId)?.fresh) spacing.place(mover);
@@ -681,7 +684,8 @@ function swingReach(p: PlacedTrain): number {
 /**
  * The sideways swing of a train's line at each point along its shape, in
  * meters to the right of travel: outward on curves, by speed squared times
- * curvature, fading away from the train's middle.
+ * curvature, fading away from the train's middle. Never to the left, toward
+ * the line's other track.
  */
 export function swingOf(p: PlacedTrain): (along: number) => number {
   const { shape } = p.placed;
@@ -692,7 +696,10 @@ export function swingOf(p: PlacedTrain): (along: number) => number {
     const t = (along - middle) / reach;
     const fade = Math.exp(-t * t);
     const raw = -curvature(shape, along) * p.swing * SWING_PER_FORCE * fade;
-    return Math.max(-SWING_MAX_METERS, Math.min(SWING_MAX_METERS, raw));
+    // Only ever to the right, away from the line's other track, which runs
+    // on the left: two trains passing each other never swing together.
+    // On a curve the other way, the train on the outer track swings out.
+    return Math.max(0, Math.min(SWING_MAX_METERS, raw));
   };
 }
 
@@ -734,13 +741,13 @@ const SNAP_METERS = 5000;
 const CATCH_SPEED_PER_METER = 0.15;
 const CATCH_MAX_SPEED = 160;
 const CATCH_ACCEL_PER_METER = 0.02;
-// Two trains touch where one's track comes within this many car widths of
-// the other's: a car's width and a little, so two cars meeting at any angle
-// never overlap, yet under the 12 meters between a line's two tracks, so
-// trains passing the other way never hold each other up. A train looks this far past where it could stop for anything in
+// A front closing in on a train of its line across its way stops this many
+// car widths from its middle line, room for two cars' corners meeting at an
+// angle; one on a near-parallel track must stay this far to the side. A train looks this far past where it could stop for anything in
 // its way, checking every few meters; one placed afresh where another is
 // steps back this far at a time until clear.
-const SPACING_REACH = 1.05;
+const SPACING_REACH = 1.3;
+const SPACING_OVERLAP = 0.95;
 const SPACING_LOOK_METERS = 30;
 const SPACING_LOOK_STEP_METERS = 4;
 const FRESH_STEP_METERS = 10;

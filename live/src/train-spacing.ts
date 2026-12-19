@@ -16,6 +16,12 @@ const CELL_METERS = 40;
 // reaches a little further back along its track than its length: its body
 // is kept this much longer, and a car longer still.
 const TAIL_SLACK = 1.06;
+// A front counts as closing in on a train when a meter on brings it this
+// much nearer.
+const CLOSING_METERS = 0.01;
+// Two tracks this near parallel (the cosine of the angle between them) run
+// alongside.
+const PARALLEL_COS = 0.9;
 // A front stops this far short of another train.
 const GAP_METERS = 3;
 
@@ -27,9 +33,14 @@ export interface Mover {
   length: number;
   /** Meters right of the shape's line where it runs: its own track. */
   side: number;
+  /** The line it runs on, whose trains share tracks. */
+  line: string;
+  /** How far it swings further right on curves at a point, if it does. */
+  swing?: (along: number) => number;
 }
 
 interface Body {
+  line: string;
   xs: number[];
   ys: number[];
   cells: number[];
@@ -40,17 +51,21 @@ interface Body {
   maxY: number;
 }
 
-/**
- * Every train's body, on its own track, in a grid. Two trains touch where a
- * point of one comes within `reach` meters of the other's middle line: a
- * little under a car's width, so trains on tracks side by side, which are
- * drawn apart, never hold each other up.
- */
+/** Every train's body, on its own track, in a grid. */
 export class Spacing {
   private readonly bodies = new Map<Mover, Body>();
   private readonly grid = new Map<number, Set<Mover>>();
 
-  constructor(private readonly reach: number) {}
+  /**
+   * `reach`: how near a train may come to another of its line across its
+   * way, enough for two cars' corners meeting at an angle. `overlap`: how
+   * far to the side of one on a near-parallel track it must stay, a little
+   * under a car's width.
+   */
+  constructor(
+    private readonly reach: number,
+    private readonly overlap: number,
+  ) {}
 
   /** Puts a train's body where it is now. */
   place(m: Mover): void {
@@ -80,6 +95,7 @@ export class Spacing {
       set.add(m);
     }
     this.bodies.set(m, {
+      line: m.line,
       xs,
       ys,
       cells: [...cells],
@@ -117,42 +133,130 @@ export class Spacing {
     return to;
   }
 
-  /** Whether `m`'s whole body, with its front at `d`, is clear. */
+  /** Whether `m`'s whole body, with its front at `d`, is clear of others. */
   clearAt(m: Mover, d: number): boolean {
-    const back = Math.max(0, d - m.length);
-    for (let along = d; along >= back; along -= BODY_STEP_METERS) {
-      if (this.blocked(m, along)) return false;
+    const back = Math.max(0, d - m.length * TAIL_SLACK - BODY_STEP_METERS);
+    for (let along = d + GAP_METERS; along >= back; along -= BODY_STEP_METERS) {
+      if (this.overlaps(m, along)) return false;
     }
     return true;
   }
 
-  // Whether the point of `m`'s track at `along` is within reach of another
-  // train's body.
+  // Whether `m`'s front, coming to `along`, runs into another train: it
+  // comes near enough to touch it and closer than a meter before, so it is
+  // stopped before any part of it can overlap another.
   private blocked(m: Mover, along: number): boolean {
     const [x, y] = trackPoint(m, along);
+    const [px, py] = trackPoint(m, along - 1);
+    for (const body of this.bodiesNear(m, x, y)) {
+      const near = nearestOn(body, x, y);
+      if (!this.touches(m, body, near, x, y, px, py)) continue;
+      if (near.distance < distanceTo(body, px, py) - CLOSING_METERS) return true;
+    }
+    return false;
+  }
+
+  // Whether the point of `m`'s track at `along` would touch another body.
+  private overlaps(m: Mover, along: number): boolean {
+    const [x, y] = trackPoint(m, along);
+    const [px, py] = trackPoint(m, along - 1);
+    for (const body of this.bodiesNear(m, x, y)) {
+      if (this.touches(m, body, nearestOn(body, x, y), x, y, px, py)) return true;
+    }
+    return false;
+  }
+
+  // Whether a train at (x, y), running from (px, py), touches a body: on a
+  // near-parallel track, when it is less than a car's width to the side,
+  // however far ahead; across, within reach of its corners. Two lines whose
+  // tracks cross at an angle run at different levels, as in the city: a
+  // train passes over or under another line's train there, the upper one
+  // covering it, and is never held up by it.
+  private touches(
+    m: Mover,
+    body: Body,
+    near: Nearest,
+    x: number,
+    y: number,
+    px: number,
+    py: number,
+  ): boolean {
+    if (near.distance >= this.reach) return false;
+    const hx = x - px;
+    const hy = y - py;
+    const heading = Math.hypot(hx, hy) || 1;
+    const parallel = Math.abs((hx * near.ux + hy * near.uy) / heading) > PARALLEL_COS;
+    if (parallel) {
+      const aside = Math.abs((x - near.x) * -near.uy + (y - near.y) * near.ux);
+      return aside < this.overlap;
+    }
+    return body.line === m.line;
+  }
+
+  // The other bodies whose bounds a point is within.
+  private *bodiesNear(m: Mover, x: number, y: number): Generator<Body> {
     const near = this.grid.get(cellKey(cellOf(x), cellOf(y)));
-    if (!near) return false;
-    const reach = this.reach;
+    if (!near) return;
     for (const other of near) {
       if (other === m) continue;
       const body = this.bodies.get(other);
       if (!body) continue;
       if (x < body.minX || x > body.maxX || y < body.minY || y > body.maxY) continue;
-      const { xs, ys } = body;
-      if (xs.length === 1 && Math.hypot(x - (xs[0] ?? 0), y - (ys[0] ?? 0)) < reach) return true;
-      for (let i = 1; i < xs.length; i++) {
-        if (segmentDistance(x, y, xs[i - 1] ?? 0, ys[i - 1] ?? 0, xs[i] ?? 0, ys[i] ?? 0) < reach) {
-          return true;
-        }
-      }
+      yield body;
     }
-    return false;
   }
 }
 
 function trackPoint(m: Mover, along: number): [number, number] {
   const q = pointAt(m.shape, along);
-  return [q.x - q.dy * m.side, q.y + q.dx * m.side];
+  const off = m.side + (m.swing?.(along) ?? 0);
+  return [q.x - q.dy * off, q.y + q.dx * off];
+}
+
+// The nearest point of a body's middle line to a point, how far it is, and
+// the way the body runs there.
+interface Nearest {
+  x: number;
+  y: number;
+  distance: number;
+  ux: number;
+  uy: number;
+}
+
+function nearestOn(body: Body, x: number, y: number): Nearest {
+  const { xs, ys } = body;
+  let best = { x: xs[0] ?? 0, y: ys[0] ?? 0, distance: Infinity, ux: 1, uy: 0 };
+  for (let i = 1; i < xs.length; i++) {
+    const ax = xs[i - 1] ?? 0;
+    const ay = ys[i - 1] ?? 0;
+    const dx = (xs[i] ?? 0) - ax;
+    const dy = (ys[i] ?? 0) - ay;
+    const length2 = dx * dx + dy * dy;
+    const t = length2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / length2)) : 0;
+    const nx = ax + dx * t;
+    const ny = ay + dy * t;
+    const distance = Math.hypot(x - nx, y - ny);
+    if (distance < best.distance) {
+      const length = Math.sqrt(length2) || 1;
+      best = { x: nx, y: ny, distance, ux: dx / length, uy: dy / length };
+    }
+  }
+  if (xs.length === 1) best.distance = Math.hypot(x - best.x, y - best.y);
+  return best;
+}
+
+// The nearest a point comes to a body's middle line.
+function distanceTo(body: Body, x: number, y: number): number {
+  const { xs, ys } = body;
+  if (xs.length === 1) return Math.hypot(x - (xs[0] ?? 0), y - (ys[0] ?? 0));
+  let best = Infinity;
+  for (let i = 1; i < xs.length; i++) {
+    best = Math.min(
+      best,
+      segmentDistance(x, y, xs[i - 1] ?? 0, ys[i - 1] ?? 0, xs[i] ?? 0, ys[i] ?? 0),
+    );
+  }
+  return best;
 }
 
 function segmentDistance(
