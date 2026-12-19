@@ -26,7 +26,7 @@ export class DetailPanel {
 
   /**
    * `closed` runs when someone closes it, `toggleLine` adds or drops a
-   * line, and `follow` turns the map following the person shown on or off.
+   * line, and `follow` turns the map following the person or train shown on or off.
    */
   constructor(
     private readonly panel: HTMLElement,
@@ -76,28 +76,38 @@ export class DetailPanel {
     }
     const parts: HTMLElement[] = [from, now_, legs];
     if (where) {
-      // Following on or off; dragging the map also lets them go.
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'live-detail-action';
-      button.setAttribute('aria-pressed', String(now.following));
-      button.textContent = now.following ? 'Following on the map' : 'Follow on the map';
-      button.addEventListener('click', () => {
-        this.follow();
-      });
-      parts.push(button);
+      parts.push(this.followButton(now.following));
     }
     this.body.replaceChildren(...parts);
+  }
+
+  // Following on or off; dragging the map also lets them go.
+  private followButton(following: boolean): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'live-detail-action';
+    button.setAttribute('aria-pressed', String(following));
+    button.textContent = following ? 'Following on the map' : 'Follow on the map';
+    button.addEventListener('click', () => {
+      this.follow();
+    });
+    return button;
   }
 
   /**
    * Shows a train, its next stops with minutes to each, and a button to
    * add its line to yours or take it off.
    */
-  train(text: PickText, route: string, picked: boolean, stops: [string, number][]): void {
+  train(
+    text: PickText,
+    route: string,
+    picked: boolean,
+    stops: [string, number][],
+    following: boolean,
+  ): void {
     const line = lineOf(route);
     const times = stops.map(([stop, seconds]): [string, string] => [stop, minutesText(seconds)]);
-    const key = `t${text.title}|${JSON.stringify(times)}|${String(picked)}`;
+    const key = `t${text.title}|${JSON.stringify(times)}|${String(picked)}|${String(following)}`;
     if (key === this.shownKey) return;
     this.shownKey = key;
     this.panel.hidden = false;
@@ -123,6 +133,7 @@ export class DetailPanel {
     }
     this.body.replaceChildren(
       times.length ? list : paragraph('live-detail-status', text.detail),
+      this.followButton(following),
       button,
     );
   }

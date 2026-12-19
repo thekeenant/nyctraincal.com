@@ -2,7 +2,7 @@
 // the hand-drawn lines once per view, with trains and people gliding over
 // them every frame.
 
-import { paperTile, trackOffset } from './draw';
+import { laneOffset, lineOf, paperTile, trackOffset } from './draw';
 import { loadMap, type Shape, type SubwayMap } from './geometry';
 import { LineLayers, lookOf } from './layers';
 import { Ink } from './ink';
@@ -327,7 +327,16 @@ function frame(time: number): void {
     // Walkers are the same size as the riders in the cars.
     const radius = view.scale * LINE_METERS * CAR_WIDTH_LINES * RIDER_SIZE;
     pencil.frame(ratio);
-    fleet.draw(ctx, view, stroke, (route) => lookOf(theme, route), pencil, theme.ink, picks.faded);
+    fleet.draw(
+      ctx,
+      view,
+      stroke,
+      (route) => lookOf(theme, route),
+      pencil,
+      theme.ink,
+      picks.faded,
+      trainShown,
+    );
     walking?.draw(ctx, view, pencil, radius, theme.ink);
     const hoverRing =
       hoveredPerson !== null && hoveredPerson !== followed ? personPoint(hoveredPerson) : null;
@@ -347,18 +356,20 @@ function frame(time: number): void {
       ctx.beginPath();
       ctx.arc(view.x(follow.at[0]), view.y(follow.at[1]), radius * 2.6 + 3, 0, Math.PI * 2);
       ctx.stroke();
-      if (followCamera) {
-        const ease = Math.min(1, dt * 3);
-        view.cx += (follow.at[0] - view.cx) * ease;
-        view.cy += (follow.at[1] - view.cy) * ease;
-        // Following never holds the line layer back: it redraws a moment
-        // after each move, so it is never left stretched from another zoom.
-        if (!viewMoved) {
-          viewMoved = true;
-          viewMovedAt = time;
-        }
-        savePlace();
+    }
+    // The camera keeps the person or train followed in the middle.
+    const target = follow?.at ?? (trainShown ? fleet.middleOf(trainShown, LINE_METERS) : null);
+    if (followCamera && target) {
+      const ease = Math.min(1, dt * 3);
+      view.cx += (target[0] - view.cx) * ease;
+      view.cy += (target[1] - view.cy) * ease;
+      // Following never holds the line layer back: it redraws a moment
+      // after each move, so it is never left stretched from another zoom.
+      if (!viewMoved) {
+        viewMoved = true;
+        viewMovedAt = time;
       }
+      savePlace();
     }
     if (trainShown) {
       const hit = fleet.placed.find((t) => t.train.tripId === trainShown);
@@ -376,6 +387,7 @@ function frame(time: number): void {
           hit.train.route,
           picks.picked(hit.train.route),
           stops,
+          followCamera,
         );
       } else {
         trainShown = null;
@@ -556,6 +568,8 @@ const STATION_REACH = 12;
 // The zoom a found stop is shown at, in pixels per meter: cars and walkers
 // both show.
 const STOP_SCALE = 2.5;
+// How close, in pixels, a tap must be to a line to pick it.
+const LINE_TAP_PIXELS = 14;
 
 /** The train car or station under a point on the map, if any. */
 function targetAt(x: number, y: number): Target | null {
@@ -791,11 +805,57 @@ function tapAt(x: number, y: number): void {
     followedLife = null;
     pinned = target;
     trainShown = target.tripId;
+    followCamera = true;
     savePlace();
   } else {
     pinned = null;
     if (trainShown) closeDetail();
+    // A tap on a line adds it to your lines, or takes it off.
+    const line = lineAt(x, y);
+    if (line) picks.toggle(line);
   }
+}
+
+// The line under a point, if any: the nearest drawn line within a finger's
+// reach of it, where the lines are drawn at this zoom.
+function lineAt(x: number, y: number): string | null {
+  const width = lineWidthAt(view.scale);
+  const reach = Math.max(LINE_TAP_PIXELS, width);
+  const meters = width / view.scale;
+  const wx = view.worldX(x);
+  const wy = view.worldY(y);
+  const r = reach / view.scale;
+  let best: string | null = null;
+  let bestD = reach;
+  for (const shape of trackShapes) {
+    const off = laneOffset(shape, meters);
+    const { xs, ys } = shape;
+    for (let i = 1; i < xs.length; i++) {
+      const ax = xs[i - 1] ?? 0;
+      const ay = ys[i - 1] ?? 0;
+      const bx = xs[i] ?? 0;
+      const by = ys[i] ?? 0;
+      if (Math.max(ax, bx) < wx - r - Math.abs(off) || Math.min(ax, bx) > wx + r + Math.abs(off))
+        continue;
+      if (Math.max(ay, by) < wy - r - Math.abs(off) || Math.min(ay, by) > wy + r + Math.abs(off))
+        continue;
+      const length = Math.hypot(bx - ax, by - ay) || 1;
+      const nx = -(by - ay) / length;
+      const ny = (bx - ax) / length;
+      const px = ax + nx * off;
+      const py = ay + ny * off;
+      const t = Math.max(
+        0,
+        Math.min(1, ((wx - px) * (bx - ax) + (wy - py) * (by - ay)) / length ** 2),
+      );
+      const d = Math.hypot(wx - (px + (bx - ax) * t), wy - (py + (by - ay) * t)) * view.scale;
+      if (d < bestD) {
+        bestD = d;
+        best = lineOf(shape.route);
+      }
+    }
+  }
+  return best;
 }
 
 // The person under a point: someone walking, or a rider in a car.

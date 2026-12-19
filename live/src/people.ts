@@ -408,7 +408,7 @@ export class Crowd implements Riders {
       ctx.beginPath();
       addBlob(ctx, x, y, r, r * 0.95, life.seed);
       pencil.shade(ctx, color, [x, y, 0, life.seed]);
-      softenEdges(ctx, r * 0.5);
+      softenEdges(ctx, Math.min(r * 0.5, 2));
     }
   }
 

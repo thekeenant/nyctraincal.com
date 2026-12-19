@@ -7,6 +7,7 @@ import { pointAt, placeTrain, type Placed, type Shape, type SubwayMap } from './
 import { FADED_ALPHA } from './line-picks';
 import type { CarDoor, Coming, Riders, RiderStart } from './people';
 import { softenEdges, type Pencil, type PencilPin } from './pencil';
+import { drawBadges, type Badge } from './route-badge';
 import { Spacing, type Mover } from './train-spacing';
 import type { LiveTrain } from './trains-api';
 import type { View } from './view';
@@ -413,14 +414,19 @@ export class Fleet {
     pencil: Pencil,
     ink: string,
     faded: (route: string) => boolean = () => false,
+    highlight: string | null = null,
   ): void {
     const { layerView, layerWidth, roped } = stroke;
+    // The cars of the train picked out, for a soft halo around them.
+    const halo: [number, number, number, number, number][] = [];
+    // Each train's route bullet, on its front car, once cars are big enough
+    // to carry one.
+    const badges: Badge[] = [];
     const k = view.scale / layerView.scale;
     const width = roped ? view.scale * stroke.lineMeters : layerWidth * k;
     // Meters per line width of the lines the cars sit on.
     const meters = roped ? stroke.lineMeters : layerWidth / layerView.scale;
     const carWidth = Math.max(3, width * CAR_WIDTH_LINES);
-    // Riders by how opaque their train is drawn.
     // Riders by how opaque their train is drawn, then by car, each with the
     // car's pin, so their shading moves with it.
     const riderLists = new Map<number, Rider[]>();
@@ -487,6 +493,19 @@ export class Fleet {
         }
         if (x < -60 || y < -60 || x > view.width + 60 || y > view.height + 60) continue;
         list.push([x, y, pieceLength, angle, seed + c * 31]);
+        if (train.tripId === highlight) halo.push([x, y, pieceLength, angle, seed + c * 31]);
+        if (c === 0 && !whole && carWidth >= BADGE_MIN_PIXELS) {
+          // In the middle of the car, which riders leave clear for the doors.
+          badges.push({
+            x,
+            y,
+            radius: carWidth * 0.27,
+            route: train.route,
+            color: look.marker,
+            alpha,
+            seed,
+          });
+        }
         this.hits.push({ train, shape, x, y, r: Math.max(pieceLength, carWidth) / 2 + 4 });
         if (!whole && carWidth >= 7) {
           const cos = Math.cos(angle);
@@ -507,6 +526,17 @@ export class Fleet {
     }
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
+    if (halo.length) {
+      // Drawn first and wide: each car then clears what is under it, so only
+      // the ring around the train stays.
+      ctx.globalAlpha = HALO_ALPHA;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = Math.min(carWidth * 0.9, HALO_MAX_PIXELS * 2);
+      ctx.beginPath();
+      for (const [x, y, len, angle, seed] of halo) addCar(ctx, x, y, len, carWidth, angle, seed);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     for (const [key, list] of byColor) {
       // Just the cars, shaded in their color with no outline, their edges
       // rubbed lighter so they fade out the way a pencil's do.
@@ -518,7 +548,7 @@ export class Fleet {
         ctx.beginPath();
         addCar(ctx, x, y, len, carWidth, angle, seed);
         pencil.shade(ctx, color, [x, y, angle, seed]);
-        softenEdges(ctx, carWidth * 0.18);
+        softenEdges(ctx, Math.min(carWidth * 0.18, EDGE_MAX_PIXELS));
       }
       ctx.globalAlpha = 1;
     }
@@ -538,7 +568,17 @@ export class Fleet {
         pencil.shade(ctx, ink, pin, false);
       }
     }
+    drawBadges(ctx, pencil, badges);
     ctx.globalAlpha = 1;
+  }
+
+  /** Where a train's middle is, in meters, on its own track. */
+  middleOf(tripId: string, lineMeters: number): [number, number] | null {
+    const p = this.placed.find((t) => t.train.tripId === tripId);
+    if (!p) return null;
+    const q = pointAt(p.placed.shape, p.d - p.length / 2);
+    const side = sideOf(p, lineMeters);
+    return [q.x - q.dy * side, q.y + q.dx * side];
   }
 
   /**
@@ -695,14 +735,23 @@ const CATCH_SPEED_PER_METER = 0.15;
 const CATCH_MAX_SPEED = 160;
 const CATCH_ACCEL_PER_METER = 0.02;
 // Two trains touch where one's track comes within this many car widths of
-// the other's: under one, so trains on tracks side by side never hold each
-// other up. A train looks this far past where it could stop for anything in
+// the other's: a car's width and a little, so two cars meeting at any angle
+// never overlap, yet under the 12 meters between a line's two tracks, so
+// trains passing the other way never hold each other up. A train looks this far past where it could stop for anything in
 // its way, checking every few meters; one placed afresh where another is
 // steps back this far at a time until clear.
-const SPACING_REACH = 0.8;
+const SPACING_REACH = 1.05;
 const SPACING_LOOK_METERS = 30;
 const SPACING_LOOK_STEP_METERS = 4;
 const FRESH_STEP_METERS = 10;
+// Cars this many pixels wide or more carry their route's bullet.
+const BADGE_MIN_PIXELS = 12;
+// A car's edge fades over at most this many pixels, a pencil's width.
+const EDGE_MAX_PIXELS = 3;
+// How strong the halo around a picked train is.
+const HALO_ALPHA = 0.16;
+// How wide the halo reaches past a car, at most, in pixels.
+const HALO_MAX_PIXELS = 7;
 // A train placed afresh fades in over this many seconds.
 const APPEAR_SECONDS = 0.6;
 
