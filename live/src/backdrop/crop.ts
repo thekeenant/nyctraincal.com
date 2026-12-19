@@ -1,5 +1,5 @@
 // The backdrop shows one small area of the map, so it builds only the
-// track, land and parks in and around that area, and follows only the
+// track, water and parks in and around that area, and follows only the
 // trains heading for a stop on that track: a small part of the network and of
 // the trains, which keeps loading and each frame short.
 
@@ -84,7 +84,7 @@ function overlaps(box: Box, flat: number[]): boolean {
 
 /**
  * The map as far as it reaches `box`: each shape's stretch inside it, and
- * the land and parks that overlap it. Stations stay, since shapes name
+ * the water and parks that overlap it. Stations stay, since shapes name
  * their stops by id.
  */
 export function cropMap(raw: RawMap, box: Box): RawMap {
@@ -104,7 +104,7 @@ export function cropMap(raw: RawMap, box: Box): RawMap {
   return {
     stations: raw.stations,
     shapes,
-    land: (raw.land ?? []).filter((ring) => overlaps(box, ring)),
+    water: (raw.water ?? []).filter((ring) => overlaps(box, ring)),
     parks: (raw.parks ?? []).filter((ring) => overlaps(box, ring)),
   };
 }

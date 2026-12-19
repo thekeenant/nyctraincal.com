@@ -1,4 +1,4 @@
-// The parks, lines, stations and shoreline, drawn once per view onto an offscreen
+// The water, parks, lines, stations and shoreline, drawn once per view onto an offscreen
 // canvas a little bigger than the screen. Drawing runs a few milliseconds a
 // frame; until it is done the last drawing slides and scales with the view.
 
@@ -14,7 +14,7 @@ import {
   strokeMarker,
   strokeOutline,
 } from './draw';
-import { pointAt, type Shape, type SubwayMap } from './geometry';
+import { pointAt, type Box, type Ring, type Shape, type SubwayMap } from './geometry';
 import type { StationSpot } from './people';
 import { Pencil, softenEdges } from './pencil';
 import type { Look, Theme } from './theme';
@@ -27,6 +27,18 @@ const BUDGET_MS = 7;
 const PARK_ALPHA_LIGHT = 0.5;
 const PARK_ALPHA_DARK = 0.42;
 const PARK_EDGE_PIXELS = 6;
+// Water is a wash as light, under the parks, so the rivers read as water
+// without pulling the eye from the lines; in dark mode lighter still, so
+// the dark blue lines that cross it stay clear.
+const WATER_ALPHA_LIGHT = 0.5;
+const WATER_ALPHA_DARK = 0.36;
+// Its edge is rubbed soft across up to this many pixels, less zoomed out so
+// a river a few pixels wide is not rubbed away.
+const WATER_EDGE_PIXELS = 8;
+const WATER_EDGE_PER_SCALE = 40;
+// Toward the box it is cut to, the water fades out over this many meters,
+// so the sketch ends soft instead of on a ruled line.
+const WATER_FADE_METERS = 2500;
 
 interface Drawing {
   view: View;
@@ -49,11 +61,21 @@ export class LineLayers {
   private scratch = document.createElement('canvas');
   private pencil = new Pencil();
   private ratio = 1;
+  /** The box the water is cut to, whose sides are no shore. */
+  private readonly waterCut: Box;
 
   constructor(
     private readonly map: SubwayMap,
     private readonly lineWidthAt: (scale: number) => number,
-  ) {}
+  ) {
+    const boxes = map.water.map((r) => r.box);
+    this.waterCut = {
+      minX: Math.min(...boxes.map((b) => b.minX)),
+      minY: Math.min(...boxes.map((b) => b.minY)),
+      maxX: Math.max(...boxes.map((b) => b.maxX)),
+      maxY: Math.max(...boxes.map((b) => b.maxY)),
+    };
+  }
 
   /** Whether a route is drawn faded: someone picked other lines. */
   faded: (route: string) => boolean = () => false;
@@ -119,24 +141,37 @@ export class LineLayers {
     sc.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     out.clearRect(0, 0, v.width, v.height);
     const width = this.lineWidthAt(v.scale);
-    // The parks, one path so where outlines overlap they shade as one.
-    out.beginPath();
-    for (const ring of this.map.parks) {
-      if (v.sees(ring.box, 20)) addRingPath(out, v, ring, 60);
-    }
     this.pencil.frame(this.ratio);
-    out.globalAlpha = theme.dark ? PARK_ALPHA_DARK : PARK_ALPHA_LIGHT;
-    // Pinned to the map, which parks never move on.
-    this.pencil.shade(out, theme.park, [v.x(0), v.y(0), 0, 0], false);
-    out.globalAlpha = 1;
-    softenEdges(out, PARK_EDGE_PIXELS);
+    // The water, then the parks: each one path of outlines and holes
+    // (islands, ponds) filled even-odd, pinned to the map, which neither
+    // moves on. The builder cuts the parks out of the water, so they never
+    // overlap.
+    yield* this.shadeRings(
+      out,
+      v,
+      this.map.water,
+      theme.water,
+      theme.dark ? WATER_ALPHA_DARK : WATER_ALPHA_LIGHT,
+      Math.min(WATER_EDGE_PIXELS, v.scale * WATER_EDGE_PER_SCALE),
+      80,
+    );
+    this.fadeWaterCut(out, v);
     yield;
-    // The shoreline, barely there, so the lines have a place to sit.
+    yield* this.shadeRings(
+      out,
+      v,
+      this.map.parks,
+      theme.park,
+      theme.dark ? PARK_ALPHA_DARK : PARK_ALPHA_LIGHT,
+      PARK_EDGE_PIXELS,
+      60,
+    );
+    yield;
+    // The shoreline, barely there, so the lines have a place to sit: the
+    // water's own edge, so line and shading always agree.
     out.globalAlpha = theme.dark ? 0.22 : 0.18;
     const outline = Math.max(1, Math.min(2.5, v.scale * 3));
-    for (const ring of this.map.land) {
-      if (v.sees(ring.box, 20)) strokeOutline(out, v, ring, theme.ink, outline);
-    }
+    strokeOutline(out, v, this.map.water, theme.ink, outline, this.waterCut);
     out.globalAlpha = 1;
     yield;
     const visible = shapes.filter((s) => v.sees(s.box, 40));
@@ -183,6 +218,63 @@ export class LineLayers {
       }
       out.fill();
     }
+  }
+
+  // Shades the visible rings in pencil, rubbed soft at their edges; a
+  // step each, as water full of islands is a lot of outline.
+  private *shadeRings(
+    out: CanvasRenderingContext2D,
+    v: View,
+    rings: Ring[],
+    color: string,
+    alpha: number,
+    edge: number,
+    pass: number,
+  ): Generator<undefined, void> {
+    out.beginPath();
+    for (const ring of rings) {
+      if (v.sees(ring.box, 20)) addRingPath(out, v, ring, pass);
+    }
+    out.globalAlpha = alpha;
+    this.pencil.shade(out, color, [v.x(0), v.y(0), 0, pass], false, 'evenodd');
+    out.globalAlpha = 1;
+    // Nothing else draws on this canvas in between, so the path is kept.
+    yield;
+    softenEdges(out, edge);
+  }
+
+  // Rubs the water out toward each side of the box it is cut to, over
+  // WATER_FADE_METERS; only sides near enough to be in the drawing.
+  private fadeWaterCut(out: CanvasRenderingContext2D, v: View): void {
+    const cut = this.waterCut;
+    const fade = WATER_FADE_METERS * v.scale;
+    // Each side: where it is on screen, which way is inside, and whether it
+    // runs up and down (a left or right side) or across.
+    const sides: [number, number, boolean][] = [
+      [v.x(cut.minX), 1, true],
+      [v.x(cut.maxX), -1, true],
+      [v.y(cut.minY), 1, false],
+      [v.y(cut.maxY), -1, false],
+    ];
+    out.save();
+    out.globalCompositeOperation = 'destination-out';
+    for (const [at, inward, upright] of sides) {
+      const end = at + inward * fade;
+      const size = upright ? v.width : v.height;
+      if (Math.max(at, end) < 0 || Math.min(at, end) > size) continue;
+      const gradient = upright
+        ? out.createLinearGradient(at, 0, end, 0)
+        : out.createLinearGradient(0, at, 0, end);
+      gradient.addColorStop(0, '#000');
+      gradient.addColorStop(1, 'rgb(0 0 0 / 0)');
+      out.fillStyle = gradient;
+      // Only from the band's inner end outward: the rest keeps its water.
+      const from = inward > 0 ? 0 : Math.max(0, end);
+      const to = inward > 0 ? Math.min(size, end) : size;
+      if (upright) out.fillRect(from, 0, to - from, v.height);
+      else out.fillRect(0, from, v.width, to - from);
+    }
+    out.restore();
   }
 }
 

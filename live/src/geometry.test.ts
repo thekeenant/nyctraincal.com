@@ -54,6 +54,21 @@ describe('buildMap', () => {
   it('has no parks when the file has none', () => {
     expect(buildMap(RAW).parks).toEqual([]);
   });
+
+  it('reads water outlines and their islands as rings', () => {
+    const map = buildMap({
+      ...RAW,
+      water: [
+        [0, 0, 300, 0, 300, 300, 0, 300],
+        [100, 100, 200, 100, 200, 200],
+      ],
+    });
+    expect(map.water.map((r) => r.box)).toEqual([
+      { minX: 0, minY: 0, maxX: 300, maxY: 300 },
+      { minX: 100, minY: 100, maxX: 200, maxY: 200 },
+    ]);
+    expect(buildMap(RAW).water).toEqual([]);
+  });
 });
 
 describe('pointAt', () => {

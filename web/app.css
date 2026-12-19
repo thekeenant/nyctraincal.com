@@ -27,13 +27,14 @@
   --skeleton: #e6e6e1;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.05);
   --shadow-dock: 0 -8px 24px rgb(0 0 0 / 0.08);
-  /* The live map's paper, its grain, the ink of riders and walkers, and its parks. */
+  /* The live map's paper, its grain, the ink of riders and walkers, its parks and its water. */
   --paper: #ece4cf;
   --paper-grain: #cdbf9c;
   --ink: #1d1915;
   --park: #a3b98a;
   --flag-start: #2e9d4a;
   --flag-end: #d6332b;
+  --water: #8fb2c8;
   /* How strongly the live map shows behind the top of the calendar page. */
   --backdrop-alpha: 0.5;
 
@@ -90,6 +91,7 @@
   --park: #4d6a42;
   --flag-start: #4cc46a;
   --flag-end: #ef5a4e;
+  --water: #3a5a6e;
   --backdrop-alpha: 0.55;
 }
 
@@ -125,6 +127,7 @@
     --park: #4d6a42;
     --flag-start: #4cc46a;
     --flag-end: #ef5a4e;
+    --water: #3a5a6e;
     --backdrop-alpha: 0.55;
   }
 }

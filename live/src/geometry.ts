@@ -45,10 +45,11 @@ export interface SubwayMap {
   shapes: Map<string, Shape>;
   byRouteDirection: Map<string, Shape[]>;
   byStation: Map<string, Shape[]>;
-  land: Ring[];
   parks: Ring[];
   /** For each station, the others of its complex and the seconds to walk. */
   transfers: Map<string, [string, number][]>;
+  /** The rivers, bays and lakes, with their islands as holes. */
+  water: Ring[];
 }
 
 /** subway-map.json as build-subway-map writes it. */
@@ -64,9 +65,9 @@ export interface RawMap {
       stops: [string, number][];
     }
   >;
-  land?: number[][];
   parks?: number[][];
   transfers?: [string, string, number][];
+  water?: number[][];
 }
 
 export interface Point {
@@ -196,11 +197,11 @@ export function buildMap(raw: RawMap): SubwayMap {
   for (const list of byRouteDirection.values()) list.sort((a, b) => b.trips - a.trips);
   for (const list of byStation.values()) list.sort((a, b) => b.trips - a.trips);
 
-  const land = (raw.land ?? []).map(ringOf);
   const parks = (raw.parks ?? []).map(ringOf);
   const transfers = new Map<string, [string, number][]>();
   for (const [from, to, seconds] of raw.transfers ?? []) push(transfers, from, [to, seconds]);
-  return { stations, shapes, byRouteDirection, byStation, land, parks, transfers };
+  const water = (raw.water ?? []).map(ringOf);
+  return { stations, shapes, byRouteDirection, byStation, parks, water, transfers };
 }
 
 function ringOf(flat: number[]): Ring {
