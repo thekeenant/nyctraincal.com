@@ -94,7 +94,6 @@
   opacity: 0.35;
 }
 .live-card .live-line-pick[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--text); }
-.live-lines-clear { margin-top: var(--space-1); padding-left: 0; }
 .live-lines-clear[hidden] { display: none; }
 
 /* The open stop: its next trains. */

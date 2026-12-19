@@ -26,6 +26,19 @@ const map = buildMap({
   },
 });
 
+function dueAtB(start: number): LiveTrain {
+  return {
+    tripId: 'far',
+    route: 'A',
+    direction: 'N',
+    shape: 'A..N01R',
+    nextStop: 'B',
+    arrival: start + 300,
+    motion: 'moving',
+    upcoming: [['B', start + 300]],
+  };
+}
+
 // Runs one train due at B in five minutes for a minute and a half, with
 // the view somewhere else or on it; where its front was each frame.
 function run(watched: boolean): number[] {
@@ -65,5 +78,29 @@ describe('Fleet far from the view', () => {
       expect(Math.abs((far[i] ?? 0) - (seen[i] ?? 0))).toBeLessThan(3);
     }
     expect(far.at(-1) ?? 0).toBeGreaterThan(100);
+  });
+
+  it('fades a train out where it stands once the MTA stops listing it', () => {
+    const fleet = new Fleet();
+    const start = 1_000_000;
+    const train = dueAtB(start);
+    const dt = 1 / 60;
+    let t = 0;
+    for (; t < 20; t += dt) fleet.update(map, [train], start + t, dt, 6);
+    const at = fleet.placed[0]?.d ?? NaN;
+    // Gone from the feed: it stays, fading, and never moves or blinks out.
+    let last = 1;
+    let frames = 0;
+    for (; fleet.placed.length && frames < 600; frames++, t += dt) {
+      fleet.update(map, [], start + t, dt, 6);
+      const p = fleet.placed[0];
+      if (!p) break;
+      expect(p.d).toBe(at);
+      expect(p.appear).toBeLessThan(last);
+      last = p.appear;
+    }
+    expect(fleet.placed).toHaveLength(0);
+    // Over most of a second, not in one frame.
+    expect(frames).toBeGreaterThan(20);
   });
 });

@@ -111,6 +111,17 @@ export interface Stroke {
   roped: boolean;
 }
 
+// A train that stays where it was this frame.
+function rest(last: { est: number; estSpeed: number; owed: number }): {
+  est: number;
+  estSpeed: number;
+  fresh: false;
+  dt: number;
+  resting: true;
+} {
+  return { est: last.est, estSpeed: last.estSpeed, fresh: false, dt: last.owed, resting: true };
+}
+
 // Trains far out of sight move once in this many frames.
 const FAR_EVERY = 4;
 
@@ -166,6 +177,8 @@ export class Fleet {
   // Trips that came to the end of their run: gone from the map for good,
   // even while the MTA still lists them there.
   private readonly finished = new Set<string>();
+  // Trips at the end of their run or no longer listed, fading out.
+  private readonly leaving = new Set<string>();
 
   /**
    * Places every train for `now` (seconds since the epoch): glided toward its
@@ -194,6 +207,12 @@ export class Fleet {
       // makes up the time: everything else holds as it was, every move
       // still checked against every train.
       const prev = before.get(train.tripId);
+      // A train at the end of its run stands there fading out.
+      if (prev && last && this.leaving.has(train.tripId)) {
+        all.push(prev);
+        moving.set(train.tripId, rest(last));
+        continue;
+      }
       if (prev && last && !this.myTurn(train.tripId)) {
         const head = pointAt(prev.placed.shape, prev.d);
         if (!this.watched(head.x, head.y)) {
@@ -246,6 +265,15 @@ export class Fleet {
         appear: same ? last.appear : 0,
       });
       moving.set(train.tripId, { est, estSpeed, fresh: !same, dt: owed, resting: false });
+    }
+    // A train the MTA stops listing, as it does once a trip is done, fades
+    // out where it stands instead of going in a blink.
+    for (const [id, prev] of before) {
+      const last = this.shown.get(id);
+      if (listed.has(id) || !last) continue;
+      this.leaving.add(id);
+      all.push(prev);
+      moving.set(id, rest(last));
     }
     // How far each train may go this frame: not into the train ahead on its
     // track, whatever the line, nor past a platform where people are still
@@ -342,10 +370,21 @@ export class Fleet {
       // A train at the end of its run leaves the map, so one behind it can
       // come in; nothing ever moves backward.
       if (p.d >= p.placed.shape.length - 1 && m.est >= p.placed.shape.length - 1) {
-        p.d = -1;
-        this.finished.add(p.train.tripId);
+        this.leaving.add(p.train.tripId);
       }
     }
+    // Trains leaving fade out, still in the way of any behind them, then go
+    // for good.
+    for (const p of all) {
+      const id = p.train.tripId;
+      if (!this.leaving.has(id)) continue;
+      p.appear = Math.max(0, p.appear - dt / APPEAR_SECONDS);
+      if (p.appear > 0) continue;
+      p.d = -1;
+      this.leaving.delete(id);
+      this.finished.add(id);
+    }
+    for (const id of this.leaving) if (!before.has(id) && !listed.has(id)) this.leaving.delete(id);
     for (const id of this.finished) if (!listed.has(id)) this.finished.delete(id);
     for (const p of all) {
       const mover = movers.get(p);
