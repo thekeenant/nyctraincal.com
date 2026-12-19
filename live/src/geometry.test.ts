@@ -55,14 +55,16 @@ describe('buildMap', () => {
     expect(buildMap(RAW).parks).toEqual([]);
   });
 
-  it('reads water outlines and their islands as rings', () => {
+  it('reads water outlines and their islands, stored as steps, as rings', () => {
     const map = buildMap({
       ...RAW,
       water: [
-        [0, 0, 300, 0, 300, 300, 0, 300],
-        [100, 100, 200, 100, 200, 200],
+        [0, 0, 300, 0, 0, 300, -300, 0],
+        [100, 100, 100, 0, 0, 100],
       ],
     });
+    expect(map.water[0]?.xs).toEqual([0, 300, 300, 0]);
+    expect(map.water[0]?.ys).toEqual([0, 0, 300, 300]);
     expect(map.water.map((r) => r.box)).toEqual([
       { minX: 0, minY: 0, maxX: 300, maxY: 300 },
       { minX: 100, minY: 100, maxX: 200, maxY: 200 },

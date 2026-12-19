@@ -67,6 +67,7 @@ export interface RawMap {
   >;
   parks?: number[][];
   transfers?: [string, string, number][];
+  /** Each ring as its first point, then the step to each next one. */
   water?: number[][];
 }
 
@@ -200,8 +201,15 @@ export function buildMap(raw: RawMap): SubwayMap {
   const parks = (raw.parks ?? []).map(ringOf);
   const transfers = new Map<string, [string, number][]>();
   for (const [from, to, seconds] of raw.transfers ?? []) push(transfers, from, [to, seconds]);
-  const water = (raw.water ?? []).map(ringOf);
+  const water = (raw.water ?? []).map((steps) => ringOf(pointsOf(steps)));
   return { stations, shapes, byRouteDirection, byStation, parks, water, transfers };
+}
+
+// A ring stored as steps, back to points.
+function pointsOf(steps: number[]): number[] {
+  const flat = steps.slice();
+  for (let i = 2; i < flat.length; i++) flat[i] = (flat[i] ?? 0) + (flat[i - 2] ?? 0);
+  return flat;
 }
 
 function ringOf(flat: number[]): Ring {

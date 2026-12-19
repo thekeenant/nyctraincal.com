@@ -237,16 +237,20 @@ edit.
   drawn as "outside the boroughs" would flood New Jersey; OpenStreetMap's
   water polygons are built for the whole planet (a download near 1 GB) and
   would need assembling. The builder merges the pieces, cuts them to the
-  box, drops ponds and islands under 20,000 square meters and simplifies to
-  10 m: about 233 KB of water; 5 m would be about 340 KB for detail that
-  only shows zoomed far in. The parks are cut to the borough land and out
-  of the water in the builder, so no green reaches past the shore by
-  construction, and the page draws the faint shoreline along the water's
-  own edge so line and shading agree; the borough outlines it drew before
-  (25 m, from another dataset, so off from the water by up to tens of
-  meters) are dropped from the file. In all `subway-map.json` grows 39%
-  (534 KB to 744 KB) and 69% gzipped (122 KB to 207 KB). Polygon union,
-  intersection and difference come from the `geo` crate, in the builder
-  only. Sources:
+  box, drops ponds and islands under 50,000 square meters (they do not
+  read at map zoom; Liberty Island just stays) and simplifies to 20 m: the
+  water is soft shading, not a street map. Its rings are stored as a first
+  point and then steps, which gzip packs to about half; only the water, so
+  the other layers keep their format. The page has to load fast on phones,
+  and the whole file stays near 140 KB gzipped (122 KB before the water):
+  at 10 m and plain points the water alone was 96 KB gzipped. The parks
+  are cut to the borough land, reach up to 25 m out over the real water,
+  and are then cut out of the water as drawn, all in the builder: no green
+  lies on drawn water and none stops short of a simplified shore. The page
+  draws the faint shoreline along the water's own edge so line and
+  shading agree; the borough outlines it drew before (25 m, from another
+  dataset, so off from the water by up to tens of meters) are dropped from
+  the file. Polygon union, intersection, difference and buffer come from
+  the `geo` crate, in the builder only. Sources:
   https://www.census.gov/programs-surveys/geography/guidance/tiger-data-products-guide.html
   and https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Hydro/MapServer/1.

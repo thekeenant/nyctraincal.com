@@ -33,7 +33,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, bail};
-use geo::{Area, BooleanOps, Coord, LineString, MultiPolygon, Polygon, Rect};
+use geo::{Area, BooleanOps, Buffer, Coord, LineString, MultiPolygon, Polygon, Rect};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use tracing::info;
@@ -52,13 +52,19 @@ const SIMPLIFY_METERS: f64 = 5.0;
 /// Canal St, which drew as a squared-off loop.
 const SPIKE_COS: f64 = 0.5;
 const PARK_SIMPLIFY_METERS: f64 = 4.0;
-const WATER_SIMPLIFY_METERS: f64 = 10.0;
+/// The water is drawn as soft shading, so it needs no street precision;
+/// this much keeps the file small.
+const WATER_SIMPLIFY_METERS: f64 = 20.0;
+/// Parks reach this far out over the real water, so where the simplified
+/// water's edge falls short of the shore, the green still meets it.
+const PARK_SHORE_REACH_METERS: f64 = 25.0;
 /// The box the water is drawn in, in degrees west, south, east and north,
 /// a few kilometers past the system on every side. The TIGERweb query above
 /// asks for the same box.
 const WATER_BOUNDS: [f64; 4] = [-74.35, 40.45, -73.6, 40.97];
-/// Ponds and islands smaller than this (about 5 acres) are left out.
-const MIN_WATER_SQUARE_METERS: f64 = 20_000.0;
+/// Ponds and islands smaller than this (about 12 acres, a little under
+/// Liberty Island) are left out: they do not read at map zoom.
+const MIN_WATER_SQUARE_METERS: f64 = 50_000.0;
 /// Park pieces smaller than this (about 2.5 acres) are left out: playgrounds,
 /// gardens and triangles would only speckle the map.
 const MIN_PARK_SQUARE_METERS: f64 = 10_000.0;
@@ -128,8 +134,9 @@ struct SubwayMap {
     /// `[from station, to station, seconds]`: the MTA's free transfers
     /// between different stations of one complex, walked in about that long.
     transfers: Vec<(String, String, u32)>,
-    /// Flat `[x0, y0, x1, y1, ...]` outlines of the water and of the
-    /// islands in it, filled even-odd like the parks.
+    /// Outlines of the water and of the islands in it, filled even-odd like
+    /// the parks, as steps: `[x0, y0, x1 - x0, y1 - y0, ...]`, which gzip
+    /// packs to about half the size of plain points.
     water: Vec<Vec<i64>>,
 }
 
@@ -174,7 +181,11 @@ fn main() -> anyhow::Result<()> {
     };
     let land = polygons_in(&[boroughs])?;
     let water = water_shape(&water)?;
-    let parks = park_shape(&args.collect::<Vec<_>>(), &land, &water)?;
+    let drawn_water = without_small(
+        &simplified(&water, WATER_SIMPLIFY_METERS),
+        MIN_WATER_SQUARE_METERS,
+    );
+    let parks = park_shape(&args.collect::<Vec<_>>(), &land, &water, &drawn_water)?;
 
     let stops: Vec<StopRow> = read(&dir, "stops.txt")?;
     let trips: Vec<TripRow> = read(&dir, "trips.txt")?;
@@ -298,7 +309,11 @@ fn main() -> anyhow::Result<()> {
             .collect(),
         shapes,
         parks: flat_rings(&parks, PARK_SIMPLIFY_METERS),
-        water: flat_rings(&water, WATER_SIMPLIFY_METERS),
+        // Already simplified; this only rounds.
+        water: flat_rings(&drawn_water, 0.0)
+            .into_iter()
+            .map(|ring| steps(&ring))
+            .collect(),
     })
 }
 
@@ -364,13 +379,16 @@ fn water_shape(path: &Path) -> anyhow::Result<MultiPolygon> {
     Ok(water)
 }
 
-/// Every sizeable park in these GeoJSON files, merged, cut to the land and
-/// out of the water. Holes in the sources are dropped: they are small and
-/// the fill reads as one. The ponds cut out show as water.
+/// Every sizeable park in these GeoJSON files, merged, cut to the land,
+/// reaching out over the real water near it, and cut out of the water as
+/// drawn: so no green lies on the drawn water and none stops short of it.
+/// Holes in the sources are dropped: they are small and the fill reads as
+/// one. The ponds cut out show as water.
 fn park_shape(
     paths: &[PathBuf],
     land: &[Polygon],
     water: &MultiPolygon,
+    drawn_water: &MultiPolygon,
 ) -> anyhow::Result<MultiPolygon> {
     let mut outlines = Vec::new();
     for path in paths {
@@ -386,10 +404,10 @@ fn park_shape(
             );
         }
     }
+    let on_land = geo::unary_union(&outlines).intersection(&geo::unary_union(land));
+    let near_shore = on_land.buffer(PARK_SHORE_REACH_METERS).intersection(water);
     let parks = without_small(
-        &geo::unary_union(&outlines)
-            .intersection(&geo::unary_union(land))
-            .difference(water),
+        &on_land.union(&near_shore).difference(drawn_water),
         MIN_PARK_SQUARE_METERS,
     );
     info!(shapes = parks.0.len(), "parks");
@@ -411,6 +429,28 @@ fn without_small(shape: &MultiPolygon, min_area: f64) -> MultiPolygon {
                 .collect();
             Polygon::new(p.exterior().clone(), holes)
         })
+        .collect()
+}
+
+/// The shape with each outline and hole simplified to within `tolerance`.
+fn simplified(shape: &MultiPolygon, tolerance: f64) -> MultiPolygon {
+    let ring = |line: &LineString| -> LineString {
+        simplify(&points_of(line), tolerance)
+            .into_iter()
+            .map(|p| Coord { x: p.x, y: p.y })
+            .collect()
+    };
+    shape
+        .iter()
+        .map(|p| Polygon::new(ring(p.exterior()), p.interiors().iter().map(ring).collect()))
+        .collect()
+}
+
+/// A flat ring as its first point and then each step to the next.
+fn steps(ring: &[i64]) -> Vec<i64> {
+    ring.iter()
+        .enumerate()
+        .map(|(i, v)| if i < 2 { *v } else { v - ring[i - 2] })
         .collect()
 }
 
@@ -653,5 +693,10 @@ mod tests {
         let kept = without_small(&MultiPolygon::new(vec![lake, pond]), 10_000.0);
         assert_eq!(kept.0.len(), 1);
         assert_eq!(kept.0[0].interiors().len(), 1);
+    }
+
+    #[test]
+    fn writes_a_ring_as_its_first_point_then_steps() {
+        assert_eq!(steps(&[10, 20, 15, 25, 5, 5]), [10, 20, 5, 5, -10, -20]);
     }
 }

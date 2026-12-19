@@ -52,7 +52,7 @@ describe('trimShape', () => {
 });
 
 describe('cropMap', () => {
-  it('keeps the shapes, water and parks that reach the box', () => {
+  it('keeps the shapes and parks that reach the box, and all the water', () => {
     const cropped = cropMap(raw, boxAround(0, 0, 1200, 100));
     expect(Object.keys(cropped.shapes)).toEqual(['through']);
     expect(cropped.shapes.through?.stops).toEqual([
@@ -61,7 +61,7 @@ describe('cropMap', () => {
       ['E', 2300],
     ]);
     expect(cropped.parks).toHaveLength(1);
-    expect(cropped.water).toEqual([]);
+    expect(cropped.water).toHaveLength(1);
     expect(cropped.stations).toHaveLength(2);
   });
 
