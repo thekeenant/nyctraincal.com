@@ -254,3 +254,45 @@ edit.
   the `geo` crate, in the builder only. Sources:
   https://www.census.gov/programs-surveys/geography/guidance/tiger-data-products-guide.html
   and https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Hydro/MapServer/1.
+
+- **The live map's crowds can follow real ridership, 2021 to 2025**
+  (2026-12-18). The owner asked for dots at stations and on trains in
+  proportion to real average ridership over the past five years. The
+  source is the MTA's hourly entry counts by station complex on NY Open
+  Data: "MTA Subway Hourly Ridership: 2020-2024"
+  (https://data.ny.gov/d/wujg-7c2s) for 2021 to 2024 and "Beginning 2025"
+  (https://data.ny.gov/d/5wq4-mkjj) for 2025, the last five full years
+  (2026 is not over). Complexes map to the map's GTFS stop ids through "MTA
+  Subway Stations" (https://data.ny.gov/d/39hk-dx4f), which covers all 496
+  map stations. The MTA publishes it under the OPEN-NY Terms of Use
+  (https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52), with
+  attribution to the MTA (https://www.mta.info/open-data). `build-ridership` asks Socrata for
+  sums by complex, day of week and hour (SoQL `$group`), one query a month
+  (a year at once times out),
+  instead of downloading the billion raw rows, and divides by the number of
+  such days. A complex shared by several map stations is split evenly
+  among them. The Staten Island Railway takes fares only at St George and
+  Tompkinsville, so its other 19 stops have no count; half of St George's
+  count (riders who boarded elsewhere and paid on the way out) is spread
+  evenly over them. Each station's 72 hourly averages (weekday, Saturday, Sunday)
+  are one character each on a 64-step log scale (about 17% a step), which
+  keeps `web/ridership.json` at 42 KB; plain numbers were about 125 KB.
+  Five Decembers are in the data, so the file also has a factor per month
+  and day type, each year's month over that year's average, averaged over
+  the years so the post-2020 recovery does not read as a season.
+  `live/src/ridership.ts` looks it all up by New York time through `Intl`
+  (DST included). 2021 ran at about 59% of 2025, so the five-year average
+  is about 16% under 2025; the map only uses the counts relative to the
+  busiest hour, so that does not change the picture.
+  Wired in the same day: a platform keeps round(40 * sqrt(busyness))
+  people and gains sqrt(busyness) a second, and a new train seats 1 to
+  round(1 + 7 * systemFactor) riders a car (8 seats), all at the shared
+  clock's hour so everyone sees the same crowd. The square root keeps
+  ordinary stops visible next to Midtown; a phone's view of Midtown wants
+  about 590 people at 8am and 80 at 3am, under the 1,200 drawn at once.
+  The station card gives the hour's five-year average for the whole
+  complex, rounded to two figures; Staten Island stops, whose count is an
+  estimated share, get no line. The train card's riders per car is an
+  estimate: the hour's entries riding 25 minutes each, over the cars the
+  static GTFS schedule runs then at typical train lengths (about 27 at 8am
+  on a December weekday, 2 at 3am).

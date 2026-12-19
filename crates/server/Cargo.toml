@@ -20,6 +20,10 @@ path = "src/bin/fetch-fixture.rs"
 name = "build-subway-map"
 path = "src/bin/build-subway-map.rs"
 
+[[bin]]
+name = "build-ridership"
+path = "src/bin/build-ridership/main.rs"
+
 [dependencies]
 nyctraincal-core.workspace = true
 # The clock feature adds `Utc::now`; core stays clock-free.

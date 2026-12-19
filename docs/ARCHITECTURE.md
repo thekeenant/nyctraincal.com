@@ -13,7 +13,7 @@ PR.
 | `crates/core/tests/` | Golden tests: a saved feed in `fixtures/`, every line's expected calendar in `fixtures/expected/`. |
 | `crates/server/` | The axum server for Docker. Binary `nyctraincal`; `fetch-fixture` saves a fresh feed for the tests. |
 | `crates/worker/` | The Cloudflare Workers build (workers-rs), with `wrangler.toml`. |
-| `web/` | The static site: the calendar page (`index.html`, `app.css`, `app.js`) and the live map page (`live.html`, `live.css`, `subway-map.json`). `web/build/` holds the built live map script; it is gitignored. |
+| `web/` | The static site: the calendar page (`index.html`, `app.css`, `app.js`) and the live map page (`live.html`, `live.css`, `subway-map.json`, `ridership.json`). `web/build/` holds the built live map script; it is gitignored. |
 | `live/` | The live map's source: strict TypeScript, built by Vite into `web/build/live.js`, with Vitest tests beside each module. `live/src/backdrop/` builds `web/build/home-backdrop.js`, the calendar page's live map backdrop, from the same drawing code. |
 | `Dockerfile` | Builds the server image. |
 | `.github/workflows/` | CI (`ci.yml`) and the image publish (`docker.yml`). |
@@ -72,6 +72,16 @@ hours. Nothing is pushed.
    lines, which are drawn once per view. The walkers are made up; they keep
    off the lines and only get on and off trains that have stopped, and each
    car keeps count of the riders it carries.
+4. How many walkers a station and a train get follows real ridership:
+   `ridership.json` holds each map station's average entries per hour on a
+   weekday, Saturday and Sunday, from the MTA's hourly counts for 2021 to
+   2025, a factor per month, and an estimate of riders per car.
+   `cargo run -p nyctraincal-server --bin build-ridership -- <gtfs folder>`
+   rebuilds it (its doc comment has the method), and
+   `live/src/ridership.ts` looks it up by New York time. The crowd sizes
+   each platform and fills each new train from it at the shared clock's
+   hour, and the station and train cards say the hour's numbers; until it
+   loads, the made-up counts stand in.
 
 ## Layers
 
