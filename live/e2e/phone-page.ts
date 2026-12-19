@@ -35,18 +35,25 @@ interface DebugWindow {
 /** Where the folder of screenshots is, kept out of git. */
 const SHOTS = 'e2e/screenshots';
 
-/** Opens the map with the Live trains card's saved choice, if any. */
+/**
+ * Opens the map with the Live trains card's saved choice, if any, past the
+ * first-visit video unless `intro` asks for it.
+ */
 export async function openMap(
   page: Page,
   card: 'open' | 'closed' | null,
   hash = '',
+  intro = false,
 ): Promise<void> {
-  await page.addInitScript((saved) => {
-    if (saved && !sessionStorage.getItem('seeded')) {
-      localStorage.setItem('live-card', saved);
+  await page.addInitScript(
+    ([saved, firstVisit]) => {
+      if (sessionStorage.getItem('seeded')) return;
+      if (saved) localStorage.setItem('live-card', saved);
+      if (!firstVisit) localStorage.setItem('live-intro-seen', '1');
       sessionStorage.setItem('seeded', '1');
-    }
-  }, card);
+    },
+    [card, intro] as const,
+  );
   await page.goto(`/live?debug${hash}`);
   await expect(page.locator('#status')).toContainText('running', { timeout: 30_000 });
   await page.waitForFunction(() => {

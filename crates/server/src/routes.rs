@@ -304,23 +304,30 @@ fn asset_response(path: &str, request: &HeaderMap) -> Response {
 }
 
 fn serve(asset: Asset, request: &HeaderMap) -> Response {
-    let Ok(etag) = HeaderValue::from_str(&asset.etag) else {
-        error!(etag = asset.etag, "invalid entity tag");
-        return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+    let etag = match asset.etag.as_deref().map(HeaderValue::from_str) {
+        None => None,
+        Some(Ok(value)) => Some(value),
+        Some(Err(_)) => {
+            error!(etag = asset.etag, "invalid entity tag");
+            return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+        }
     };
-    let cached = [
-        (CACHE_CONTROL, HeaderValue::from_static(ASSET_CACHE_CONTROL)),
-        (ETAG, etag),
-    ];
-    let unchanged = request
-        .get_all(IF_NONE_MATCH)
-        .iter()
-        .filter_map(|value| value.to_str().ok())
-        .flat_map(|value| value.split(','))
-        .any(|tag| {
-            let tag = tag.trim();
-            tag == "*" || tag.trim_start_matches("W/") == asset.etag
-        });
+    let unchanged = etag.as_ref().is_some_and(|etag| {
+        request
+            .get_all(IF_NONE_MATCH)
+            .iter()
+            .filter_map(|value| value.to_str().ok())
+            .flat_map(|value| value.split(','))
+            .any(|tag| {
+                let tag = tag.trim();
+                tag == "*" || tag.trim_start_matches("W/").as_bytes() == etag.as_bytes()
+            })
+    });
+    let mut cached = HeaderMap::new();
+    cached.insert(CACHE_CONTROL, HeaderValue::from_static(ASSET_CACHE_CONTROL));
+    if let Some(etag) = etag {
+        cached.insert(ETAG, etag);
+    }
     if unchanged {
         return (StatusCode::NOT_MODIFIED, cached).into_response();
     }

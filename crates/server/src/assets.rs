@@ -17,7 +17,8 @@ pub(crate) struct Asset {
     pub(crate) body: Cow<'static, [u8]>,
     pub(crate) content_type: String,
     /// A strong entity tag from the file's SHA-256, quoted for the header.
-    pub(crate) etag: String,
+    /// Pages have none: what they say changes with the files they link to.
+    pub(crate) etag: Option<String>,
 }
 
 impl Asset {
@@ -29,21 +30,57 @@ impl Asset {
 const HEX: &[u8; 16] = b"0123456789abcdef";
 
 /// The file at `path` (relative to `web/`, no leading slash), if there is one.
+/// A page has each of its links to the site's own files that ends in `?v=`
+/// stamped with that file's fingerprint, so a browser holding an old copy
+/// of a script or style asks for the new one as soon as it changes.
 pub(crate) fn get(path: &str) -> Option<Asset> {
     let file = Web::get(path)?;
-    let hash: String =
-        file.metadata.sha256_hash()[..16]
-            .iter()
-            .fold(String::new(), |mut hex, byte| {
-                hex.push(char::from(HEX[usize::from(byte >> 4)]));
-                hex.push(char::from(HEX[usize::from(byte & 0xf)]));
-                hex
-            });
+    let content_type = content_type(file.metadata.mimetype());
+    if content_type.starts_with("text/html") {
+        let page = String::from_utf8_lossy(&file.data);
+        return Some(Asset {
+            body: Cow::Owned(stamp(&page).into_bytes()),
+            content_type,
+            etag: None,
+        });
+    }
     Some(Asset {
-        content_type: content_type(file.metadata.mimetype()),
-        etag: format!("\"{hash}\""),
+        content_type,
+        etag: Some(format!("\"{}\"", fingerprint(&file.metadata.sha256_hash()))),
         body: file.data,
     })
+}
+
+/// The first 16 bytes of a hash, in hex.
+fn fingerprint(hash: &[u8; 32]) -> String {
+    hash[..16].iter().fold(String::new(), |mut hex, byte| {
+        hex.push(char::from(HEX[usize::from(byte >> 4)]));
+        hex.push(char::from(HEX[usize::from(byte & 0xf)]));
+        hex
+    })
+}
+
+/// Rewrites every `"/path?v=anything"` in a page to carry the fingerprint
+/// of `path`; a link to a file that is not there keeps what it had.
+fn stamp(page: &str) -> String {
+    let mut out = String::with_capacity(page.len());
+    let mut rest = page;
+    while let Some(at) = rest.find("?v=") {
+        let (before, after) = rest.split_at(at);
+        let start = before.rfind('"').map_or(0, |quote| quote + 1);
+        let end = after.find('"').unwrap_or(after.len());
+        out.push_str(before);
+        match before[start..].strip_prefix('/').and_then(Web::get) {
+            Some(file) => {
+                out.push_str("?v=");
+                out.push_str(&fingerprint(&file.metadata.sha256_hash()));
+            }
+            None => out.push_str(&after[..end]),
+        }
+        rest = &after[end..];
+    }
+    out.push_str(rest);
+    out
 }
 
 /// Text types get an explicit charset so browsers never have to guess.
@@ -74,10 +111,26 @@ mod tests {
 
     #[gtest]
     fn tags_each_file_by_its_content() {
-        let index = get("index.html").expect("web/index.html exists");
-        let live = get("live.html").expect("web/live.html exists");
-        expect_that!(index.etag.len(), eq(34));
-        expect_that!(index.etag, not(eq(&live.etag)));
+        let app = get("app.css").expect("web/app.css exists");
+        let live = get("live.css").expect("web/live.css exists");
+        expect_that!(app.etag.as_deref().map(str::len), some(eq(34)));
+        expect_that!(app.etag, not(eq(&live.etag)));
+    }
+
+    #[gtest]
+    fn stamps_a_page_s_links_with_each_file_s_fingerprint() {
+        let css = Web::get("app.css").expect("web/app.css exists");
+        let print = fingerprint(&css.metadata.sha256_hash());
+        expect_that!(
+            stamp(r#"<link href="/app.css?v=old"><a href="/nope.css?v=1">"#),
+            eq(&format!(
+                r#"<link href="/app.css?v={print}"><a href="/nope.css?v=1">"#
+            ))
+        );
+        let page = get("live.html").expect("web/live.html exists");
+        let page = String::from_utf8_lossy(&page.body).into_owned();
+        expect_that!(page, contains_substring(format!("/app.css?v={print}")));
+        expect_that!(page.contains("?v=2"), eq(false));
     }
 
     #[gtest]

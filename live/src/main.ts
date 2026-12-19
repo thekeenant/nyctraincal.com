@@ -9,6 +9,7 @@ import { Ink } from './ink';
 import { Pencil } from './pencil';
 import { setUpThemeToggle } from './theme-toggle';
 import { setUpLiveCard } from './live-card';
+import { setUpIntroVideo } from './intro-video';
 import { uncoveredMiddle } from './clear-middle';
 import { Crowd } from './people';
 import { DetailPanel } from './detail-panel';
@@ -904,6 +905,7 @@ function savePlace(): void {
 async function start(): Promise<void> {
   setUpThemeToggle();
   setUpLiveCard();
+  setUpIntroVideo();
   applyTheme();
   new ResizeObserver(resize).observe(canvas);
   new MutationObserver(applyTheme).observe(document.documentElement, {
