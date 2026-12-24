@@ -64,8 +64,8 @@ Everything else is the static site in `web/`.
 Two targets serve the same routes. Pick one.
 
 - **Docker** (default): run `ghcr.io/thekeenant/nyctraincal.com` behind any
-  reverse proxy. CI publishes the image, once its checks pass, on every push to `main` and every
-  release tag.
+  reverse proxy. Once its checks pass, CI publishes the image on every push to
+  `main` and every release tag.
 - **Cloudflare Workers**: `crates/worker` builds the same service with
   workers-rs and serves `web/` as static assets. Deploy with
   `npx wrangler deploy` in `crates/worker`.
