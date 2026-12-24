@@ -34,7 +34,7 @@ The MTA feed needs no key. The image publish uses the workflow's own
 
 | Tag | When |
 | --- | --- |
-| `latest` | every push to `main` |
+| `latest` | every push to `main` that passes CI |
 | `sha-<short sha>` | every build; use it to pin or roll back |
 | `X.Y.Z`, `X.Y`, `vX.Y.Z` | a release tag `vX.Y.Z` (CONTRIBUTING.md) |
 
@@ -88,7 +88,7 @@ people's calendars for years, and not every calendar app follows redirects.
 
 ### Rolling out an update
 
-Merging to `main` deploys. The Docker workflow publishes `latest`, and
+Merging to `main` deploys. Once every CI job passes, CI publishes `latest`, and
 Watchtower on the server looks for a new image every 5 minutes and swaps the
 container. So merge only what may go live now.
 

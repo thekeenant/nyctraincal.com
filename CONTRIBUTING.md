@@ -54,6 +54,6 @@ All crates share one version, `[workspace.package] version` in the root
    so `major` is not expected.
 
 This bumps the version, commits `Release vX.Y.Z`, tags `vX.Y.Z` and pushes.
-The tag starts the Docker workflow, which publishes
+The tag runs CI, which then publishes
 `ghcr.io/thekeenant/nyctraincal.com` with the tags `X.Y.Z`, `X.Y` and
 `vX.Y.Z`. Rolling it out: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
