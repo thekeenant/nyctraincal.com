@@ -17,7 +17,7 @@ PR.
 | `live/` | The live map's source: strict TypeScript, built by Vite into `web/build/live.js`, with Vitest tests beside each module. `live/src/backdrop/` builds `web/build/home-backdrop.js`, the calendar page's live map backdrop, from the same drawing code. |
 | `Dockerfile` | Builds the server image. |
 | `.github/workflows/` | CI (`ci.yml`) and the image publish (`docker.yml`). |
-| `scripts/dev/` | Worktree helpers, main's CI status, the conventions check. |
+| `scripts/dev/` | The check and merge commands, worktree helpers, main's CI status. |
 
 ## System diagram
 

@@ -1,0 +1,2 @@
+# Paths check-conventions.sh lets break a rule: <rule> <path>  # why
+length crates/core/proto/com/google/transit/realtime/gtfs-realtime.proto  # Google's GTFS-realtime proto, vendored as is

@@ -25,8 +25,8 @@ file, for agents that read that name.
 - `live/`: the live map in strict TypeScript (Vite, Vitest, ESLint,
   Prettier), per bootstrap's TypeScript rules.
 - `docs/`: architecture, decisions, deployment, testing, design.
-- `scripts/dev/`: worktree helpers, the main CI status check and the
-  conventions check.
+- `scripts/dev/`: the check and merge commands, worktree helpers and the main
+  CI status check.
 - `.github/`: CI and Docker workflows, issue templates, `labels.tsv`.
 - Generated code (protobuf-codegen output, in `target/`) and build output are
   gitignored. Never hand-edit or commit them. Golden files change only
@@ -126,9 +126,8 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
   grab-bag files or modules (`util`, `utils`, `helpers`, `common`, `misc`).
 - Folders group by feature, about 5 to 10 entries, no more than about 12.
   Tests sit next to the code, or in the crate's `tests/`.
-- About 600 lines per file is a soft limit; split along real seams. CI fails
-  `.rs`, `.js`, `.css` and `.html` files over 1,000 lines (generated code is
-  not tracked, so not counted).
+- About 600 lines per file is a soft limit; split along real seams.
+  `check.sh` fails source files over 1,000 lines.
 - Before adding, moving or splitting a file, follow the `code-organization`
   skill.
 
@@ -158,9 +157,11 @@ Design work follows the checklist in [docs/DESIGN.md](docs/DESIGN.md)
 - No em-dashes anywhere: copy, comments, docs, commit messages.
 
 ## Before you say "done"
-Run only the checks relevant to the change. CI runs the rest; fix forward if
-it goes red. How to run each kind of test is in
-[docs/TESTING.md](docs/TESTING.md).
+Run `scripts/dev/check.sh`: it runs the fast checks for the files you changed,
+the same ones the Stop hook runs. `.bootstrap` says which level this repo keeps
+to, and `check.sh` checks that too. Then run only what else the change needs.
+CI runs the rest; fix forward if it goes red. How to run each kind of test is
+in [docs/TESTING.md](docs/TESTING.md).
 - Rust: `cargo fmt --all --check && cargo clippy --workspace --all-targets
   -- -D warnings && cargo test --workspace` (use `-j8` on a shared machine).
 - Worker: `cargo clippy -p nyctraincal-worker --target
@@ -168,8 +169,7 @@ it goes red. How to run each kind of test is in
   `crates/worker` when its build setup changed.
 - Live map: in `live/`, `npx prettier --check . && npm run typecheck &&
   npm run lint && npm test && npm run build`.
-- Site and docs: `scripts/dev/check-conventions.sh`; for UI changes,
-  screenshots at a phone width, light and dark.
+- Site: for UI changes, screenshots at a phone width, light and dark.
 - A change to calendar output updates the goldens with
   `UPDATE_GOLDENS=1 cargo test -p nyctraincal-core`, and you read the diff.
 - When main goes red, the change that broke it is fixed first.
@@ -178,9 +178,9 @@ it goes red. How to run each kind of test is in
 
 ## Merging and branches
 - Work in your own worktree and branch. Merge your own PR once the local
-  checks pass: rebase onto the latest `origin/main`, rerun the checks for
-  every area touched, `gh pr merge --squash --delete-branch`. Do not wait for
-  hosted CI.
+  checks pass: run `scripts/dev/merge.sh`. It brings in the latest
+  `origin/main`, reruns `check.sh` and squash merges. Do not wait for hosted
+  CI.
 - On a conflict, merge `origin/main` into the branch, fix it, rerun the
   checks. Never merge a PR that is not yours, never push to main directly.
 - When everything is done the repo has 1 branch (`main`) and 0 open PRs. A
