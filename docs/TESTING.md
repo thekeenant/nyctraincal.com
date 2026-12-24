@@ -13,7 +13,7 @@ tests read a saved feed.
 | Worker build | code that does not compile for wasm32 or a broken Worker bundle | `cargo clippy -p nyctraincal-worker --target wasm32-unknown-unknown -- -D warnings`, then `worker-build --release` in `crates/worker` | local when the Worker changes, every push and PR |
 | Live map | type errors, lint findings, broken placement or walker rules, a broken bundle | in `live/`: `npx prettier --check . && npm run typecheck && npm run lint && npm test && npm run build` | local when `live/` changes, every push and PR |
 | Live map on a phone | cards covering a followed person or a button, phone layout in light and dark | in `live/`: `LIVE_URL=http://localhost:3300 npm run test:phone` (below) | local, against a running server |
-| Conventions | files over 1,000 lines, em-dashes in the site and docs | `scripts/dev/check-conventions.sh` | local, every push and PR |
+| Conventions | files over 1,000 lines, grab-bag names, em-dashes, secret files, unpinned actions | `scripts/dev/check-conventions.sh` | local, every push and PR |
 | Live checks | the deployed service, DNS, TLS | the `curl` commands in docs/DEPLOYMENT.md | after deploy |
 
 Use `-j8` on a shared machine. `cargo` commands without `--workspace` skip
