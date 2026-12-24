@@ -88,8 +88,11 @@ people's calendars for years, and not every calendar app follows redirects.
 
 ### Rolling out an update
 
-Only the coordinator deploys, in batches. After the image for the commit is
-published (the Docker workflow is green):
+Merging to `main` deploys. The Docker workflow publishes `latest`, and
+Watchtower on the server looks for a new image every 5 minutes and swaps the
+container. So merge only what may go live now.
+
+To skip the wait, run on the server:
 
 ```bash
 docker compose pull nyctraincal
@@ -120,7 +123,8 @@ Point the compose file at the last good image and restart:
 docker compose up -d nyctraincal
 ```
 
-Then fix forward on `main` and go back to `latest`.
+Then fix `main` and set the image back to `latest`. While it is pinned,
+merges do not go live.
 
 ## Cloudflare Workers
 

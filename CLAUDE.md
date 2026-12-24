@@ -39,7 +39,7 @@ There are two: local and production. No staging.
 - Production: https://nyctraincal.com, the Docker image
   `ghcr.io/thekeenant/nyctraincal.com` on the owner's VPS behind Caddy. The
   Worker target is built in CI but not deployed. Deploy steps:
-  [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Only the coordinator deploys.
+  [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Merging to main deploys.
 - Each worktree uses its own `target/` for test runs you report on.
   `scripts/dev/agent-worktree.sh` makes a worktree and prunes idle ones.
 
@@ -188,9 +188,9 @@ in [docs/TESTING.md](docs/TESTING.md).
   worktree when its PR merges.
 
 ## Deploying
-- Only the coordinator deploys, in batches (every few hours or when the
-  owner asks), not on every push.
-- After each deploy: check main's latest completed CI run
+- Merging to main deploys: the server picks up the new image within minutes of
+  the Docker workflow. Merge only what may go live now.
+- After each merge: check main's latest completed CI run
   (`scripts/dev/main-ci.sh`), `curl` `/healthz` and one line's calendar and
   alerts JSON on the live site, and verify reported fixes there yourself
   before telling the owner.
