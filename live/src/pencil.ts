@@ -44,22 +44,24 @@ export class Pencil {
   ): void {
     const pattern = this.patternOf(ctx, color);
     if (clear) {
-      ctx.save();
+      const mode = ctx.globalCompositeOperation;
       ctx.globalCompositeOperation = 'destination-out';
       ctx.fillStyle = '#000';
       ctx.fill(rule);
-      ctx.restore();
+      ctx.globalCompositeOperation = mode;
     }
     if (pattern) {
       const [x, y, angle, seed] = pin;
       const shift = (seed % 97) * 1.3;
-      pattern.setTransform(
-        new DOMMatrix()
-          .translate(x, y)
-          .rotate((angle * 180) / Math.PI)
-          .scale(1 / this.ratio)
-          .translate(shift, shift * 0.7),
-      );
+      // Moved to the pin, turned with it, a tile pixel to a screen pixel,
+      // then shifted to the seed's part of the tooth: worked out here, as
+      // this runs for every car and person each frame.
+      const cos = Math.cos(angle) / this.ratio;
+      const sin = Math.sin(angle) / this.ratio;
+      const down = shift * 0.7;
+      const left = x + cos * shift - sin * down;
+      const top = y + sin * shift + cos * down;
+      pattern.setTransform(new DOMMatrix([cos, sin, -sin, cos, left, top]));
     }
     ctx.fillStyle = pattern ?? color;
     ctx.fill(rule);

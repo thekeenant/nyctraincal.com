@@ -78,8 +78,13 @@ export async function followSomeone(page: Page): Promise<number> {
     const { liveView: view, liveCrowd: crowd } = window as unknown as DebugWindow;
     const first = crowd.positions[0];
     if (!first) throw new Error('nobody walking');
+    // In the middle of the map, or of what an open card leaves of it.
+    const map = document.getElementById('map')?.getBoundingClientRect();
+    const card = document.querySelector('.live-card')?.getBoundingClientRect();
+    const below = map && card ? (card.bottom - map.top + map.height) / 2 : 0;
+    const down = Math.max(0, below - (map?.height ?? 0) / 2);
     view.cx = first.x;
-    view.cy = first.y;
+    view.cy = first.y - down / view.scale;
     // The same reach the map uses for a tap on a walker.
     const reach = Math.max(10, view.scale * 6) / view.scale;
     const sx = view.x(first.x);
