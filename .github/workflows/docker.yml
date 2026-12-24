@@ -1,9 +1,9 @@
+# Publishes the image. ci.yml calls this once every check has passed on the
+# same commit, because the server installs each new `latest` by itself.
 name: Docker
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
+  workflow_call:
 
 # Nothing by default; the one job below asks for what it needs.
 permissions: {}

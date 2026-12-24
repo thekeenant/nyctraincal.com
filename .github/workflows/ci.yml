@@ -3,9 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
 
-# The token can read the code and nothing else. No job here needs more.
+# The token can read the code and nothing else. Only publish asks for more.
 permissions:
   contents: read
 
@@ -124,3 +125,14 @@ jobs:
 
       - name: Check conventions
         run: scripts/dev/check-conventions.sh
+
+  # A push to main or a version tag, never a pull request. Every job above has
+  # to pass first: add a new one to needs.
+  publish:
+    name: Publish
+    needs: [rust, worker, live, conventions]
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml

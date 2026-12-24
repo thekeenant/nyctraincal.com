@@ -188,8 +188,8 @@ in [docs/TESTING.md](docs/TESTING.md).
   worktree when its PR merges.
 
 ## Deploying
-- Merging to main deploys: the server picks up the new image within minutes of
-  the Docker workflow. Merge only what may go live now.
+- Merging to main deploys: CI publishes the image once every job passes, and
+  the server picks it up within minutes. Merge only what may go live now.
 - After each merge: check main's latest completed CI run
   (`scripts/dev/main-ci.sh`), `curl` `/healthz` and one line's calendar and
   alerts JSON on the live site, and verify reported fixes there yourself
