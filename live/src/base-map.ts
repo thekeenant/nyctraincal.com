@@ -142,6 +142,8 @@ export class BaseMap {
         interactive: false,
         attributionControl: false,
         renderWorldCopies: false,
+        // Tiles asked for mid-zoom still arrive, to stand in until the new ones do.
+        cancelPendingTileRequestsWhileZooming: false,
         maxZoom: 22,
         pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
         fadeDuration: this.reducedMotion.matches ? 0 : 300,

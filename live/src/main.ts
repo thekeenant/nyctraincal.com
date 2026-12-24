@@ -4,7 +4,9 @@
 
 import { LINE_METERS, ROPE_LINE_PIXELS, lineWidthAt, paperTile, trackOffset } from './draw';
 import { drawnShapes, loadMap, type Shape, type SubwayMap } from './geometry';
-import { LineLayers, MARGIN, lookOf } from './layers';
+import { LineLayers, lookOf } from './layers';
+import { paintGround } from './paint-ground';
+import { RedrawPlan } from './redraw-plan';
 import { Ink } from './ink';
 import { Pencil } from './pencil';
 import { setUpThemeToggle } from './theme-toggle';
@@ -26,21 +28,13 @@ import { StopPanel } from './stop-panel';
 import { StopSearch } from './stop-search';
 import { loadRidership } from './ridership';
 import { readTheme, type Theme } from './theme';
-import { Ropes } from './ropes';
+import { Ropes, type Car } from './ropes';
 import { CAR_WIDTH_LINES, Fleet, RIDER_SIZE } from './trains';
 import { fetchTrains, type LiveTrain } from './trains-api';
 import { View } from './view';
 
 const POLL_MS = 15000;
 const SETTLE_MS = 180; // redraw the lines this long after the view stops moving
-// While zooming, the lines are redrawn once their drawing is this many times
-// too big or too small.
-const STRETCH_LIMIT = 1.25;
-// Zoomed in the ropes draw the lines, and the drawing holds only the soft
-// water and parks: zooming in it stretches this far before it is redrawn
-// mid-gesture, so a pinch is not held up by redraws. Zooming out it still
-// redraws at STRETCH_LIMIT, before its edges come into view.
-const SOFT_STRETCH_LIMIT = 2.5;
 const MIN_SCALE = 0.02; // pixels per meter
 const MAX_SCALE = 6;
 // Walkers show once a line is this many pixels wide, where one reads as a
@@ -93,6 +87,7 @@ let lastTime = 0;
 let lastInput = 0;
 let viewMovedAt = 0;
 let viewMoved = true;
+const redraws = new RedrawPlan();
 
 // ---- Theme and size ------------------------------------------------------
 
@@ -263,17 +258,17 @@ function frame(time: number): void {
   if (zoomAnimation || glide || flight) requestFrame();
   if (layers) {
     const settled = time - viewMovedAt > SETTLE_MS && !pointers.size;
-    // While a pinch or zoom goes on, the lines are redrawn whenever the
-    // shown drawing is stretched too far from its own zoom, so they never
-    // go blurry or the wrong width while the fingers move.
-    const drawnScale = layers.shown?.view.scale ?? view.scale;
-    const inLimit = layers.shown?.withLines === false ? SOFT_STRETCH_LIMIT : STRETCH_LIMIT;
-    const stretch = view.scale / drawnScale;
-    const stretched = stretch > inLimit || stretch < 1 / STRETCH_LIMIT;
     layers.paper = ground.paper;
-    if (viewMoved && (settled || (stretched && !layers.busy))) {
-      layers.start(view, theme, trackShapes, lineWidthAt(view.scale) < ROPE_LINE_PIXELS);
-      viewMoved = false;
+    // While the view moves, the map is drawn ahead of it; once it stops, it
+    // is drawn again exactly there.
+    redraws.track(view, dt);
+    const { shown } = layers;
+    const ahead =
+      shown && !layers.redrawing ? redraws.ahead(view, shown.view, shown.withLines) : null;
+    const next = viewMoved && (settled || !shown) ? view : ahead;
+    if (next) {
+      layers.start(next, theme, trackShapes, lineWidthAt(next.scale) < ROPE_LINE_PIXELS);
+      if (next === view) viewMoved = false;
     }
     layers.work();
   }
@@ -329,26 +324,9 @@ function frame(time: number): void {
       const ease = Math.min(1, dt * 3);
       view.cx += (smooth[0] - (sx - view.width / 2) / view.scale - view.cx) * ease;
       view.cy += (smooth[1] - (sy - view.height / 2) / view.scale - view.cy) * ease;
-      // The line layer is drawn with room around the screen, so following
-      // only redraws it as the camera nears the edge of that room: a
-      // redraw every moment made following a train stutter.
-      const drawn = layers?.shown?.view;
-      if (
-        !viewMoved &&
-        drawn &&
-        (Math.abs(view.cx - drawn.cx) * view.scale > view.width * MARGIN * 0.5 ||
-          Math.abs(view.cy - drawn.cy) * view.scale > view.height * MARGIN * 0.5)
-      ) {
-        viewMoved = true;
-        viewMovedAt = time - SETTLE_MS;
-      }
       savePlace();
     } else followSmooth = null;
     const layerView = shown.view;
-    const k = view.scale / layerView.scale;
-    // Snapped to whole device pixels when not scaling, so the cached lines
-    // stay as sharp as they were drawn.
-    const snap = (value: number): number => (k === 1 ? Math.round(value * ratio) / ratio : value);
     // The ropes draw the lines at this zoom, and while a drawing without
     // lines is still showing; the cached drawing is used only when it has
     // the lines and the view is zoomed out, so nothing snaps on a zoom.
@@ -367,14 +345,13 @@ function frame(time: number): void {
         theme.ink,
       );
     }
-    if (!roped || !shown.withLines) {
-      ctx.drawImage(
-        shown.canvas,
-        snap(view.x(layerView.worldX(0))),
-        snap(view.y(layerView.worldY(0))),
-        layerView.width * k,
-        layerView.height * k,
-      );
+    const drawRopes = (width: number, cars: Car[]): void => {
+      if (ropes) ink.draw(ctx, view, ropes, theme, width, ratio, cars, groupOf, picks.faded);
+    };
+    if (layers) {
+      paintGround(ctx, view, layers, ratio, roped, () => {
+        drawRopes(lineWidthAt(view.scale), []);
+      });
     }
     if (ropes && roped) {
       const width = lineWidthAt(view.scale);
@@ -383,7 +360,7 @@ function frame(time: number): void {
       if (debug) Object.assign(window, { liveCars: cars });
       ropes.pull(cars);
       ropes.step(dt);
-      ink.draw(ctx, view, ropes, theme, width, ratio, cars, groupOf, picks.faded);
+      drawRopes(width, cars);
     }
     const layerWidth = lineWidthAt(layerView.scale);
     const stroke = {
@@ -958,6 +935,7 @@ async function start(): Promise<void> {
   );
   layers = new LineLayers(map, lineWidthAt);
   layers.faded = picks.faded;
+  layers.keepsOverview = true;
   const rect = canvas.getBoundingClientRect();
   layers.resize(rect.width, rect.height, ratio);
   const timesSquare = map.stations.get('127');
