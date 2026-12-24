@@ -131,7 +131,6 @@ export class BackdropMap {
     this.canvas.height = Math.round(rect.height * this.ratio);
     this.ctx.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
     this.layers.resize(rect.width, rect.height, this.ratio);
-    this.ink.resize(this.canvas.width, this.canvas.height);
     this.viewChanged = true;
     this.settledFrames = 0;
     this.requestFrame();

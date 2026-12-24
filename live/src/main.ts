@@ -118,7 +118,6 @@ function resize(): void {
   canvas.height = Math.round(rect.height * ratio);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   layers?.resize(rect.width, rect.height, ratio);
-  ink.resize(canvas.width, canvas.height);
   viewMoved = true;
   viewMovedAt = 0;
   requestFrame();
@@ -378,11 +377,12 @@ function frame(time: number): void {
       );
     }
     if (ropes && roped) {
-      const cars = fleet.cars(view, LINE_METERS, groupOf);
+      const width = lineWidthAt(view.scale);
+      // Nothing moves a line drawn too thin to show it.
+      const cars = width < ROPE_LINE_PIXELS ? [] : fleet.cars(view, LINE_METERS, groupOf);
       if (debug) Object.assign(window, { liveCars: cars });
       ropes.pull(cars);
       ropes.step(dt);
-      const width = lineWidthAt(view.scale);
       ink.draw(ctx, view, ropes, theme, width, ratio, cars, groupOf, picks.faded);
     }
     const layerWidth = lineWidthAt(layerView.scale);
